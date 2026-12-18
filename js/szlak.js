@@ -111,8 +111,11 @@ window.ELM = window.ELM || {};
     const next = lessons.slice(lessons.indexOf(n) + 1).find(function (x) { return x.status !== "done" && x.status !== "skipped"; }) || lessons[lessons.indexOf(n) + 1] || null;
     const actions = [];
     if (n.stop.quiz) actions.push(el("button", { type: "button", class: "btn btn-primary btn-small", onclick: function () { startQuiz(n); } }, ELM.ui.withIcon("play", "Sprawdź się (4 pytania)")));
-    else actions.push(el("button", { type: "button", class: "btn btn-secondary btn-small", onclick: function () { openSheet(n.id); } }, "Otwórz przystanek na szlaku"));
-    if (next) actions.push(el("a", { class: "btn btn-secondary btn-small", href: HASH + "/" + next.id }, ELM.ui.withIcon("arrow-right", "Następny przystanek")));
+    if (next) actions.push(el("a", { class: "btn btn-secondary btn-small", href: next.stop.page ? pageHref(next.stop) : HASH + "/" + next.id }, ELM.ui.withIcon("arrow-right", "Następny przystanek")));
+    if (!guest && n.status !== "done" && n.via !== "skip") actions.push(el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () {
+      ST().skipStop(n.id);
+      if (next) location.hash = next.stop.page ? pageHref(next.stop) : HASH; else location.hash = HASH;
+    } }, "Pomiń ten przystanek"));
     return el("aside", { class: "card sz-bar lvl-" + n.level, "aria-label": "Szlak: " + positionText(n) }, [
       el("p", { class: "sz-bar-text" }, [
         el("span", { class: "sz-bar-land", "aria-hidden": "true" }, ELM.ui.landIcon(n.level, { size: 22 })),
@@ -261,6 +264,14 @@ window.ELM = window.ELM || {};
   let sheet = null;
 
   function closeSheet() { if (sheet) { sheet.close(); sheet = null; } }
+
+  /** Przystanek-lekcja: od razu strona tematu (ćwiczenie jest na jej dole). Powtórka: arkusz z przyciskiem startu. */
+  function goStop(id) {
+    if (!loaded()) return;
+    const n = nodeById(ready() ? trail() : SL().buildTrail(ELM.SZLAK, SL().emptyState(), { isUmiem: function () { return false; }, setPercent: function () { return null; } }, "A1"), id);
+    if (n && n.type === "lesson" && n.stop.page) { closeSheet(); location.hash = pageHref(n.stop); return; }
+    openSheet(id);
+  }
 
   function openSheet(id, opts) {
     if (!ready()) { ELM.app.withProfile("Szlak zapisuje postęp w profilu.", function () { openSheet(id, opts); }); return; }
@@ -431,7 +442,7 @@ window.ELM = window.ELM || {};
     const label = (isReview ? "Powtórka: " : "") + n.stop.title + ". " + (isReview ? "" : positionText(n) + ". ") + STATUS_TEXT[st] + (n.via === "start" ? " testem poziomu" : "") + ".";
     const icon = st === "done" ? "check" : isReview ? "rotate-ccw" : (st === "skipped" ? "arrow-right" : CAT_ICON[cat]);
     return el("li", { class: "sz-node is-" + st + (isReview ? " is-review" : ""), style: "left:" + geo.x.toFixed(1) + "%;top:" + geo.y + "px", "data-stop": n.id }, [
-      el("button", { type: "button", class: "sz-btn", "aria-label": label, "aria-haspopup": "dialog", onclick: function () { openSheet(n.id); } }, [
+      el("button", { type: "button", class: "sz-btn", "aria-label": label, "aria-haspopup": isReview ? "dialog" : null, onclick: function () { goStop(n.id); } }, [
         el("span", { class: "sz-circle", "aria-hidden": "true" }, ELM.icon(icon, { size: st === "done" ? 24 : 22 })),
         el("span", { class: "sz-title", "aria-hidden": "true", text: isReview ? "Powtórka" : n.stop.title })
       ])
@@ -567,7 +578,7 @@ window.ELM = window.ELM || {};
         el("p", { class: "tool-note num", text: "Odcinek " + SL().unitProgress(tr, cur.unitId).index + " · " + cur.unitTitle + " · " + SL().unitProgress(tr, cur.unitId).done + "/" + SL().unitProgress(tr, cur.unitId).total })
       ] : [el("p", { class: "sz-now-title" }, el("strong", { text: "Cały szlak zaliczony od punktu startu. Gratulacje!" }))]),
       el("div", { class: "sz-now-actions" }, [
-        cur ? el("button", { type: "button", class: "btn btn-primary", onclick: function () { openSheet(cur.id); } }, ELM.ui.withIcon("arrow-right", "Idź dalej")) : null,
+        cur ? el("button", { type: "button", class: "btn btn-primary", onclick: function () { goStop(cur.id); } }, ELM.ui.withIcon("arrow-right", "Idź dalej")) : null,
         el("button", { type: "button", class: "btn btn-secondary", onclick: startDialog }, "Zmień punkt startu")
       ])
     ];
@@ -589,7 +600,7 @@ window.ELM = window.ELM || {};
     }
     if (route.open) {
       history.replaceState(null, "", HASH); // adres wraca do #/szlak, odświeżenie nie otwiera arkusza ponownie
-      openSheet(route.open);
+      goStop(route.open);
     }
   }
 
@@ -625,6 +636,6 @@ window.ELM = window.ELM || {};
   ELM.szlak = {
     levelLink: levelLink, statsTile: statsTile, LOC: LOC, ACC: ACC,
     HASH: HASH, parseRoute: parseRoute, render: render, loaded: loaded, ready: ready,
-    current: current, levelInfo: levelInfo, startLevel: startLevelId, barFor: barFor, openSheet: openSheet, startQuiz: startQuiz, positionText: positionText
+    current: current, levelInfo: levelInfo, startLevel: startLevelId, barFor: barFor, openSheet: openSheet, goStop: goStop, startQuiz: startQuiz, positionText: positionText
   };
 })(window.ELM);

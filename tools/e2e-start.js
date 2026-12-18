@@ -237,18 +237,18 @@ async function main() {
     ok(await s.page.locator("details.sz-level.is-skipped").count() === 4, "krainy pominięte testem");
     await s.ctx.close();
   });
-  await test("pominięcie nie zalicza i nie jest bieżące; „Mimo to otwórz” przy dalszej krainie", async function () {
+  await test("klik w przystanek otwiera stronę tematu; pominięcie (pasek tematu) nie zalicza i nie jest bieżące", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     await s.page.click(".sz-node.is-current button");
-    await s.page.click("button:has-text('Pomiń ten przystanek')");
-    await s.page.waitForTimeout(500);
+    await s.page.waitForTimeout(1200);
+    ok(!/^#\/szlak/.test(await s.page.evaluate(function () { return location.hash; })), "klik nie przeniósł do tematu");
+    ok(await s.page.locator("dialog[open]").count() === 0, "otworzył się arkusz zamiast tematu");
+    await s.page.click(".sz-bar button:has-text('Pomiń ten przystanek')");
+    await s.page.waitForTimeout(800);
+    await visit(s.page, "#/szlak", 1500);
     ok((await s.page.locator(".sz-node.is-current").getAttribute("data-stop")) === "a1-02", "bieżący po pominięciu");
     ok(await s.page.locator('.sz-node[data-stop="a1-01"]').getAttribute("class").then(function (c) { return /is-skipped/.test(c) && !/is-done/.test(c); }), "pominięty traktowany jak zaliczony");
-    await s.page.click('.sz-node[data-stop="a2-01"] button');
-    ok(/Zalecamy najpierw skończyć Polanę/.test(await s.page.innerText("dialog[open]")), "brak zalecenia");
-    await s.page.click("button:has-text('Mimo to otwórz')");
-    ok(/Czego się tu uczysz/i.test(await s.page.innerText("dialog[open]")), "arkusz nie otworzył treści");
     await s.ctx.close();
   });
   await test("Szlak 320 px bez poziomego przewijania; prefers-reduced-motion wyłącza pulsowanie", async function () {
