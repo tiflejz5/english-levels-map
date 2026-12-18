@@ -269,6 +269,20 @@ window.ELM = window.ELM || {};
     parts.push(dataAction("Resetuj dane…", function () { ELM.dataMenu.resetAll(); }, true, "rotate-ccw"));
     parts.push(el("p", { class: "menu-note", text: "Dane zapisują się tylko w tej przeglądarce. Rób eksport co jakiś czas." }));
 
+    // Sekcja „Informacje”: strony prawne (js/legal.js), także bez profilu
+    parts.push(el("div", { class: "menu-sep", role: "separator" }));
+    parts.push(el("p", { class: "menu-title", text: "Informacje" }));
+    [
+      ["#/prywatnosc", "file-text", "Polityka prywatności"],
+      ["#/prawa-autorskie", "info", "Prawa autorskie"]
+    ].forEach(function (it) {
+      parts.push(el("a", {
+        class: "menu-action", href: it[0], "data-menu-item": "",
+        "aria-current": location.hash === it[0] ? "page" : null,
+        onclick: function () { close(false); }
+      }, ELM.ui.withIcon(it[1], it[2])));
+    });
+
     menu.replaceChildren.apply(menu, parts);
   }
 
