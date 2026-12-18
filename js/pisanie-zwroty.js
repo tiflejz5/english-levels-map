@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * pisanie-zwroty.js — bank zwrotów do pisania (paczka v6, spec 17, sekcja 2): #/pisanie/zwroty[/<grupa>].
  *

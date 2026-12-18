@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * markdown.js — mały renderer Markdown (bez bibliotek), wystarczający
  * dla podstron z folderu niezbednik/:

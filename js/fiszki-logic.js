@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * fiszki-logic.js — czysta logika fiszek (spec 10): bez DOM i localStorage, testy w tools/testy.js.
  * Harmonogram jest osobno: js/fiszki-harmonogram.js.

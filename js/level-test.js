@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * level-test.js — szybki test poziomu (#/test-poziomu).
  *

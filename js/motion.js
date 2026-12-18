@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * motion.js — animacje GSAP w jednym miejscu (DESIGN.md, sekcja 4).
  *

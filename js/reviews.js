@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * reviews.js — jedna kolejka powtórek: fiszki z talii, „Moje błędy” i słabe punkty z ćwiczeń
  * (paczka v8, spec 20, sekcja R). Wszystko planuje schedule() z js/fiszki-harmonogram.js.

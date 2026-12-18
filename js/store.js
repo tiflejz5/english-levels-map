@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * store.js — zapis i odczyt danych (localStorage), migracja,
  * walidacja oraz przygotowanie plików eksportu/importu.

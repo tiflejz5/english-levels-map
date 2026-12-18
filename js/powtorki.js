@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * powtorki.js — widok „Fiszki i błędy” (#/powtorki, paczka v8, spec 20 R3).
  *

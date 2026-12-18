@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * stats-page.js — „Statystyki” (#/statystyki, spec 03, sekcja 3).
  *

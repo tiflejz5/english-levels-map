@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * exercise-hub.js — „Centrum ćwiczeń” (#/cwiczenia, spec 02, część B):
  *   1. Zestawy tematów (z dane/cwiczenia-tematy.json) według poziomu i kategorii, filtr poziomu,

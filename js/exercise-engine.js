@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * exercise-engine.js — silnik zadań: sesja zestawu (Nauka / Egzamin),
  * dziewięć typów zadań, ekran wyników, sekcja „Sprawdź się” na stronach tematów.

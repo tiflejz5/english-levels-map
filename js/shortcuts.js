@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * shortcuts.js — okienko skrótów klawiszowych („?”) i wspólny odsłuch zdań (paczka v8, S5).
  *

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * search.js — wyszukiwarka po całej aplikacji (spec 04, część A.3).
  *

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * szlak-logic.js — czysta logika Szlaku (spec v7 13): bez DOM i localStorage (testy: node tools/testy.js).
  *

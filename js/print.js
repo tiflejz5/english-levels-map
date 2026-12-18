@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * print.js — przygotowanie strony do druku (paczka v6, spec 16, sekcja 1.3).
  *

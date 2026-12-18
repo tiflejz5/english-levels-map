@@ -615,3 +615,7 @@ Treść użytkownika trafia do strony wyłącznie przez `textContent` lub `value
 - **Lista bazowa zamiast pustego szkieletu:** jeśli przeglądarka ma zapisany *nietknięty* pusty szkielet z poprzedniej wersji strony (jedna kategoria `cat_grammar`, zero treści), przy starcie zostaje on zastąpiony listą bazową. Zapisane własne treści nigdy nie są w ten sposób nadpisywane.
 - **Profile:** gdy lista profili jest pusta (pierwsze otwarcie, „Resetuj dane”, usunięcie ostatniego profilu), aplikacja pokazuje na każdym adresie ekran powitalny. Plik eksportu zawiera wszystkie profile.
 - **Migracja profili (wersja 1 → 2, jednorazowa):** starsze wersje tworzyły przy pierwszym otwarciu kilka profili przykładowych. Przy pierwszym starcie nowej wersji zapisane profile zostają, a usuwane są tylko nieużywane profile przykładowe: bez żadnego „Umiem”, z niezmienioną nazwą i z id według dawnego schematu (`p_` + nazwa małymi literami bez spacji). Pozostałe dane nie są ruszane.
+
+## Prawa autorskie
+
+© 2026 Adam Bogacz. Wszelkie prawa zastrzeżone – kod i treści nie są udostępnione na wolnej licencji, szczegóły w pliku [LICENSE](LICENSE).

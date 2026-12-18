@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * c1-exercises.js — interaktywne zestawy Use of English (cwiczenia/*.json).
  *

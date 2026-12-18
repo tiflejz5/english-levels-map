@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * toc.js — spis treści podstron (paczka v8, S3).
  *

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * render.js — rysowanie widoków: lewy panel (poziomy), nagłówek poziomu,
  * kategorie, lista essentials z polem „Umiem” i podsumowanie poziomu.

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * exercise-logic.js — czysta logika silnika zadań (bez DOM), testowana
  * w tools/testy.js. Specyfikacja: docs/rozbudowa-v2/spec/01-typy-zadan.md

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * callouts.js — wyróżnione sekcje (callouty) i dopracowanie treści Markdown
  * (DESIGN.md, sekcja 3.7). Pliki .md zostają bez zmian: sekcje rozpoznajemy

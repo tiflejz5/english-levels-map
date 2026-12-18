@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * pisanie-wzorzec.js — widok wzorca z komentarzami (paczka v6, spec 17, sekcja 1.3):
  * #/pisanie/wzorce/<egzamin>/<id zadania>.

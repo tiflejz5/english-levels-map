@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * app.js — start aplikacji, stan, zdarzenia i automatyczny zapis.
  *

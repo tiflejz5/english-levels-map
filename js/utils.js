@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * utils.js — drobne funkcje pomocnicze używane w całej aplikacji.
  *

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * search-logic.js — silnik wyszukiwarki bez DOM (spec 04, A.2; testy w tools/testy.js).
  *

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * exam-core.js — moduł „Egzaminy” (spec 05).
  *

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * final-logic.js — czysta logika testów końcowych poziomów (bez DOM, testy w tools/testy.js).
  * Specyfikacja: docs/rozbudowa-v6/spec/13-test-poziomu-i-testy-koncowe.md, sekcja 2.

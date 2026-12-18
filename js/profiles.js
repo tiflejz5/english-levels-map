@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * profiles.js — menu profilu w prawym górnym rogu i ekran powitalny.
  *

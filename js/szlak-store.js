@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * szlak-store.js — stan Szlaku w localStorage (spec v7 13, sekcja 3).
  *
