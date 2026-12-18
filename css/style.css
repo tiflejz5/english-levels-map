@@ -4404,3 +4404,12 @@ a.pw-row-label:hover { text-decoration: underline; }
 /* Szlak: kontrast AA w nagłówku krainy (chipy i linki na tle koloru krainy) */
 .sz-level-sub .chip { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
 .sz-level-links .btn-link { background: var(--surface); border: 1px solid var(--line-strong); }
+
+/* ===================== STRONY INFORMACYJNE (js/legal.js) ===================== */
+/* Polityka prywatności i Prawa autorskie: kolumna do czytania jak podstrony treści */
+.legal-page { max-width: var(--w-text); }
+.legal-since { margin: -8px 0 24px; font-size: var(--fs-sm); color: var(--ink-muted); }
+.legal-body p { max-width: var(--measure); overflow-wrap: anywhere; }
+.legal-intro { font-weight: 600; }
+.legal-section + .legal-section, .legal-intro + .legal-section { margin-top: 28px; }
+.legal-body h2 { font-size: var(--fs-lg); margin-bottom: 8px; }

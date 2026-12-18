@@ -210,6 +210,7 @@ window.ELM = window.ELM || {};
   //   "#/statystyki"      → Statystyki (js/stats-page.js)
   //   "#/notatki"         → Moje notatki (js/notes.js)
   //   "#/pisanie[/…]"     → Pisanie: wzorce z komentarzami (js/pisanie.js)
+  //   "#/prywatnosc", "#/prawa-autorskie" → strony informacyjne (js/legal.js)
   //   "#/<egzamin>[/…]"   → egzamin z rejestru dane/egzaminy-manifest.json (js/exam-core.js)
   // =====================================================================
 
@@ -233,6 +234,7 @@ window.ELM = window.ELM || {};
     const fiszkiRoute = ELM.fiszki ? ELM.fiszki.parseRoute(hash) : null;
     const pisanieRoute = ELM.pisanie ? ELM.pisanie.parseRoute(hash) : null;
     const szlakRoute = ELM.szlak ? ELM.szlak.parseRoute(hash) : null;
+    const legalRoute = ELM.legal ? ELM.legal.parseRoute(hash) : null;
     state.route = null;
     state.c1Route = null;
     state.toolRoute = null;
@@ -266,6 +268,9 @@ window.ELM = window.ELM || {};
     } else if (fiszkiRoute) {
       state.view = "fiszki";
       state.toolRoute = fiszkiRoute;
+    } else if (legalRoute) {
+      state.view = "legal"; // Polityka prywatności / Prawa autorskie (js/legal.js), bez profilu
+      state.toolRoute = legalRoute;
     } else if (szlakRoute) {
       state.view = "szlak"; // Szlak nauki A1 → C2 (js/szlak.js)
       state.toolRoute = szlakRoute;

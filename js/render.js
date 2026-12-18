@@ -211,6 +211,7 @@ window.ELM = window.ELM || {};
     if (ELM.state.view === "notes") return ELM.notes.render();
     if (ELM.state.view === "fiszki") return ELM.fiszki.render();
     if (ELM.state.view === "pisanie") return ELM.pisanie.render();
+    if (ELM.state.view === "legal") return ELM.legal.render(ELM.state.toolRoute);
     if (ELM.state.view === "szlak") return ELM.szlak.render(ELM.state.toolRoute);
     if (ELM.state.route) return ELM.niezbednik.renderPage(ELM.state.route);
     ELM.niezbednik.computeLinks();
