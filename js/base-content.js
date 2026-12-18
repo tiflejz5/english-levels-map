@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * base-content.js — BAZOWA lista umiejętności („Angielski A1–C2: niezbędnik do rozmowy”).
  *

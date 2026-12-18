@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * writing-trainer.js — wspólny silnik trenera pisania (spec 05, 3.5 i 5.2).
  * Wcześniej był częścią js/c1-writing.js; teraz C1 i Egzamin ósmoklasisty

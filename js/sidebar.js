@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * sidebar.js — zachowanie lewego panelu (DESIGN.md, sekcja 3.1).
  *

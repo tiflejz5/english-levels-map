@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * speaking-trainer.js — trener mówienia egzaminów z rejestru (B2 First, matura ustna, trening E8; spec 09 sekcja 5 i spec 18).
  * Dane: trening/mowienie.json modułu. Trzy formaty (pole "format"):

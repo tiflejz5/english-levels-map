@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * exam-ui.js — wspólne elementy egzaminów (paczka v7, spec 19 sekcja B):
  *   ELM.examMy            „Moje egzaminy” per profil: list(), isMine(id), info(id), pin(id), unpin(id)

@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * fiszki-harmonogram.js — harmonogram powtórek fiszek (spec 10, sekcja 3; wzorowany na SM-2).
  * Czysta logika: bez DOM i localStorage (testy: node tools/testy.js, wektory

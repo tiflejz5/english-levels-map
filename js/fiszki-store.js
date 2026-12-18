@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * fiszki-store.js — dane fiszek w localStorage (spec 10, sekcja 4).
  *

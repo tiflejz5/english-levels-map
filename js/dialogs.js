@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * dialogs.js — proste okna dialogowe (potwierdzenie, pytanie o tekst,
  * komunikat) zbudowane na elemencie <dialog>.

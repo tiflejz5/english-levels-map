@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * c1-speaking.js — trener Speaking (trening/speaking.json).
  *

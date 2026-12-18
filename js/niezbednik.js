@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * niezbednik.js — podstrony „Niezbędnika” (folder niezbednik/).
  *

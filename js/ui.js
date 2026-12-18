@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * ui.js — elementy wizualne wspólne dla całej aplikacji (patrz DESIGN.md):
  *   ELM.icon(name, opts)          ikona Lucide (dane: assets/ikony.js)

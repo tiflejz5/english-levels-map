@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * c1-writing.js — trener Writing Certyfikatu C1 (trening/pisanie.json).
  *

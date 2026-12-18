@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * data-menu.js — kopie zapasowe i reset danych (sekcja „Dane” w menu profilu).
  *

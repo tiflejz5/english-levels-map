@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * recorder.js — wspólne nagrywanie głosu w trenerach mówienia (paczka v6, spec 18, sekcja 2.1):
  * C1 (js/c1-speaking.js), B2, matura ustna i trening E8 (js/speaking-trainer.js).

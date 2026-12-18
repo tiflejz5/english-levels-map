@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * learning-stats.js — czysta logika dziennika podejść, statystyk i automatycznych
  * powtórek (bez DOM i bez localStorage; testy w tools/testy.js).

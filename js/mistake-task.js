@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * mistake-task.js — pozycja „błąd” w sesji Fiszki i błędy: gdy wpis dziennika ma ref do zadania, sesja pokazuje ORYGINALNE zadanie
  * (z jego podpowiedzią: słowo bazowe, opcje A–D, słowo kluczowe i części zdania, forma w nawiasie) zamiast karty zbudowanej z tekstu wpisu.

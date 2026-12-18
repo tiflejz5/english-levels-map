@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * celebrate.js — celebracje TYLKO przy kamieniach milowych (DESIGN.md, sekcja 3.3).
  *

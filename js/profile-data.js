@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * profile-data.js — dane nauki zapisywane OSOBNO DLA KAŻDEGO PROFILU
  * (tak jak „Umiem”), pod nowymi kluczami localStorage:

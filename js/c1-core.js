@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * c1-core.js — zakładka „Certyfikat C1” (przygotowanie do C1 Advanced).
  *

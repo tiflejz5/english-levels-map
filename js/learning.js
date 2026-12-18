@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * learning.js — czysta logika nauki (bez DOM i bez localStorage), więc da się
  * ją testować w Node: node tools/testy.js

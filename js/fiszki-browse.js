@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * fiszki-browse.js — przeglądanie i edycja fiszek (spec 10, sekcja 5.3), część zakładki js/fiszki.js.
  *

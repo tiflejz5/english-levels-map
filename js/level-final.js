@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * level-final.js — testy końcowe poziomów A1–C2 (paczka v6, spec 13 sekcja 2).
  *

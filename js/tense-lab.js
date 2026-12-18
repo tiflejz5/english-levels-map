@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * tense-lab.js — „Laboratorium czasów” (spec 02, część A).
  *

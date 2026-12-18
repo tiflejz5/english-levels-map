@@ -1,3 +1,4 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * fiszki-words.js — „Moje słowa” (paczka v6, spec 14): słowo albo wyrażenie zaznaczone w tekście aplikacji
  * trafia jednym kliknięciem do talii fiszek „Moje słowa” razem ze zdaniem, z którego pochodzi.
