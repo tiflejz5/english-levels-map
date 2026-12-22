@@ -54,6 +54,47 @@ window.ELM = window.ELM || {};
     try { window.localStorage.setItem(STORE_KEY, JSON.stringify(storeData())); } catch (e) { /* brak zapisu — trudno */ }
   }
 
+  /** Poprawny kształt danych C1 (część „c1” pliku kopii). Zły format → wyjątek; pojedyncze złe pola są pomijane. */
+  function sanitizeStore(raw) {
+    if (!U.isPlainObject(raw)) throw new Error("Część „c1” pliku (Certyfikat C1) ma nieprawidłowy format.");
+    const out = { examDate: /^\d{4}-\d{2}-\d{2}$/.test(raw.examDate || "") ? raw.examDate : "", best: {}, drafts: {}, tasks: {} };
+    const copy = function (from, to, ok) {
+      if (U.isPlainObject(from)) Object.keys(from).forEach(function (k) { if (ok(from[k])) to[k] = from[k]; });
+    };
+    copy(raw.best, out.best, function (v) { return typeof v === "number" && isFinite(v) && v >= 0; });
+    copy(raw.drafts, out.drafts, function (v) { return typeof v === "string"; });
+    if (U.isPlainObject(raw.tasks)) Object.keys(raw.tasks).forEach(function (page) {
+      const t = {};
+      copy(raw.tasks[page], t, function (v) { return typeof v === "boolean"; });
+      if (Object.keys(t).length) out.tasks[page] = t;
+    });
+    return out;
+  }
+
+  function isEmptyStore(s) {
+    return !s.examDate && !["best", "tasks"].some(function (k) { return Object.keys(s[k]).length; }) &&
+      !Object.keys(s.drafts).some(function (k) { return s.drafts[k]; });
+  }
+
+  /** Część eksportu albo undefined, gdy w C1 nic nie ma (pusta część nie może potem skasować danych na innym urządzeniu). */
+  function exportData() {
+    const s = sanitizeStore(storeData());
+    return isEmptyStore(s) ? undefined : s;
+  }
+
+  /** Część importu: brak (stary plik) albo pusta → null, czyli dane C1 w przeglądarce zostają. */
+  function parseImport(raw) {
+    if (raw === undefined || raw === null) return null;
+    const s = sanitizeStore(raw);
+    return isEmptyStore(s) ? null : s;
+  }
+
+  function applyImport(parsed) {
+    if (!parsed) return;
+    memory = parsed;
+    saveStore();
+  }
+
   function bestScore(setId) {
     const v = storeData().best[setId];
     return typeof v === "number" ? v : null;
@@ -567,7 +608,8 @@ window.ELM = window.ELM || {};
   ELM.c1 = {
     BASE: BASE,
     data: data,
-    store: { data: storeData, save: saveStore, bestScore: bestScore, recordScore: recordScore },
+    store: { data: storeData, save: saveStore, bestScore: bestScore, recordScore: recordScore,
+      exportData: exportData, parseImport: parseImport, applyImport: applyImport },
     findPage: findPage,
     findSet: findSet,
     findTrainer: findTrainer,

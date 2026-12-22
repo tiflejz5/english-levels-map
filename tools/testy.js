@@ -1194,6 +1194,28 @@ test("sanitizeState: uszkodzone dane, nieznana wersja, zbyt długie pola, przyci
   assert.strictEqual(Object.keys(s.daily)[0], "2025-01-11");
 });
 
+console.log("\nCertyfikat C1: eksport i import danych (elm_c1_v1)");
+test("c1.store: eksport → import odtwarza dane; stary plik i pusta część nie kasują; złe pola pomijane, zły format odrzucony", function () {
+  require(path.join(__dirname, "..", "js", "utils.js"));
+  require(path.join(__dirname, "..", "js", "markdown.js")); // c1-core.js dopisuje do niego linki [[id]]
+  require(path.join(__dirname, "..", "js", "c1-core.js"));
+  const store = global.ELM.c1.store;
+  assert.strictEqual(store.exportData(), undefined, "nieużywane C1: brak części w pliku");
+  const full = { examDate: "2027-05-15", best: { "rue-p1-01": 7 }, drafts: { "essay-1": "Szkic\nwypracowania" }, tasks: { "plan-powtorek": { 0: true, 2: false } } };
+  store.applyImport(store.parseImport(JSON.parse(JSON.stringify(full))));
+  assert.deepStrictEqual(JSON.parse(global.localStorage.getItem("elm_c1_v1")), full, "zapis pod elm_c1_v1");
+  assert.deepStrictEqual(store.exportData(), full);
+  [undefined, null, {}, { examDate: "", best: {}, drafts: { a: "" }, tasks: {} }].forEach(function (old) {
+    assert.strictEqual(store.parseImport(old), null);
+    store.applyImport(store.parseImport(old));
+    assert.deepStrictEqual(store.data(), full, "dane C1 zostają");
+  });
+  assert.deepStrictEqual(store.parseImport({ examDate: "jutro", best: { a: "7", b: 3 }, drafts: { a: 1, b: "x" }, tasks: { p: { 0: "tak", 1: true }, q: 5 } }),
+    { examDate: "", best: { b: 3 }, drafts: { b: "x" }, tasks: { p: { 1: true } } });
+  ["tekst", [1], 5].forEach(function (bad) { assert.throws(function () { store.parseImport(bad); }, /c1/); });
+  global.localStorage.removeItem("elm_c1_v1");
+});
+
 console.log("\nTalie startowe według poziomu profilu");
 test("starterDecks: A1, A2 i nieznany poziom / B1 / B2–C2", function () {
   const beginner = ["slownictwo-podstawowe", "temat-dom"], advanced = ["czasowniki-frazowe", "kolokacje"];
