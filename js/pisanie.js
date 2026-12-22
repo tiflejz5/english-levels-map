@@ -111,7 +111,7 @@ window.ELM = window.ELM || {};
   }
 
   function renderList(view) {
-    view.appendChild(head("Wzorcowe wypracowania", "Teksty modelowe z komentarzami na marginesie: co realizuje polecenie, jak działają łączniki i rejestr, co podnosi zakres językowy i co można zrobić lepiej."));
+    view.appendChild(head("Pisanie: wzorcowe wypracowania", "Teksty modelowe z komentarzami na marginesie: co realizuje polecenie, jak działają łączniki i rejestr, co podnosi zakres językowy i co można zrobić lepiej."));
     view.appendChild(el("p", { class: "card wz-phrases-link" }, [
       el("a", { href: HASH + "/zwroty", class: "wz-card-title", text: "Bank zwrotów do pisania" }),
       el("span", { class: "tool-note", text: ". Zwroty według funkcji (opinia, kontrargument, prośby…), z filtrem poziomu, rejestru i gatunku." })
