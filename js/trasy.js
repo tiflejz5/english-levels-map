@@ -58,6 +58,8 @@ window.ELM = window.ELM || {};
     szukaj: ["js/search.js", "js/search-logic.js"],
     skroty: ["js/shortcuts.js"],
     swieto: ["js/celebrate.js"],
+    // Grafiki krain: wczytuje je js/sceny.js pojedynczo, tu są po to, żeby sw.js zapisał je do pracy bez internetu
+    krainy: ["assets/sceny/a1.js", "assets/sceny/a2.js", "assets/sceny/b1.js", "assets/sceny/b2.js", "assets/sceny/c1.js", "assets/sceny/c2.js", "assets/stemple.js"],
     pwa: ["js/pwa.js"],
     // Zadania od nauczyciela: uczeń, nauczyciel, lekcja na rzutniku (style w css/zadania.css)
     zadania: ["css/zadania.css", "js/zadania-logic.js", "js/zadania.js"],
