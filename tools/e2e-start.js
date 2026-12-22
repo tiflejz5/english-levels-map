@@ -180,7 +180,7 @@ async function main() {
   });
 
   console.log("\nSzlak (spec v7 13) i P2 punkt startu");
-  await test("Szlak: 6 krain, odcinki, 142 węzły w <ol>, bieżący przystanek wyróżniony; Enter otwiera arkusz, Esc zamyka i oddaje fokus", async function () {
+  await test("Szlak: 6 krain, odcinki, 142 węzły w <ol>, bieżący przystanek wyróżniony; Enter na powtórce otwiera arkusz, Esc zamyka i oddaje fokus; Enter na przystanku otwiera temat", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     ok(await s.page.locator(".sz-level").count() === 6, "krainy: " + await s.page.locator(".sz-level").count());
@@ -188,20 +188,32 @@ async function main() {
     ok(await s.page.locator("ol.sz-stops").count() >= 22, "lista ol");
     ok(await s.page.locator(".sz-node.is-current").count() === 1, "jeden bieżący przystanek");
     ok(/bieżący/.test(await s.page.locator(".sz-node.is-current button").getAttribute("aria-label")), "stan nie tylko kolorem");
-    await s.page.focus(".sz-node.is-current button");
+    // Arkusz zostaje przy powtórkach (węzły bez strony tematu)
+    const review = s.page.locator('.sz-node button[aria-haspopup="dialog"]').first();
+    const reviewId = await review.evaluate(function (b) { return b.closest(".sz-node").getAttribute("data-stop"); });
+    await review.focus();
     await s.page.keyboard.press("Enter");
     await s.page.waitForSelector("dialog[open]");
     await s.page.keyboard.press("Escape");
     await s.page.waitForTimeout(300);
-    ok(await s.page.evaluate(function () { return !!document.activeElement.closest(".sz-node.is-current"); }), "fokus nie wrócił na węzeł");
+    ok(await s.page.locator("dialog[open]").count() === 0, "Esc nie zamknął arkusza");
+    ok(await s.page.evaluate(function (id) { const n = document.activeElement.closest(".sz-node"); return !!n && n.getAttribute("data-stop") === id; }, reviewId), "fokus nie wrócił na węzeł");
+    // Przystanek z lekcją: od razu strona tematu, bez arkusza
+    await s.page.focus(".sz-node.is-current button");
+    await s.page.keyboard.press("Enter");
+    await s.page.waitForSelector(".sz-bar");
+    ok(!/^#\/szlak/.test(await s.page.evaluate(function () { return location.hash; })), "Enter nie przeniósł do tematu");
+    ok(await s.page.locator("dialog[open]").count() === 0, "otworzył się arkusz zamiast tematu");
     ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
     await s.ctx.close();
   });
-  await test("quiz ≥ 3/4 zalicza przystanek i proponuje „Umiem”, ale go nie zaznacza", async function () {
+  await test("przystanek → strona tematu → „Sprawdź się (4 pytania)”: quiz ≥ 3/4 zalicza przystanek i proponuje „Umiem”, ale go nie zaznacza", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     await s.page.click(".sz-node.is-current button");
-    await s.page.click("button:has-text('Quiz (4 pytania)')");
+    await s.page.waitForSelector(".sz-bar");
+    ok(!/^#\/szlak/.test(await s.page.evaluate(function () { return location.hash; })), "przystanek nie otworzył strony tematu");
+    await s.page.click(".sz-bar button:has-text('Sprawdź się (4 pytania)')");
     for (let i = 0; i < 4; i++) {
       await s.page.waitForSelector(".ex-card .ex-option");
       const idx = await s.page.evaluate(function () {
