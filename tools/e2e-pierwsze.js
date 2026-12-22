@@ -83,6 +83,8 @@ async function main() {
     ok(t.indexOf(n.lekcje + " lekcj") !== -1 && t.indexOf(n.fiszki + " fisz") !== -1, "liczby inne niż w danych");
     ok(await page.locator("#view .btn-primary").count() === 1, "więcej niż jeden główny przycisk");
     ok(await page.locator("#view h1").count() === 1, "h1");
+    await page.click(".home-teachers a:has-text('Utwórz zadanie dla klasy')");
+    await page.waitForFunction(function () { return location.hash === "#/nauczyciel" && document.querySelector("#view h1") && !document.querySelector(".home-teachers"); });
     await close(page);
   });
   test("przykładowe zadania działają bez profilu i niczego nie zapisują", async function () {

@@ -86,8 +86,9 @@ window.ELM = window.ELM || {};
   function teachers() {
     return el("section", { class: "home-teachers", "aria-labelledby": "home-teachers-title" }, [
       el("h2", { id: "home-teachers-title", text: "Dla nauczycieli" }),
-      el("p", { text: "Każdy poziom ma jednostronicową ściągę do druku, a ćwiczenia działają na projektorze bez kont i logowania. Dla każdej klasy możesz założyć osobny profil." }),
+      el("p", { text: "Ułóż zadanie z lekcji i ćwiczeń, wyślij uczniom link albo kod QR, a wyniki zbierz w tabeli klasy. Bez kont i logowania. Każdy poziom ma też jednostronicową ściągę do druku." }),
       el("p", { class: "home-links" }, [
+        el("a", { href: "#/nauczyciel" }, "Utwórz zadanie dla klasy"),
         el("a", { href: "#/a1/sciaga" }, "Ściąga A1 do druku"),
         el("a", { href: "#/cwiczenia" }, "Centrum ćwiczeń")
       ])
