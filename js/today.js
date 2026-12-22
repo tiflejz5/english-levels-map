@@ -458,6 +458,7 @@ window.ELM = window.ELM || {};
       hello(stats),
       ELM.day.card(),
       map,
+      Object.keys(pd().assignments()).length ? ELM.pliki.slot("zadania", function () { return ELM.zadania.todayCard(); }) : null, // zadania od nauczyciela
       reviews,
       el("div", { class: "today-row" }, [streakTile(), exam || shortcutsTile()])
     ]));

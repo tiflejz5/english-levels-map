@@ -2,7 +2,7 @@
 
 Otwarta mapa umiejętności z angielskiego dla każdego: uczniów, nauczycieli i osób uczących się samodzielnie. Dla każdego poziomu CEFR (A1–C2) pokazuje, co warto umieć, a przy każdym punkcie podaje wyjaśnienie z przykładami i ćwiczeniem. Postęp odhacza się polem „Umiem”. Jest też zakładka z przygotowaniem do certyfikatu C1 Advanced.
 
-Czysty HTML + CSS + JavaScript. Bez frameworków i bez kroku budowania; npm służy tylko do pobrania fontów, ikon i GSAP, których kopie są w `assets/`. Bez zewnętrznych CDN i bez internetu.
+Czysty HTML + CSS + JavaScript. Bez frameworków i bez kroku budowania; npm służy tylko do pobrania fontów, ikon, GSAP i biblioteki kodów QR, których kopie są w `assets/`. Bez zewnętrznych CDN i bez internetu.
 
 ## Funkcje
 
@@ -16,6 +16,7 @@ Czysty HTML + CSS + JavaScript. Bez frameworków i bez kroku budowania; npm słu
 - **Menu profilu** (prawy górny róg): lista profili z przełączaniem, zmiana nazwy (✎), usuwanie z potwierdzeniem (✕), „+ Dodaj profil” oraz sekcja **Dane** (Eksportuj / Importuj / Resetuj).
 - **Motyw jasny i ciemny** (przycisk obok menu profilu).
 - **Telefon:** stały dolny pasek (Dziś, Szlak, Powtórki, Ćwiczenia, Więcej). W sesji zadań i fiszek ustępuje miejsca głównemu przyciskowi. Fiszkę można ocenić przesunięciem palca: w prawo „Dobrze”, w lewo „Znowu”.
+- **Dla nauczyciela** (`#/nauczyciel`, menu profilu → Informacje): zadanie z lekcji, zestawów, quizów i talii jako link i kod QR, zbieranie wyników kodami, tabela klasy z eksportem CSV i tryb lekcji na rzutnik. Bez serwera i kont.
 - **Bez internetu:** po pierwszej wizycie strona i otwierane wcześniej treści działają offline (`sw.js`).
 - Działa na telefonie, tablecie i komputerze (sprawdzane przy 360, 390, 768, 1024 i 1280 px).
 
@@ -138,8 +139,26 @@ Zapisujemy wyłącznie listę dni aktywności profilu. Serię liczy `ELM.learn.s
 - **Szlak** (`#/szlak`, `js/szlak.js`, logika `js/szlak-logic.js`, stan `js/szlak-store.js`): jedna droga przez krainy A1 → C2, 118 przystanków i 24 powtórki z `szlak/szlak.json`, odnogi egzaminów, arkusz przystanku (Przeczytaj, Sprawdź się, Zaliczone / Pomiń). Przystanek zalicza quiz ≥ 3/4, komplet „Umiem” albo zestaw tematyczny ≥ 80% (także gdy przystanek ma quiz). Quiz nigdy sam nie zaznacza „Umiem”. Krainy przed punktem startu (test poziomu albo wybór ręczny) są „pominięte”. Postęp krainy na mapie „Dziś” to zaliczone przystanki, na stronie poziomu zostaje checklista „Umiem”.
 - **Dane:** `szlak/szlak.json` i `szlak/quizy/<poziom>/*.json` (quizy A1–B1; B2–C2 w kolejnych paczkach: nowy plik i pole `quiz` przy przystanku, bez zmian w kodzie, lista w `docs/braki-tresci.md`). `node tools/zbuduj-szlak.js` generuje `szlak/szlak-dane.js` i `szlak/quizy-<poziom>.js` (ładowane na żądanie). Walidacja: `npm run validate` uruchamia `scripts/validate_szlak.py` (pokrycie checklisty, strony, quizy).
 - **Tryb gościa:** treści publiczne działają bez profilu. Akcje zapisujące (`ELM.app.withProfile`) otwierają okno „Utwórz profil…” i po utworzeniu profilu same się wykonują. Strony osobiste (Dziś, Fiszki i błędy, Dziennik, Statystyki, Notatki, test poziomu, Szlak) bez profilu pokazują kartę powitalną pod tym samym adresem.
-- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-pierwsze.js`: nowy gość, pominięcie wszystkiego, powrót starego profilu, plan dnia; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-plany.js`: plany wyłączone i podgląd demo; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
+- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-pierwsze.js`: nowy gość, pominięcie wszystkiego, powrót starego profilu, plan dnia; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-plany.js`: plany wyłączone i podgląd demo; `tools/e2e-zadania.js`: zadanie od nauczyciela od utworzenia do tabeli klasy i lekcji; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
 - **Pomiar szybkości:** `npm run wydajnosc` (telefon 390 px, wolne 4G, procesor 4x wolniejszy). `-- --zapisz=nazwa` dopisuje wynik do `docs/wydajnosc.json`. Inne obciążenie komputera zmienia LCP o 0,2–0,4 s, więc porównuj pomiary z jednej chwili.
+
+## Zadania od nauczyciela (v10)
+
+| Adres | Co pokazuje | Kod |
+|---|---|---|
+| `#/nauczyciel` | tworzenie zadania: tytuł, termin, próg, wyszukiwarka, link i QR | `js/nauczyciel.js` |
+| `#/nauczyciel/wyniki` | wklejanie kodów, tabela klasy, tematy i pytania z błędami, CSV | `js/nauczyciel.js` |
+| `#/zadanie` | zadania zapisane w profilu | `js/zadania.js` |
+| `#/zadanie/<kod>` | kroki, postęp, oddawanie wyniku | `js/zadania.js` |
+| `#/lekcja/<kod>` | slajdy na cały ekran, bez zapisu | `js/tryb-lekcji.js` |
+
+- **Format** (`js/zadania-logic.js`, opis bajtów w nagłówku pliku): `Z1.…` to zadanie, `W1.…` to wynik ucznia z całym zadaniem w środku. Cyfra to wersja. Kody mają tylko litery i cyfry (base62) i sumę kontrolną. Suma wykrywa uszkodzenie, **nie fałszerstwo**.
+- **Krok zadania** to 3 bajty skrótu z `rodzaj:id`. **Zmiana `id` lekcji, zestawu, quizu albo talii psuje stare linki:** uczeń zobaczy „Ten element nie istnieje w tej wersji aplikacji”, a krok nie liczy się do sum. Nowe treści pojawiają się w kreatorze same. `npm test` pilnuje, żeby dwa elementy nie miały tego samego skrótu.
+- **Zmiana układu bajtów** wymaga nowego numeru wersji i dalszego czytania starej.
+- **Niezaufane dane:** każde pole kodu ma zakres i limit, tekst traci znaki sterujące i odwracające kierunek, a do strony trafia przez `textContent`. W CSV tekst zaczynający się jak formuła dostaje apostrof (`csvCell`).
+- **Zapis:** postęp ucznia w `elm_assignments_v1`; bez profilu tylko w pamięci strony, a po utworzeniu profilu (`withProfile`) przechodzi do niego. Wklejone wyniki uczniów nie są nigdzie zapisywane.
+- Karty talii i zestawy Use of English rozwiązuje zwykły silnik zadań (`deckItems`, `uoeItems`). Nie trafiają do dziennika błędów, statystyk ćwiczeń ani harmonogramu powtórek.
+- **QR:** `assets/vendor/qrcode.js` (MIT, `assets/vendor/qrcode-LICENSE.txt`), kopiowany z npm przez `npm run zasoby`.
 
 ## Testy końcowe poziomów A1–C2
 
@@ -322,6 +341,7 @@ Nazwa profilu: spacje na początku i końcu są obcinane, najwyżej 30 znaków, 
 | `elm_leveltest_v1`| ostatni wynik testu poziomu **per profil**: `{ version: 1, profiles: { <id>: { last: { date, level, answers } } } }` |
 | `elm_speaking_v1` | historia sesji trenerów mówienia **per profil**: `{ version: 1, profiles: { <id>: { sessions: [ { day, exam, part: 1–4, scores: { <kryterium>: 1–5 }, full?: true } ], seen?: { "<egzamin>:<część>": [ "<id karty>", … ] } } } }`; `seen` (opcjonalne, maks. 40 kluczy × 200 id) to karty widziane w bieżącym cyklu losowania, `full` oznacza tryb „Cały egzamin”; stary zapis bez tych pól działa; w eksporcie, imporcie, resecie i przy usunięciu profilu |
 | `elm_phrases_v1` | ulubione zwroty z banku zwrotów **per profil** (paczka v6): `{ version: 1, profiles: { <id>: { starred: [ "opinia-05", … ] } } }`; id z `dane/pisanie/zwroty.json`, maks. 500; w eksporcie, imporcie, resecie, usunięcie profilu usuwa jego dane |
+| `elm_assignments_v1` | zadania od nauczyciela i postęp w nich **per profil**: `{ version: 1, profiles: { <id>: { items: { <kod zadania>: { addedAt, day, nick, sentAt, steps: { <klucz kroku>: { read: true } \| { best, attempts, answered, wrong, hard } } } } } } }`; maks. 30 zadań; w eksporcie, imporcie, resecie, usunięcie profilu usuwa jego dane |
 | `elm_leveltests_v1` | testy końcowe poziomów i znaczki **per profil** (paczka v6): `{ version: 1, profiles: { <id>: { levels: { "A1": { passedAt: "RRRR-MM-DD" \| null, best: { score, total, date }, last: { score, total, date } } } } } }`; `passedAt` = dzień pierwszego zaliczenia (w eksporcie, imporcie, resecie, usunięcie profilu usuwa jego dane) |
 | `elm_daily_v1` | cel dzienny **per profil**: `{ version: 1, profiles: { <id>: { goal?: "szkola" \| "egzamin" \| "dla-siebie", minutes?: 5 \| 10 \| 15 \| 20 \| 30, plan?: { day, minutes, goals, base, done } } } }`; brak wpisu = profil bez wybranego celu (Dziś proponuje wybór minut). W eksporcie, imporcie, resecie i usunięciu profilu; plik bez tego klucza zostawia dane tej przeglądarki |
 | `elm_exercises_v1`| wyniki zestawów ćwiczeń **per profil**: `{ version: 1, profiles: { <id>: { sets: { <id zestawu lub mixu>: { best, last, recent } }, lastMix: [id zadań…], dismissed: { <id zestawu>: dzień } } } }`, gdzie `best` / `last` = `{ score, total, date }`, `recent` — ostatnie 5 wyników (sugestia „Umiem”), `dismissed` — „Nie teraz” przy sugestii (w eksporcie, imporcie i resecie) |
@@ -503,6 +523,10 @@ english-levels-map/
 │  ├─ motion.js          przejścia między widokami; GSAP na żądanie z prefers-reduced-motion
 │  ├─ sesja.js           oprawa sesji zadań i fiszek (przycisk pod kciukiem, obrót i przesuwanie karty)
 │  ├─ plan-*.js          plany (wyłączone: PLANS_ENABLED = false); wygląd w css/plan.css
+│  ├─ zadania-logic.js   zadania od nauczyciela bez DOM: kody, walidacja, wyniki klasy, CSV, slajdy
+│  ├─ zadania.js         zadanie po stronie ucznia, karta na „Dziś”, oddawanie wyniku
+│  ├─ nauczyciel.js      tworzenie zadania (link, QR) i wyniki klasy
+│  ├─ tryb-lekcji.js     zadanie na rzutniku; wygląd wszystkich czterech w css/zadania.css
 │  ├─ sidebar.js         lewy panel (pasek / rozwinięcie / szuflada, przypinanie)
 │  ├─ celebrate.js       gratulacje kamieni milowych
 │  ├─ exercise-logic.js  silnik zadań bez DOM: ocena, tasowanie, losowanie mixów
@@ -535,7 +559,7 @@ english-levels-map/
 ├─ cwiczenia/tematy/     zestawy zadań (*.json źródło, *.js generowane)
 ├─ dane/                 mapa zestawów, mixy, Laboratorium czasów (lab-dane.js generowany)
 ├─ scripts/              skrypty z paczki rozbudowy (walidator i generatory w Pythonie)
-├─ tools/zbuduj-zasoby.js   kopiuje fonty, ikony i GSAP z node_modules do assets/
+├─ tools/zbuduj-zasoby.js   kopiuje fonty, ikony, GSAP i bibliotekę QR z node_modules do assets/
 ├─ assets/               fonty, ikony, GSAP, favicony, wzór warstwic (kopie, bez CDN); krainy.js (symbole krain A1–C2) i stany-puste.js (ilustracje stanów pustych) z paczki v7, bez zmian
 ├─ DESIGN.md             zasady wyglądu, tokeny, komponenty, wyniki przeglądów
 ├─ docs/INSTRUKCJA.md    obsługa dla nauczyciela

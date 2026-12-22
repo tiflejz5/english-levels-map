@@ -8,6 +8,7 @@
  *     fiszki(hash), cwiczenia(hash), lab(hash)…       pojedyncze trasy (używają ich też moduły)
  * ELM.pliki   — wczytywanie na żądanie zwykłym <script> (działa z file://, bez modułów ES i fetch):
  *     need(grupy) → Promise    wczytuje brakujące pliki grup (równolegle, każdy raz); odrzucony, gdy któregoś brak
+ *                              (plik .css dołącza jako <link rel="stylesheet">)
  *     has(grupy)               czy wszystko już wczytane (wtedy rysujemy od razu, bez migania)
  *     plan(hash, maProfil)     grupy potrzebne dla adresu
  *     ahead(grupy)             to samo na zapas (pomija przy oszczędzaniu danych)
@@ -58,6 +59,10 @@ window.ELM = window.ELM || {};
     skroty: ["js/shortcuts.js"],
     swieto: ["js/celebrate.js"],
     pwa: ["js/pwa.js"],
+    // Zadania od nauczyciela: uczeń, nauczyciel, lekcja na rzutniku (style w css/zadania.css)
+    zadania: ["css/zadania.css", "js/zadania-logic.js", "js/zadania.js"],
+    nauczyciel: ["js/search-logic.js", "assets/vendor/qrcode.js", "js/nauczyciel.js"],
+    lekcja: ["js/tryb-lekcji.js"],
     plany: ["js/plan-logic.js", "js/plan-store.js", "js/plan-ui.js"], // wykonywane po kolei (PO_KOLEI)
     "tresc-c1-certyfikat": ["niezbednik/certyfikat-c1-tresc.js"]
   };
@@ -152,6 +157,20 @@ window.ELM = window.ELM || {};
       return p[0] === "zwroty" ? { kind: "phrases", group: p[1] || "" } : { kind: "list" };
     },
 
+    /** Zadania od nauczyciela: „#/zadanie/<kod>” (uczeń), „#/lekcja/<kod>” (rzutnik), „#/nauczyciel[/wyniki]”. Kod sprawdza js/zadania-logic.js. */
+    zadanie: function (hash) {
+      const m = /^#\/zadanie(?:\/([\s\S]*))?$/.exec(String(hash || "").slice(0, 2100));
+      return m ? { kind: m[1] ? "assignment" : "list", code: m[1] || "" } : null;
+    },
+    lekcja: function (hash) {
+      const m = /^#\/lekcja\/([\s\S]+)$/.exec(String(hash || "").slice(0, 2100));
+      return m ? { kind: "lesson", code: m[1] } : null;
+    },
+    nauczyciel: function (hash) {
+      const m = /^#\/nauczyciel(\/wyniki)?\/?$/.exec(hash || "");
+      return m ? { kind: m[1] ? "results" : "create" } : null;
+    },
+
     prawne: function (hash) {
       const h = String(hash || "").replace(/\/+$/, "");
       return h === "#/prywatnosc" ? { kind: "privacy" } : h === "#/prawa-autorskie" ? { kind: "copyright" } : null;
@@ -182,7 +201,7 @@ window.ELM = window.ELM || {};
   // Kolejność ma znaczenie: pierwsza pasująca trasa wygrywa (egzaminy z rejestru i podstrony sprawdzamy na końcu)
   const TRASY = [["leveltest", T.test], ["start", T.start], ["today", T.dzis], ["powtorki", T.powtorki], ["journal", T.dziennik], ["exercises", T.cwiczenia],
     ["lab", T.lab], ["stats", T.statystyki], ["notes", T.notatki], ["fiszki", T.fiszki], ["legal", T.prawne], ["szlak", T.szlak],
-    ["pisanie", T.pisanie], ["c1", T.c1]];
+    ["pisanie", T.pisanie], ["c1", T.c1], ["zadanie", T.zadanie], ["nauczyciel", T.nauczyciel], ["lekcja", T.lekcja]];
 
   function rozpoznaj(hash) {
     hash = hash || "";
@@ -230,6 +249,9 @@ window.ELM = window.ELM || {};
     szlak: function () { return ["profil"]; },
     legal: function () { return ["prawne"]; },
     pisanie: function () { return ["pisanie", "profil", "talie", "tresc-c1-certyfikat"]; },
+    zadanie: function () { return ["zadania", "silnik", "profil"]; },
+    nauczyciel: function () { return ["zadania", "nauczyciel", "silnik", "profil"]; },
+    lekcja: function () { return ["zadania", "lekcja", "silnik", "profil"]; },
     c1: function (r) {
       const g = ["tresc-c1-certyfikat", "profil", "podstrona", "pisanie"];
       if (r.kind === "exercise") g.push("zadaniaC1");
@@ -279,8 +301,9 @@ window.ELM = window.ELM || {};
   function loadScript(src) {
     if (loading[src]) return loading[src];
     loading[src] = new Promise(function (resolve, reject) {
-      const s = D.createElement("script");
-      s.src = src;
+      const css = /\.css(\?|$)/.test(src);
+      const s = D.createElement(css ? "link" : "script");
+      if (css) { s.rel = "stylesheet"; s.href = src; } else s.src = src;
       if (PO_KOLEI.indexOf(src.replace(/\?.*$/, "")) !== -1) s.async = false; // pobierane równolegle, wykonywane po kolei
       s.onload = function () { done[src.replace(/\?.*$/, "")] = true; resolve(); };
       s.onerror = function () { delete loading[src]; s.remove(); reject(new Error("Nie udało się wczytać " + src)); };
@@ -371,7 +394,7 @@ window.ELM = window.ELM || {};
     try { hasProfile = JSON.parse(localStorage.getItem("elm_profiles_v1")).profiles.length > 0; } catch (e) { /* brak profili */ }
     filesOf(plan(location.hash, hasProfile)).forEach(function (f) {
       const l = D.createElement("link");
-      l.rel = "preload"; l.as = "script"; l.href = asset(f);
+      l.rel = "preload"; l.as = /\.css$/.test(f) ? "style" : "script"; l.href = asset(f);
       D.head.appendChild(l);
     });
   }
