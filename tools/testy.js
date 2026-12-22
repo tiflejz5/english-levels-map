@@ -40,6 +40,15 @@ function withToday(day, fn) {
   try { fn(); } finally { L.today = original; }
 }
 
+console.log("Strona główna w index.html");
+test("wstęp wpisany w index.html = początek niezbednik/strona-glowna.md", function () {
+  const fs = require("fs");
+  const read = function (f) { return fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\r/g, ""); };
+  const m = /data-home-intro[^>]*><h1>([^<]*)<\/h1><p>([^<]*)<\/p>/.exec(read("index.html"));
+  const md = /\n# (.+)\n+(.+)\n/.exec(read("niezbednik/strona-glowna.md"));
+  assert.deepStrictEqual([m[1], m[2]], [md[1], md[2]]);
+});
+
 console.log("Daty");
 test("today() zwraca lokalny dzień RRRR-MM-DD", function () {
   assert.match(L.today(), /^\d{4}-\d{2}-\d{2}$/);

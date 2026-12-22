@@ -143,5 +143,34 @@
       "zadaniaRazem": 63,
       "kbRazem": 668
     }
+  },
+  "6-fonty-meta": {
+    "start (#/)": {
+      "lcp": 1580,
+      "fcp": 1580,
+      "cls": 0,
+      "zadania": 33,
+      "kb": 231,
+      "zadaniaRazem": 62,
+      "kbRazem": 513
+    },
+    "#/dzis z profilem": {
+      "lcp": 2916,
+      "fcp": 1488,
+      "cls": 0,
+      "zadania": 53,
+      "kb": 399,
+      "zadaniaRazem": 66,
+      "kbRazem": 554
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 3108,
+      "fcp": 1488,
+      "cls": 0.001,
+      "zadania": 55,
+      "kb": 423,
+      "zadaniaRazem": 63,
+      "kbRazem": 516
+    }
   }
 }

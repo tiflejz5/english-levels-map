@@ -56,7 +56,7 @@ const ADRESY = [
 const PROFILE = JSON.stringify({ version: 2, activeId: "p_e2e", profiles: [{ id: "p_e2e", name: "Test Claude", progress: {} }] });
 const DRAWN = function () {
   const v = document.getElementById("view");
-  return v && v.firstElementChild && !v.querySelector(".view-loading") && !v.hasAttribute("aria-busy");
+  return v && v.firstElementChild && !v.querySelector(".view-loading, [data-home-intro]") && !v.hasAttribute("aria-busy");
 };
 
 module.exports = { ADRESY: ADRESY, PROFILE: PROFILE, DRAWN: DRAWN };

@@ -341,6 +341,7 @@ window.ELM = window.ELM || {};
       ELM.render.renderMain(opts);
       if (after) after();
       waiting.splice(0).forEach(function (fn) { fn(); });
+      loadFonts();
     }
     if (ELM.pliki.has(groups)) { show(); return; }
     const timer = setTimeout(function () { if (mine === drawing) showSkeleton(); }, SKELETON_DELAY);
@@ -358,6 +359,20 @@ window.ELM = window.ELM || {};
     });
   }
 
+  /**
+   * Pierwszy widok jest już na ekranie: teraz właściwe fonty (patrz index.html, klasa fonty-po-starcie).
+   * Klasę zdejmujemy dopiero po ich wczytaniu, więc tekst nie przeskakuje przez font systemowy o innych wymiarach.
+   */
+  function loadFonts() {
+    const root = document.documentElement;
+    if (!root.classList.contains("fonty-po-starcie")) return;
+    const show = function () { root.classList.remove("fonty-po-starcie"); };
+    if (!document.fonts || !document.fonts.load) { show(); return; }
+    setTimeout(function () {
+      Promise.all(["400 16px 'Inter Variable'", "620 24px 'Fraunces Variable'"].map(function (f) { return document.fonts.load(f, "aą"); })).then(show, show);
+    }, 100);
+  }
+
   /** fn() po narysowaniu bieżącego widoku (np. przewinięcie do nagłówka na stronie, która się jeszcze wczytuje). */
   function whenShown(fn) {
     if (ELM.pliki.has(currentPlan())) fn(); else waiting.push(fn);
@@ -365,9 +380,10 @@ window.ELM = window.ELM || {};
 
   function showSkeleton() {
     const view = document.getElementById("view");
+    if (view.querySelector("[data-home-intro]")) return; // wstęp strony głównej z index.html jest lepszy niż szkielet
     view.className = "view";
     view.setAttribute("aria-busy", "true");
-    view.replaceChildren(el("div", { class: "view-loading" }, [
+    view.replaceChildren(el("div", { class: "view-loading", style: "min-height:100vh" }, [ // stopka zostaje pod ekranem: nic nie skacze
       el("p", { class: "visually-hidden", role: "status", text: "Wczytuję stronę…" }),
       el("div", { "aria-hidden": "true", style: "display:grid;gap:16px" }, [0, 1, 2].map(function () { return el("span", { class: "lab-tile is-skeleton" }); }))
     ]));
