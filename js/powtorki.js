@@ -70,7 +70,7 @@ window.ELM = window.ELM || {};
   function header(tab, lead) {
     const count = hasProfile() && ELM.reviews ? ELM.reviews.dueCount() : 0;     // do powtórki
     const fresh = hasProfile() && ELM.reviews ? ELM.reviews.freshCount() : 0;   // nowe dziś (osobno, spec v7 14, P3)
-    const head = ELM.ui.pageHead({ eyebrow: "Nauka", title: "Fiszki i błędy", lead: lead });
+    const head = ELM.ui.pageHead({ title: "Fiszki i błędy", lead: lead });
     const h1 = head.querySelector("h1");
     if (h1 && count) h1.appendChild(el("span", { class: "pw-count num", text: count + " do powtórki", "aria-label": count + " " + plural(count, "pozycja", "pozycje", "pozycji") + " do powtórki dziś" }));
     if (h1 && fresh) h1.appendChild(el("span", { class: "pw-count pw-count-new num", text: "Nowe dziś: " + fresh, "aria-label": "Nowe dziś: " + fresh }));

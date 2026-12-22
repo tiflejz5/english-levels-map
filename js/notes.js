@@ -157,7 +157,7 @@ window.ELM = window.ELM || {};
     view.dataset.file = HASH;
     view.replaceChildren();
     document.title = "Moje notatki · English Levels Map";
-    view.appendChild(ELM.ui.pageHead({ eyebrow: "Twoje postępy · Moje notatki", title: "Moje notatki", lead: "Notatki z podstron, egzaminów, Laboratorium czasów i zestawów ćwiczeń. Widzisz je tylko Ty, w tym profilu." }));
+    view.appendChild(ELM.ui.pageHead({ title: "Moje notatki", lead: "Notatki z podstron, egzaminów, Laboratorium czasów i zestawów ćwiczeń. Widzisz je tylko Ty, w tym profilu." }));
     const all = pd().noteList();
     if (!all.length) {
       view.appendChild(ELM.ui.emptyState({

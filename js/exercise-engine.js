@@ -1705,7 +1705,7 @@ window.ELM = window.ELM || {};
       el("p", { class: "ex-set-score" + (score ? "" : " is-empty") }, score
         ? [el("span", null, ["Najlepszy: ", el("strong", { class: "num", text: scoreText(score.best) })]), el("span", null, ["Ostatni: ", el("span", { class: "num", text: scoreText(score.last) })])]
         : "Jeszcze nie rozwiązany"),
-      el("a", { class: "btn btn-primary btn-small", href: BASE + "/zestaw/" + meta.id, "aria-label": (score ? "Zacznij ponownie: " : "Zacznij: ") + meta.title }, ELM.ui.withIcon("play", score ? "Zacznij ponownie" : "Zacznij"))
+      el("a", { class: "btn btn-secondary btn-small", href: BASE + "/zestaw/" + meta.id, "aria-label": (score ? "Jeszcze raz: " : "Zacznij: ") + meta.title }, score ? "Jeszcze raz" : "Zacznij")
     ]);
   }
 

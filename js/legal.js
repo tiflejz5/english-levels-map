@@ -84,7 +84,7 @@ window.ELM = window.ELM || {};
     });
 
     view.appendChild(el("article", { class: "legal-page" }, [
-      ELM.ui.pageHead({ eyebrow: "Informacje", title: doc.title }),
+      ELM.ui.pageHead({ title: doc.title }),
       el("p", { class: "legal-since" }, el("time", { datetime: "2026-12-18", text: SINCE })),
       body
     ]));

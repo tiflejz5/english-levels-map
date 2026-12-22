@@ -91,7 +91,7 @@ window.ELM = window.ELM || {};
   // =====================================================================
 
   function head(title, lead) {
-    return ELM.ui.pageHead({ eyebrow: "Nauka · Pisanie", title: title, lead: lead });
+    return ELM.ui.pageHead({ title: title, lead: lead });
   }
 
   function noteCount(task) { return ((task.modelNotes && task.modelNotes.annotations) || []).length; }

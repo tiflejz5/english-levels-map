@@ -4830,7 +4830,7 @@ html[data-section] .c1-view > .exam-cover.is-full ~ * h1::after { content: none;
 .land-card-state { position: absolute; left: 14px; bottom: 14px; padding: 4px 12px; border-radius: 8px; background: var(--lvl-edge); color: #fff; font-weight: 650; }
 .land-card.is-current .land-card-state { background: var(--sign); color: var(--on-sign); }
 .land-card.is-skipped .kraina-scena { filter: saturate(0.6); }
-@media (max-width: 600px) { .land-map { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+@media (max-width: 899px) { .land-map { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 
 /* Strona poziomu */
 .level-top { margin-bottom: 24px; }
@@ -4844,10 +4844,11 @@ html[data-section] .c1-view > .exam-cover.is-full ~ * h1::after { content: none;
 .essentials .ess-item:last-child { border-bottom: 0; }
 
 /* Lekcja: przykłady i zasady na białych blokach, pułapka żółta */
-.md .callout { padding: 20px 24px 8px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: none; }
+.md .callout { padding: 20px 24px 8px; border-radius: var(--radius-lg); box-shadow: none; }
+:root:is(:not([data-section]), [data-section="app"]) .md .callout { background: var(--surface); }
 .callout .callout-icon { background: none; box-shadow: none; width: 28px; }
-.md .callout-trap { background: var(--sign); color: var(--on-sign); --ink: var(--on-sign); --ink-muted: #3d4a2c; --accent: var(--on-sign); --lvl-ink: var(--on-sign); --surface-2: rgba(255, 255, 255, 0.35); --surface: rgba(255, 255, 255, 0.45); }
-.md .callout-trap .callout-icon, .callout-trap li::marker { color: var(--on-sign); }
+:root:is(:not([data-section]), [data-section="app"]) .md .callout-trap { background: var(--sign); color: var(--on-sign); --ink: var(--on-sign); --ink-muted: #3d4a2c; --accent: var(--on-sign); --lvl-ink: var(--on-sign); --surface-2: rgba(255, 255, 255, 0.35); --surface: rgba(255, 255, 255, 0.45); }
+:root:is(:not([data-section]), [data-section="app"]) .callout-trap :is(.callout-icon, li)::marker, :root:is(:not([data-section]), [data-section="app"]) .md .callout-trap .callout-icon { color: var(--on-sign); }
 
 /* Statystyki: jeden wniosek, potem wykresy */
 .st-headline { margin: 0 0 28px; }
@@ -4930,4 +4931,52 @@ html.is-session .is-dock > .btn-primary { flex: 1 1 auto; min-height: 56px; font
   .kraina-scena > svg { width: calc(100% + 200px); }
   .lvl-A1 .kraina-scena > svg, .land-card .kraina-scena > svg { width: 100%; }
   .land-hero-extra { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ===================== v11 LISTY zamiast siatek kafli: zestawy, wzorce, talie, egzaminy na głównej ===================== */
+:is(.ex-set-grid, .hub-view .hub-cat .ex-set-grid, .wz-card-list, .fc-deck-list, .home-exams-grid) { display: block; margin: 0 0 24px; border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+:is(.ex-set-card, .wz-card, .fc-deck, .home-exams-grid > *) { margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:is(.ex-set-card, .wz-card, .fc-deck, .home-exams-grid > *) + * { border-top: 1px solid var(--line); }
+.ex-set-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 20px; padding: 14px 20px; }
+.ex-set-card > * { grid-column: 1; margin: 0; }
+.ex-set-card > .btn { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin: 0; }
+.ex-set-title, .fc-deck-title, .wz-card-title { font-size: var(--fs-md-plus); font-weight: 650; }
+.hub-cat-title, .wz-genre-title { margin: 0 0 8px; color: var(--ink); font-family: var(--font); font-size: var(--fs-md); font-weight: 700; }
+.wz-card-link { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 2px 20px; min-height: 56px; padding: 12px 20px; }
+.wz-card-link:hover { background: var(--hover); }
+.wz-genre .wz-card-meta .chip { display: none; }
+.fc-deck { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 28px; padding: 18px 20px; }
+.fc-deck > * { grid-column: 1; }
+.fc-deck > .fc-deck-foot { grid-column: 2; grid-row: 1 / span 6; flex-direction: column; align-items: flex-end; justify-content: center; margin: 0; }
+@media (max-width: 600px) {
+  .ex-set-card { padding: 14px 16px; gap: 2px 12px; }
+  .fc-deck { display: flex; padding: 18px 16px; }
+  .fc-deck > .fc-deck-foot { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+/* Lab czasów: mapa jako jedna tabela, bez kresek w trzech kolorach */
+.lab-col-title { padding: 0; border: 0; }
+.lab-tile { border: 0; box-shadow: none; }
+.lab-card-head { border: 0; border-radius: var(--radius-lg); }
+.lab-tabs, .sp-tabs, .page-view .page-head { border-bottom: 0; }
+.lab-tab.is-active { border-bottom-width: 4px; font-weight: 700; }
+.lab-view .callout-trap, .lab-traps { border-radius: var(--radius-lg); background: var(--sign); color: var(--on-sign); --ink: var(--on-sign); --warning: var(--on-sign); }
+.lab-answer { border: 2px solid transparent; border-radius: var(--radius-lg); background: var(--surface-2); }
+.lab-answer:hover { border-color: var(--line-control); }
+/* Pola i karty bez zbędnych obrysów */
+.callout-real-exam tr { border: 0; background: var(--surface-2); }
+.md .callout-real-exam { padding: 20px 24px 8px; box-shadow: none; border-radius: var(--radius-lg); }
+.c1-ex.card { border-top: 0; }
+.empty-state, .hub-soon { border: 0; background: var(--surface); }
+.sb-panel { border-right: 0; }
+.page-view .page-head .btn { border-color: transparent; background: var(--surface); box-shadow: none; }
+.page-foot { border-top: 0; }
+.wz-genre-title { margin-top: 18px; }
+.lab-formation th, .lab-formation td { padding: 8px 18px; }
+.lab-view .tl-figure { background: var(--surface); }
+.land-card:not(.lvl-A1) .kraina-scena > svg { width: 128%; }
+@media (max-width: 600px) {
+  .today-go-lead { font-size: var(--fs-sm); }
+  .day-head { column-gap: 8px; }
+  .day-head .tool-note { white-space: nowrap; }
+  .lab-formation th { width: auto; padding-right: 0; }
 }

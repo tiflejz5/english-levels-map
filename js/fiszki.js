@@ -219,7 +219,7 @@ window.ELM = window.ELM || {};
   // =====================================================================
 
   function head(title, lead) {
-    return ELM.ui.pageHead({ eyebrow: (title === "Moje słowa" ? "Twoje postępy · Moje słowa" : "Nauka · Fiszki i błędy"), title: title, lead: lead });
+    return ELM.ui.pageHead({ title: title, lead: lead });
   }
 
   function noProfile(view) {

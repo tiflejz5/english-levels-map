@@ -270,7 +270,7 @@ window.ELM = window.ELM || {};
 
   function header(active, route) {
     return [
-      ELM.ui.pageHead({ eyebrow: "Nauka · Laboratorium czasów", title: "Laboratorium czasów", lead: "Zobacz czasy na osi, porównaj je i dobierz właściwy do sytuacji.", className: "lab-head" }),
+      ELM.ui.pageHead({ title: "Laboratorium czasów", lead: "Zobacz czasy na osi, porównaj je i dobierz właściwy do sytuacji.", className: "lab-head" }),
       tabs(active, route)
     ];
   }
