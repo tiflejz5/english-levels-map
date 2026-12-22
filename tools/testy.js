@@ -25,6 +25,7 @@ require(path.join(__dirname, "..", "js", "fiszki-logic.js"));
 require(path.join(__dirname, "..", "js", "fiszki-harmonogram.js"));
 require(path.join(__dirname, "..", "js", "szlak-logic.js"));
 require(path.join(__dirname, "..", "js", "plan-logic.js"));
+require(path.join(__dirname, "..", "js", "zadania-logic.js"));
 const L = global.ELM.learn;
 const X = global.ELM.exLogic;
 
@@ -74,7 +75,8 @@ test("trasy: adresy rozpoznawane bez modułów widoków, z planem plików", func
   [["", "home"], ["#/", "home"], ["#/dzis", "today"], ["#/a1", "level"], ["#/A2/", "level"], ["#/a1/test", "exercises"], ["#/a1/czasy-present-simple", "page"],
     ["#/powtorki", "powtorki"], ["#/powtorki/moje-bledy", "journal"], ["#/powtorki/sesja?tylko=bledy", "fiszki"], ["#/cwiczenia/zestaw/x", "exercises"],
     ["#/laboratorium-czasow/porownaj/a/b", "lab"], ["#/statystyki", "stats"], ["#/notatki", "notes"], ["#/pisanie/zwroty", "pisanie"], ["#/szlak/a1-01", "szlak"],
-    ["#/certyfikat-c1/cwiczenia/x", "c1"], ["#/prywatnosc", "legal"], ["#/test-poziomu", "leveltest"]
+    ["#/certyfikat-c1/cwiczenia/x", "c1"], ["#/prywatnosc", "legal"], ["#/test-poziomu", "leveltest"],
+    ["#/zadanie", "zadanie"], ["#/zadanie/Z1.abc", "zadanie"], ["#/zadanie/%E0%A4%A", "zadanie"], ["#/lekcja/Z1.abc", "lekcja"], ["#/nauczyciel", "nauczyciel"], ["#/nauczyciel/wyniki", "nauczyciel"]
   ].forEach(function (a) {
     assert.strictEqual(T.rozpoznaj(a[0]).view, a[1], a[0]);
     assert.ok(Array.isArray(P.plan(a[0], true)), a[0]);
@@ -2731,6 +2733,196 @@ console.log("\nFiszki: harmonogram i zapis (poprawka fix/fiszki-harmonogram)");
     const ctx = vm.createContext({ window: win });
     ["plan-logic.js", "plan-store.js"].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"), ctx); });
     assert.strictEqual(win.ELM.planStore.status().plan, "free");
+  });
+})();
+
+console.log("Zadania od nauczyciela (js/zadania-logic.js)");
+(function () {
+  const fs = require("fs");
+  const Z = global.ELM.zadaniaLogic;
+  const root = path.join(__dirname, "..");
+  const K = ["l:a1-czasy-present-simple", "s:a1-czasy-present-simple-1", "d:temat-dom"].map(function (x) { return Z.stepKey(x[0], x.slice(2)); });
+  const A = { title: "Zażółć gęślą jaźń – ĄĆĘŁŃÓŚŹŻ „czwartek” 🐢", due: "2027-01-10", threshold: 70, steps: K };
+  const STEPS = {};
+  STEPS[K[0]] = { read: true };
+  STEPS[K[1]] = { best: 80, attempts: 2, answered: 20, wrong: 6, hard: { 0: 1, 4: 3, 7: 2 } };
+  const RESULT = { assignment: A, nick: "Żółta Łódź", day: "2026-12-22", steps: STEPS };
+  const kind = function (k) { return function (e) { return e.kind === k && /[a-ząęół]/.test(e.message); }; };
+  const flip = function (code, i) { return code.slice(0, i) + (code[i] === "a" ? "b" : "a") + code.slice(i + 1); };
+
+  test("zadanie: kodowanie i odczyt, polskie znaki, kod tylko z liter i cyfr", function () {
+    const code = Z.encodeAssignment(A);
+    assert.ok(/^Z1\.[0-9A-Za-z]+$/.test(code), code);
+    const a = Z.decodeAssignment(code);
+    assert.deepStrictEqual([a.title, a.due, a.threshold, a.steps, a.code], [A.title, A.due, 70, K, code]);
+    const min = Z.decodeAssignment(Z.encodeAssignment({ title: "x", steps: [K[2]] }));
+    assert.deepStrictEqual([min.title, min.due, min.threshold], ["x", null, 0]);
+  });
+  test("zadanie: link jest krótki (5 elementów poniżej 130 znaków po adresie)", function () {
+    const steps = [1, 2, 3, 4, 5].map(function (n) { return Z.stepKey("s", "x" + n); });
+    const code = Z.encodeAssignment({ title: "Present Simple: powtórka przed kartkówką", steps: steps, due: "2027-01-10" });
+    assert.ok(("#/zadanie/" + code).length < 130, String(code.length));
+  });
+  test("zadanie: błędne dane wejściowe dają komunikat po polsku", function () {
+    [{ title: "", steps: K }, { title: " \u200b ", steps: K }, { title: "x", steps: [] }, { title: "x", steps: ["zzz"] }, { title: "x", steps: [K[0], K[0]] },
+      { title: "x", steps: K, threshold: 101 }, { title: "x", steps: K, threshold: 1.5 }, { title: "x", steps: K, due: "2027-02-31" },
+      { title: "x", steps: Array.from({ length: 21 }, function (_, i) { return Z.stepKey("s", String(i)); }) }
+    ].forEach(function (a) { assert.throws(function () { Z.encodeAssignment(a); }, kind("input"), JSON.stringify(a).slice(0, 80)); });
+  });
+  test("uszkodzony kod: zmiana dowolnego znaku, ucięcie, dopisek i śmieci są wykrywane", function () {
+    [[Z.encodeAssignment(A), Z.decodeAssignment], [Z.encodeResult(RESULT), Z.decodeResult]].forEach(function (x) {
+      for (let i = 3; i < x[0].length; i++) assert.throws(function () { x[1](flip(x[0], i)); }, kind("damaged"), "znak " + i);
+      for (let n = 0; n < x[0].length; n++) assert.throws(function () { x[1](x[0].slice(0, n)); }, kind("damaged"), "ucięty do " + n);
+      ["0", "a", " abc"].forEach(function (t) { assert.throws(function () { x[1](x[0] + t); }, kind("damaged")); });
+    });
+    [null, undefined, "", "Z1.", "Z1.!!!", "<script>alert(1)</script>", "Z1." + "a".repeat(100000), "__proto__", {}].forEach(function (v) { assert.throws(function () { Z.decodeAssignment(v); }, kind("damaged")); });
+  });
+  test("inna wersja formatu i pomylony rodzaj kodu mają własne komunikaty", function () {
+    assert.throws(function () { Z.decodeAssignment(Z.encodeAssignment(A).replace("Z1.", "Z2.")); }, kind("version"));
+    assert.throws(function () { Z.decodeResult(Z.encodeResult(RESULT).replace("W1.", "W12.")); }, kind("version"));
+    assert.throws(function () { Z.decodeAssignment(Z.encodeResult(RESULT)); }, kind("other"));
+    assert.throws(function () { Z.decodeResult(Z.encodeAssignment(A)); }, kind("other"));
+  });
+  test("kod z linku, wiadomości i adresu zakodowanego przez komunikator", function () {
+    const code = Z.encodeAssignment(A);
+    ["https://x.pl/app/#/zadanie/" + code, "Link: https://x.pl/#/zadanie/" + code + ". Miłej pracy!", code, " " + code + "\n", "https://x.pl/#/zadanie/" + code.replace(".", "%2E")].forEach(function (t) { assert.strictEqual(Z.findAssignmentCode(t), code, t); });
+    ["", "https://x.pl/", null].forEach(function (t) { assert.strictEqual(Z.findAssignmentCode(t), ""); });
+  });
+  test("tekst z kodu: jedna linia, bez znaków sterujących i odwracających kierunek, z limitem", function () {
+    assert.strictEqual(Z.cleanText("  a\u202Eb\u200B\n\tc\u0000 ", 80), "ab c");
+    assert.strictEqual(Array.from(Z.cleanText("🐢".repeat(200), 80)).length, 80);
+    assert.strictEqual(Z.cleanText("z\u0307o\u0301łw", 80), "żółw");
+    assert.strictEqual(Array.from(Z.decodeAssignment(Z.encodeAssignment({ title: "ż".repeat(500), steps: K })).title).length, 80);
+    assert.strictEqual(Array.from(Z.decodeResult(Z.encodeResult(Object.assign({}, RESULT, { nick: "ł".repeat(99) }))).nick).length, 24);
+  });
+  test("nieistniejący zestaw: kod jest poprawny, krok nie liczy się do sum", function () {
+    const ghost = Z.stepKey("s", "nie-ma-takiego-zestawu");
+    const a = Z.decodeAssignment(Z.encodeAssignment({ title: "x", steps: [K[1], ghost] }));
+    assert.deepStrictEqual(a.steps, [K[1], ghost]);
+    assert.deepStrictEqual(Z.summary(a, STEPS, [ghost]), { done: 1, total: 1, attempts: 2, average: 80 });
+    assert.deepStrictEqual(Z.summary(a, {}, a.steps), { done: 0, total: 0, attempts: 0, average: null });
+  });
+  test("wynik: pseudonim, procenty, próby i najtrudniejsze pytania w obie strony", function () {
+    const r = Z.decodeResult(Z.encodeResult(RESULT));
+    assert.deepStrictEqual([r.nick, r.day, r.assignment.title, r.steps], ["Żółta Łódź", "2026-12-22", A.title, STEPS]);
+    assert.strictEqual(r.assignment.code, Z.encodeAssignment(A));
+    assert.throws(function () { Z.encodeResult(Object.assign({}, RESULT, { nick: " " })); }, kind("input"));
+    const many = {}; for (let i = 0; i < 12; i++) many[i] = i + 1;
+    const s = {}; s[K[1]] = { best: 10, attempts: 3, answered: 99, wrong: 78, hard: many };
+    assert.deepStrictEqual(Object.keys(Z.decodeResult(Z.encodeResult(Object.assign({}, RESULT, { steps: s }))).steps[K[1]].hard), ["7", "8", "9", "10", "11"]);
+  });
+  test("postęp: najlepszy wynik, próby, błędy, próg; śmieci z zapisu odrzucone", function () {
+    let s = Z.addAttempt(null, 40, [{ i: 0, ok: false }, { i: 1, ok: true }]);
+    s = Z.addAttempt(s, 90, [{ i: 0, ok: false }, { i: 1, ok: true }]);
+    s = Z.addAttempt(s, 60, []);
+    assert.deepStrictEqual(s, { best: 90, attempts: 3, answered: 4, wrong: 2, hard: { 0: 2 } });
+    assert.deepStrictEqual([Z.stepStatus(null, 70), Z.stepStatus(s, 91), Z.stepStatus(s, 90), Z.stepStatus({ read: true }, 100)], ["todo", "low", "done", "done"]);
+    [null, "x", {}, { attempts: -1 }, { attempts: "3" }].forEach(function (x) { assert.strictEqual(Z.cleanStep(x), null); });
+    assert.deepStrictEqual(Z.cleanStep({ best: 500, attempts: 1, answered: 2, wrong: 9, hard: { x: 1, 5: -1, 9999: 3 } }), { best: 100, attempts: 1, answered: 2, wrong: 2, hard: {} });
+  });
+  test("wklejka: wiele kodów w tekście, duplikaty, uszkodzone, dwa zadania, limity", function () {
+    const mk = function (nick, a) { return Z.encodeResult(Object.assign({}, RESULT, { nick: nick, assignment: a || A })); };
+    const x = mk("Ala"), y = mk("Olek"), z = mk("Iga", Object.assign({}, A, { title: "Drugie" }));
+    const p = Z.parsePaste("Ania pisze:\nWynik zadania: T\n" + x + "\n\n" + x + "\n> " + y + ".\n" + flip(mk("Ewa"), 20) + "\n" + z + "\nhttps://x.pl/#/zadanie/" + Z.encodeAssignment(A));
+    assert.deepStrictEqual([p.results.map(function (r) { return r.nick; }), p.errors.length, p.duplicates, p.links, p.tooMany], [["Ala", "Olek", "Iga"], 1, 1, 1, false]);
+    assert.ok(p.errors[0].code.length <= 15);
+    assert.deepStrictEqual(Z.groupResults(p.results).map(function (g) { return [g.assignment.title, g.results.length]; }), [[A.title, 2], ["Drugie", 1]]);
+    const lots = Array.from({ length: 205 }, function (_, i) { return mk("u" + i); }).join(" ");
+    const q = Z.parsePaste(lots);
+    assert.deepStrictEqual([q.results.length, q.tooMany], [200, true]);
+    assert.deepStrictEqual(Z.parsePaste("").results.concat(Z.parsePaste(null).errors), []);
+  });
+  test("klasa: tematy i pytania z największą liczbą błędów, praca po terminie", function () {
+    const g = { assignment: Z.decodeAssignment(Z.encodeAssignment(A)), results: [Z.decodeResult(Z.encodeResult(RESULT)), Z.decodeResult(Z.encodeResult(Object.assign({}, RESULT, { nick: "B", day: "2027-01-11" })))] };
+    assert.deepStrictEqual(Z.topicErrors(g, function () { return "T"; }), [{ topic: "T", answered: 40, wrong: 12, students: 2, percent: 30 }]);
+    assert.deepStrictEqual(Z.classHardest(g, 2), [{ key: K[1], i: 4, wrong: 6, students: 2 }, { key: K[1], i: 7, wrong: 4, students: 2 }]);
+    assert.deepStrictEqual(g.results.map(Z.isLate), [false, true]);
+  });
+  test("CSV: formuły z pseudonimu i tytułu nieaktywne, średniki i cudzysłowy bezpieczne", function () {
+    ["=1+1", "+48", "-2+3", "@SUM(A1)", " =1+1", "\t=1", "\r\n=1", "＝1+1", "＋1", "\u200b=1", "|calc", "%0A"].forEach(function (v) {
+      assert.ok(/^"'/.test(Z.csvCell(v)), JSON.stringify(v) + " → " + Z.csvCell(v));
+    });
+    assert.deepStrictEqual([Z.csvCell('a";b\nc'), Z.csvCell(-5), Z.csvCell("Żółw"), Z.csvCell(null)], ['"a"";b c"', "-5", '"Żółw"', '""']);
+    const r = Z.decodeResult(Z.encodeResult(Object.assign({}, RESULT, { nick: '=HYPERLINK("http://zlo.pl")'.slice(0, 24) })));
+    const csv = Z.resultsCsv({ assignment: r.assignment, results: [r] }, function () { return "=tytuł"; }, function () { return "@pytanie"; });
+    assert.strictEqual(csv[0], "\ufeff");
+    const rows = csv.slice(1).trim().split("\r\n");
+    assert.strictEqual(rows.length, 2);
+    assert.ok(!/(^|;)"?[=+\-@]/m.test(csv.slice(1)), csv);
+    assert.ok(/;"przeczytane";80;"";/.test(rows[1]), rows[1]);
+  });
+
+  // ---------- prawdziwe treści ----------
+  ["niezbednik/niezbednik-dane.js", "niezbednik/certyfikat-c1-dane.js", "niezbednik/certyfikat-c1-tresc.js", "dane/egzaminy-rejestr.js", "cwiczenia/cwiczenia-indeks.js", "szlak/szlak-dane.js", "dane/fiszki/fiszki-indeks.js"].forEach(function (f) { require(path.join(root, f)); });
+  const E = global.ELM;
+  const catalog = Z.buildCatalog({ pages: E.NIEZBEDNIK.index, sets: E.CWICZENIA.sets, exams: E.EXAM_REGISTRY, c1: E.C1.manifest, trail: E.SZLAK, decks: E.FISZKI_INDEX.decks });
+  test("katalog: komplet materiałów i żadnych dwóch elementów z tym samym kluczem kroku", function () {
+    const n = {};
+    catalog.forEach(function (x) { n[x.kind] = (n[x.kind] || 0) + 1; assert.ok(x.title && x.level && x.topic, x.id); });
+    assert.deepStrictEqual([n.l, n.s, n.d], [E.NIEZBEDNIK.index.levels.reduce(function (s, l) { return s + l.items.length; }, 0), Object.keys(E.CWICZENIA.sets).length, E.FISZKI_INDEX.decks.length]);
+    assert.ok(n.q && n.u);
+    assert.strictEqual(new Set(catalog.map(function (x) { return x.key; })).size, catalog.length, "kolizja stepKey: zmień id nowej treści");
+  });
+  test("talie i Use of English jako zadania silnika: wzorcowa odpowiedź jest zaliczana", function () {
+    const right = function (it) { return it.type === "multiple-choice" ? { chosen: it.correct } : { text: it.type === "transformation" ? it.answers[0] : it.accepted[0] }; };
+    const check = function (items, where) {
+      assert.ok(items.length, where);
+      items.forEach(function (it) {
+        assert.ok(it.type === "multiple-choice" ? it.options.length >= 3 && it.correct >= 0 && new Set(it.options).size === it.options.length : true, where + " " + it.id);
+        if (it.type === "short-answer") assert.strictEqual(it.prompt.split("___").length, 2, where + " " + it.id + ": " + it.prompt);
+        assert.strictEqual(X.evaluate(it, right(it)).correct, true, where + " " + it.id + " " + JSON.stringify(right(it)));
+      });
+    };
+    E.FISZKI_INDEX.decks.forEach(function (d) { require(path.join(root, d.file)); check(Z.deckItems(E.FISZKI_DECKS[d.id]), d.id); });
+    ["certyfikat-b2", "matura-podstawowa", "matura-rozszerzona"].forEach(function (id) { require(path.join(root, "niezbednik", id + "-dane.js")); });
+    catalog.filter(function (x) { return x.kind === "u"; }).forEach(function (x) {
+      const ex = (x.exam === "certyfikat-c1" ? E.C1.exercises : E.EXAMS[x.exam].exercises)[x.id];
+      assert.ok(ex, x.id);
+      check(Z.uoeItems(ex, x.level).items, x.id);
+    });
+  });
+  test("slajdy: każde zadanie z banku i quizów ma polecenie, a odpowiedź nie jest widoczna przed odsłonięciem", function () {
+    Object.keys(E.CWICZENIA.sets).forEach(function (id) { require(path.join(root, E.CWICZENIA.sets[id].file)); });
+    ["a1", "a2"].forEach(function (l) { require(path.join(root, "szlak", "quizy-" + l + ".js")); });
+    let n = 0;
+    [E.EX_SETS, E.SZLAK_QUIZY].forEach(function (src) { Object.keys(src).forEach(function (id) { src[id].items.forEach(function (it) {
+      const s = Z.questionSlide(it, "ODPOWIEDŹ", function (l) { return l.slice().reverse(); });
+      const before = [s.note, s.ask, s.keyword].concat(s.lines || []).join(" ");
+      assert.ok(s.ask || s.script || (s.lines || []).length, id + " " + it.id);
+      assert.ok(before.indexOf("ODPOWIEDŹ") === -1 && !/\{\{|undefined|\[object/.test(before), id + " " + it.id + ": " + before);
+      if (s.options) assert.strictEqual(s.options[s.correct], it.options[it.correct], it.id);
+      if (it.type === "dictation") assert.ok(before.indexOf(it.text) === -1, it.id);
+      n++;
+    }); }); });
+    assert.ok(n > 300, String(n));
+  });
+  test("slajdy: pary i rozsypanka nigdy nie stoją w kolejności odpowiedzi", function () {
+    const same = function (l) { return l.slice(); }; // tasowanie, które za każdym razem trafia w kolejność wyjściową
+    const m = Z.questionSlide({ type: "match", pairs: [["a", "1"], ["b", "2"], ["c", "3"]] }, "", same);
+    assert.deepStrictEqual(m.columns[1], ["2", "3", "1"]);
+    assert.notStrictEqual(Z.questionSlide({ type: "reorder", answers: ["She works here."] }, "", same).lines[0], "She  /  works  /  here");
+  });
+  test("slajdy: odpowiedzi do ćwiczeń z lekcji są ukryte", function () {
+    require(path.join(root, "js", "utils.js")); require(path.join(root, "js", "markdown.js"));
+    ["a1", "a2", "b1", "b2", "c1", "c2"].forEach(function (l) { require(path.join(root, "niezbednik", "tresci", l + ".js")); });
+    let answers = 0;
+    catalog.filter(function (x) { return x.kind === "l"; }).forEach(function (x) {
+      const slides = Z.pageSlides(E.markdown.parse(E.NIEZBEDNIK.pages[x.file]).blocks);
+      assert.ok(slides.length, x.id);
+      slides.forEach(function (s) { assert.ok(!/^(przykładowe )?odpowiedzi$/i.test(s.title), x.id + ": " + s.title); if (s.answer) answers++; });
+    });
+    assert.ok(answers > 50, String(answers));
+  });
+  test("profil: zapis zadania przechodzi walidację, śmieci z importu znikają", function () {
+    const P = E.profileData;
+    if (!P) return;
+    const code = Z.encodeAssignment(A), steps = { zzzzzz: { read: true } };
+    Object.assign(steps, STEPS);
+    const items = { "<img>": { steps: {} } };
+    items[code] = { addedAt: "x", nick: "Ż", steps: steps };
+    const out = P.parseImport({ assignments: { version: 1, profiles: { p1: { items: items } } } }).assignments.profiles.p1.items;
+    assert.deepStrictEqual(Object.keys(out), [code]);
+    assert.deepStrictEqual(out[code].steps, STEPS);
   });
 })();
 

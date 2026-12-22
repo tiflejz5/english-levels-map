@@ -250,6 +250,7 @@ window.ELM = window.ELM || {};
       parts.push(el("div", { class: "menu-sep", role: "separator" }));
       parts.push(el("p", { class: "menu-title", text: "Moje" }));
       [
+        ["#/zadanie", "list-checks", "Zadania od nauczyciela"],
         ["#/statystyki", "chart-column", "Statystyki"],
         ["#/notatki", "notebook", "Moje notatki"],
         ["#/test-poziomu", "target", "Test poziomu"]
@@ -272,10 +273,11 @@ window.ELM = window.ELM || {};
     parts.push(dataAction("Resetuj dane…", function () { ELM.dataMenu.resetAll(); }, true, "rotate-ccw"));
     parts.push(el("p", { class: "menu-note", text: "Dane zapisują się tylko w tej przeglądarce. Rób eksport co jakiś czas." }));
 
-    // Sekcja „Informacje”: strony prawne (js/legal.js), także bez profilu
+    // Sekcja „Informacje”: strona dla nauczyciela (js/nauczyciel.js) i strony prawne (js/legal.js), także bez profilu
     parts.push(el("div", { class: "menu-sep", role: "separator" }));
     parts.push(el("p", { class: "menu-title", text: "Informacje" }));
     [
+      ["#/nauczyciel", "graduation-cap", "Dla nauczyciela"],
       ["#/prywatnosc", "file-text", "Polityka prywatności"],
       ["#/prawa-autorskie", "info", "Prawa autorskie"]
     ].forEach(function (it) {

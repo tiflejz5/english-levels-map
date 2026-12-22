@@ -447,6 +447,7 @@ window.ELM = window.ELM || {};
     view.dataset.file = HASH;
     view.replaceChildren(el("div", { class: "today-stack" }, [
       map,
+      Object.keys(pd().assignments()).length ? ELM.pliki.slot("zadania", function () { return ELM.zadania.todayCard(); }) : null, // zadania od nauczyciela
       ELM.powtorki ? ELM.powtorki.todayCard() : null, // „Fiszki i błędy”: stan z liczbą albo niska karta zerowa
       el("div", { class: "today-row" }, [streakTile(), exam || shortcutsTile()])
     ]));

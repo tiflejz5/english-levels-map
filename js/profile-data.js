@@ -37,6 +37,9 @@
  *                      to NIE jest elm_leveltest_v1 (szybki test poziomu)
  *   elm_phrases_v1   { version: 1, profiles: { <id>: { starred: [ "opinia-05", … ] } } }
  *                    — ulubione zwroty z banku zwrotów do pisania (js/pisanie-zwroty.js, paczka v6); id zwrotu z dane/pisanie/zwroty.json
+ *   elm_assignments_v1 { version: 1, profiles: { <id>: { items: { <kod zadania>: { addedAt, day, nick, sentAt, steps: { <klucz kroku>:
+ *                    { read: true } | { best, attempts, answered, wrong, hard: { <nr pytania>: liczba błędów } } } } } } } }
+ *                    — zadania od nauczyciela otwarte z linku i postęp w nich (js/zadania.js; całe zadanie jest w kodzie, js/zadania-logic.js)
  *
  * Wpis dziennika błędów:
  *   { id, createdAt: "RRRR-MM-DD", context, myAnswer, correct, rule, source,
@@ -57,7 +60,7 @@ window.ELM = window.ELM || {};
 
   const KEYS = { journal: "elm_journal_v1", activity: "elm_activity_v1", levelTest: "elm_leveltest_v1", celebrated: "elm_celebrated_v1", exercises: "elm_exercises_v1",
     attempts: "elm_attempts_v1", autojournal: "elm_autojournal_v1", prefs: "elm_learnprefs_v1", notes: "elm_notes_v1",
-    exams: "elm_exams_v1", speaking: "elm_speaking_v1", levelTests: "elm_leveltests_v1", phrases: "elm_phrases_v1" };
+    exams: "elm_exams_v1", speaking: "elm_speaking_v1", levelTests: "elm_leveltests_v1", phrases: "elm_phrases_v1", assignments: "elm_assignments_v1" };
   const VERSION = 1;
 
   const CATEGORIES = ["Use of English", "Reading", "Writing", "Listening", "Speaking", "Gramatyka", "Słownictwo", "Inne"];
@@ -124,6 +127,7 @@ window.ELM = window.ELM || {};
     if (kind === "speaking") return { sessions: [] };
     if (kind === "levelTests") return { levels: {} };
     if (kind === "phrases") return { starred: [] };
+    if (kind === "assignments") return { items: {} };
     return { last: null };
   }
 
@@ -276,6 +280,14 @@ window.ELM = window.ELM || {};
       });
       return { starred: starred };
     }
+    if (kind === "assignments") {
+      const items = {};
+      if (U.isPlainObject(raw.items)) Object.keys(raw.items).filter(function (c) { return ASSIGNMENT_CODE.test(c); }).slice(-ASSIGNMENT_MAX).forEach(function (c) {
+        const a = normalizeAssignment(raw.items[c]);
+        if (a) items[c] = a;
+      });
+      return { items: items };
+    }
     if (kind === "prefs") return { autoJournal: raw.autoJournal !== false, selectionMenu: raw.selectionMenu !== false, highlightWords: raw.highlightWords === true };
     if (kind === "speaking") {
       const out = { sessions: (Array.isArray(raw.sessions) ? raw.sessions : []).slice(-SPEAKING_MAX).map(normalizeSpeakingSession).filter(Boolean) };
@@ -318,6 +330,26 @@ window.ELM = window.ELM || {};
   const EX_ID = /^[a-z0-9][a-z0-9-]{0,99}$/;
   const PHRASE_ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
   const PHRASE_MAX = 500;
+  const ASSIGNMENT_CODE = /^Z\d{1,2}\.[0-9A-Za-z]{8,2000}$/;
+  const ASSIGNMENT_MAX = 30;
+
+  /** Postęp w zadaniu od nauczyciela (układ pól: cleanStep w js/zadania-logic.js; tu bez zależności od modułu na żądanie). */
+  function normalizeAssignment(raw) {
+    if (!U.isPlainObject(raw)) return null;
+    const num = function (v, max) { return Number.isInteger(v) && v > 0 ? Math.min(v, max) : 0; };
+    const steps = {};
+    if (U.isPlainObject(raw.steps)) Object.keys(raw.steps).slice(0, 40).forEach(function (k) {
+      const s = raw.steps[k];
+      if (!/^[0-9a-f]{6}$/.test(k) || !U.isPlainObject(s)) return;
+      if (s.read === true) { steps[k] = { read: true }; return; }
+      if (!num(s.attempts, 9999)) return;
+      const hard = {};
+      if (U.isPlainObject(s.hard)) Object.keys(s.hard).slice(0, 200).forEach(function (i) { if (/^\d{1,3}$/.test(i) && num(s.hard[i], 9999)) hard[i] = num(s.hard[i], 9999); });
+      steps[k] = { best: num(s.best, 100), attempts: num(s.attempts, 9999), answered: num(s.answered, 9999), wrong: num(s.wrong, 9999), hard: hard };
+    });
+    const day = function (d) { return learn().isDay(d) ? d : null; };
+    return { addedAt: day(raw.addedAt) || learn().today(), day: day(raw.day), nick: text(raw.nick, 60), sentAt: day(raw.sentAt), steps: steps };
+  }
   const NOTE_KEY = /^[a-z0-9][a-z0-9:_-]{0,119}$/;
   const NOTE_MAX = 10000;
   const ATTEMPT_TYPES = ["multiple-choice", "reorder", "find-error", "short-answer", "gap-fill", "match", "transformation", "translate", "dictation"];
@@ -936,6 +968,30 @@ window.ELM = window.ELM || {};
   }
 
   // =====================================================================
+  // ZADANIA OD NAUCZYCIELA (js/zadania.js)
+  // =====================================================================
+
+  /** { <kod zadania>: postęp } bieżącego profilu (bez profilu: pusty obiekt). */
+  function assignments() { return record("assignments", activeId()).items; }
+
+  /** Zapisuje zadanie; najnowsze jest na końcu, po przekroczeniu limitu znika najstarsze. */
+  function saveAssignment(code, value) {
+    const clean = ASSIGNMENT_CODE.test(code) ? normalizeAssignment(value) : null;
+    if (!activeId() || !clean) return null;
+    const items = assignments();
+    items[code] = clean;
+    Object.keys(items).slice(0, -ASSIGNMENT_MAX).forEach(function (c) { delete items[c]; });
+    save("assignments");
+    return clean;
+  }
+
+  function removeAssignment(code) {
+    if (!activeId() || !assignments()[code]) return;
+    delete assignments()[code];
+    save("assignments");
+  }
+
+  // =====================================================================
   // PROFILE, EKSPORT, IMPORT, RESET
   // =====================================================================
 
@@ -1068,6 +1124,9 @@ window.ELM = window.ELM || {};
     setNote: setNote,
     removeNote: removeNote,
     noteList: noteList,
+    assignments: assignments,
+    saveAssignment: saveAssignment,
+    removeAssignment: removeAssignment,
     removeProfile: removeProfile,
     prune: prune,
     exportData: exportData,

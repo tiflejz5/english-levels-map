@@ -14,6 +14,7 @@
  *              js/icons.js bez innerHTML; lista ikon: ICONS poniżej
  *   vendor/gsap.min.js — GSAP (ładowany na żądanie przez ELM.loadGsap)
  *   vendor/DrawSVGPlugin.min.js, MotionPathPlugin.min.js — wtyczki GSAP (też na żądanie)
+ *   vendor/qrcode.js — qrcode-generator, licencja MIT (vendor/qrcode-LICENSE.txt); kod QR zadania, js/nauczyciel.js
  *
  * Dodanie ikony: dopisz jej nazwę (z lucide.dev) do ICONS i uruchom skrypt.
  */
@@ -123,6 +124,9 @@ fs.copyFileSync(need(path.join(NM, "gsap", "dist", "gsap.min.js")), path.join(OU
   fs.copyFileSync(need(path.join(NM, "gsap", "dist", f)), path.join(OUT, "vendor", f));
 });
 const gsapVersion = JSON.parse(fs.readFileSync(path.join(NM, "gsap", "package.json"), "utf8")).version;
+
+// ---------- Kod QR (licencja: assets/vendor/qrcode-LICENSE.txt, wpisana ręcznie, bo paczka nie ma pliku LICENSE) ----------
+fs.copyFileSync(need(path.join(NM, "qrcode-generator", "dist", "qrcode.js")), path.join(OUT, "vendor", "qrcode.js"));
 
 console.log("Ikony: " + Object.keys(icons).length + " (Lucide " + lucideVersion + ")");
 console.log("GSAP " + gsapVersion + ": assets/vendor/gsap.min.js (ładowany tylko na żądanie)");

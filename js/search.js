@@ -33,6 +33,7 @@ window.ELM = window.ELM || {};
     { title: "Ćwiczenia", route: "#/cwiczenia", icon: "dumbbell" },
     { title: "Fiszki i błędy", route: "#/powtorki", icon: "layers" },
     { title: "Moje błędy", route: "#/powtorki/moje-bledy", icon: "notebook-pen" },
+    { title: "Dla nauczyciela", route: "#/nauczyciel", icon: "graduation-cap" },
     { title: "Polityka prywatności", route: "#/prywatnosc", icon: "file-text" },
     { title: "Prawa autorskie", route: "#/prawa-autorskie", icon: "info" }
   ];

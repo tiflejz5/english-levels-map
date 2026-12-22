@@ -215,6 +215,8 @@ window.ELM = window.ELM || {};
   //   "#/statystyki"      → Statystyki (js/stats-page.js)
   //   "#/notatki"         → Moje notatki (js/notes.js)
   //   "#/pisanie[/…]"     → Pisanie: wzorce z komentarzami (js/pisanie.js)
+  //   "#/zadanie[/<kod>]" → zadania od nauczyciela (js/zadania.js); "#/nauczyciel[/wyniki]" → js/nauczyciel.js;
+  //   "#/lekcja/<kod>"    → zadanie na rzutniku (js/tryb-lekcji.js)
   //   "#/prywatnosc", "#/prawa-autorskie" → strony informacyjne (js/legal.js)
   //   "#/<egzamin>[/…]"   → egzamin z rejestru dane/egzaminy-manifest.json (js/exam-core.js)
   // =====================================================================
@@ -295,7 +297,7 @@ window.ELM = window.ELM || {};
     ELM.motion.cleanup(); // animacje poprzedniej strony (GSAP) sprzątamy
     applyRoute();
     syncSection();
-    document.documentElement.classList.remove("focus-mode"); // tryb skupienia trenera kończy się przy zmianie strony
+    document.documentElement.classList.remove("focus-mode", "lesson-mode"); // tryb skupienia trenera i lekcja na rzutniku kończą się przy zmianie strony
     if (state.lastHash !== location.hash) entering = true;
     state.lastHash = location.hash;
     saveUI();

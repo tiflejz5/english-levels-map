@@ -540,6 +540,14 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 - „Wróć do mojego przystanku” (`.sz-return`) pojawia się, gdy przystanku nie widać, także w zwiniętej krainie. Otwiera ją i oddaje fokus przystankowi.
 - Przebyta droga jest linią ciągłą w kolorze krainy, dalsza kropkowaną. Po zaliczeniu przystanku brakujący kawałek dorysowuje się do następnego (DrawSVG na nakładce w skali 1:1, 0,9 s), a nowy węzeł „przyjmuje” linię.
 
+### 3.20 Zadania od nauczyciela (v10)
+
+Style w `css/zadania.css`, wczytywane z grupą „zadania” (`js/trasy.js`).
+
+- **Kroki ucznia** to jedna karta z listą, nie osobne karty. Stan niesie tekst („Najlepszy wynik 40%, próg 60%”), a kolor tylko go wzmacnia. Główny przycisk mają kroki do zrobienia; zrobione dostają obrysowany.
+- **Tabela klasy:** kolumny kroków mają numery, a nazwy są w legendzie pod tabelą, więc 20 kroków mieści się w przewijaniu. Pseudonim zostaje przyklejony z lewej.
+- **Lekcja** (`html.lesson-mode`): ukryty cały interfejs. Rozmiar tekstu to `--tl` (zależy od szerokości ekranu) razy `--tl-scale` (przyciski A−/A+); wszystko na slajdzie jest w `em`. Bez animacji, żeby pilot do prezentacji reagował od razu.
+
 ## 4. Ruch
 
 ### 4.1 Przejścia między widokami (v10)
@@ -602,6 +610,7 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 | `@fontsource-variable/inter` | 5.3 | SIL OFL 1.1 | `npm run zasoby` → `assets/fonts/inter-latin*.woff2` (oś wght) |
 | `lucide-static` | 1.59 | ISC | `npm run zasoby` → `assets/ikony.js` (tylko używane ikony, lista w `tools/zbuduj-zasoby.js`) |
 | `gsap` | 3.15 | GreenSock „no charge” (standardowa licencja, od 3.13 bezpłatna także z wtyczkami) | `npm run zasoby` → `assets/vendor/gsap.min.js`, `DrawSVGPlugin.min.js`, `MotionPathPlugin.min.js` (ładowane na żądanie) |
+| `qrcode-generator` | 2.0 | MIT (`assets/vendor/qrcode-LICENSE.txt`) | `npm run zasoby` → `assets/vendor/qrcode.js` (tylko na stronie nauczyciela) |
 
 - **Dlaczego kopiujemy do `assets/`.** Strona działa bez kroku budowania, z dysku (`file://`) i na GitHub Pages. `node_modules/` jest w `.gitignore`, a skopiowane pliki są w repozytorium. Po `npm install` lub aktualizacji paczek uruchom `npm run zasoby`.
 - **Brak zewnętrznych CDN** i fontów Google.
@@ -615,7 +624,8 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 
    Udokumentowane wyjątki z kolorami wpisanymi na stałe:
    - `meta theme-color` w `<head>` i `THEME_COLOR` w `js/theme.js` — skrypt działa przed wczytaniem CSS;
-   - samodzielny `assets/favicon.svg`.
+   - samodzielny `assets/favicon.svg`;
+   - kod QR w `css/zadania.css` (`.zd-qr`): zawsze czarny na białym, bo telefony gorzej czytają odwrócony.
 5. Zrzuty ekranu: jasny i ciemny motyw przy 390, 768 i 1280 px. Brak przewijania w poziomie od 360 px.
 6. Wydajność (od etapu 4):
    - Lighthouse mobile i desktop na serwerze z gzip (jak GitHub Pages), z profilem testowym w `localStorage`. Bez profilu Lighthouse mierzy ekran powitalny.
@@ -813,3 +823,4 @@ Ograniczenie: audyt automatyczny nie zastępuje testu z czytnikiem ekranu (NVDA 
   - Naprawa: zmiana zakładki nie przenosi już przewinięcia z poprzedniej strony.
   - `js/motion.js` jest w powłoce (`index.html`), a `js/sesja.js` w grupach sesji w `js/trasy.js` i doczytuje się po starcie.
 - **v10 plany (wyłączone).** Strony „Plany” i „Mój plan” oraz karta „To część planu Plus” (`js/plan-ui.js`, `css/plan.css`). Przy `PLANS_ENABLED = false` nic z tego się nie wczytuje; podgląd: `?plany=demo` na localhost.
+- **v10 nauczyciel (feature/v10-nauczyciel).** Zadania z linku i kodu QR, oddawanie wyniku kodem, tabela klasy i lekcja na rzutniku (3.20). Nowa biblioteka: `qrcode-generator`.

@@ -239,6 +239,7 @@ window.ELM = window.ELM || {};
 
   /** Każda odpowiedź trafia do dziennika podejść (elm_attempts_v1), także gdy sesja zostanie przerwana. */
   function logAttempt(p) {
+    if (run.hooks && run.hooks.noLog) return; // zadania spoza banku ćwiczeń (js/zadania.js: karty i Use of English)
     pd().addAttempt({
       itemId: p.item.id, setId: p.item.setId || null, topic: p.item.topic, level: p.item.level,
       // Słuchanie przeczytane z transkryptu (brak głosu) — oznaczone, poza statystykami słuchania
@@ -356,7 +357,7 @@ window.ELM = window.ELM || {};
     else if (!run.retry && run.saveId) run.saved = pd().saveSetScore(run.saveId, s.score, s.total);
     run.suggest = umiemSuggestion();
     if (run.isMix) pd().setLastMix(run.items.map(function (p) { return p.item.id; }));
-    ELM.markActivity(); // ukończona sesja = dzień nauki
+    if (!(run.hooks && run.hooks.noActivity)) ELM.markActivity(); // ukończona sesja = dzień nauki (poza podglądem nauczyciela)
     if (ELM.app.refreshLearning) ELM.app.refreshLearning();
     if (run.hooks && run.hooks.afterFinish) run.hooks.afterFinish(run); // np. gratulacje za zaliczony poziom
     render();
@@ -1764,6 +1765,10 @@ window.ELM = window.ELM || {};
     startCustom: startCustom,
     startFinal: startFinal,
     startSingle: startSingle,
+    modelAnswer: modelAnswer, // js/tryb-lekcji.js, js/nauczyciel.js
+    itemSummary: itemSummary,
+    speakScript: speakScript,
+    stopSpeaking: stopSpeaking,
     currentItem: currentItem,
     textSelectable: textSelectable,
     topicSection: topicSection,
