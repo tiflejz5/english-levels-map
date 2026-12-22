@@ -630,24 +630,28 @@ window.ELM = window.ELM || {};
     return best;
   }
 
-  /** Cel tygodnia: „3 dni na szlaku w tym tygodniu” i siedem dni od poniedziałku (kolumna obok drogi, Dziś). */
-  function weekBlock() {
+  /** Dni bieżącego tygodnia od poniedziałku do dziś. */
+  function weekDays() {
     const today = ELM.learn.today();
-    const days = pd().activityDays();
-    const js = (new Date(today + "T12:00:00").getDay() + 6) % 7; // 0 = poniedziałek
-    const week = ELM.learn.lastDays(days, today, js + 1);
-    const n = week.filter(function (d) { return d.active; }).length;
-    return [
-      el("h2", { class: "sz-side-title", text: n ? n + " " + plural(n, "dzień", "dni", "dni") + " nauki w tym tygodniu" : "Ten tydzień dopiero się zaczyna" }),
-      el("ol", { class: "week-row", "aria-label": "Ten tydzień" }, [1, 2, 3, 4, 5, 6, 0].map(function (k, i) {
-        const d = week[i];
-        return el("li", { class: "week-cell" + (d && d.active ? " is-active" : "") + (i === js ? " is-today" : "") }, [
-          el("span", { class: "week-mark", "aria-hidden": "true" }, d && d.active ? ELM.icon("footprints", { size: 18 }) : null),
-          el("span", { "aria-hidden": "true", text: ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"][k] }),
-          el("span", { class: "visually-hidden", text: ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"][k] + (d ? (d.active ? ": dzień nauki" : ": bez nauki") : ": jeszcze przed Tobą") })
-        ]);
-      }))
-    ];
+    return ELM.learn.lastDays(pd().activityDays(), today, (new Date(today + "T12:00:00").getDay() + 6) % 7 + 1);
+  }
+
+  /** Siedem dni od poniedziałku: ślad buta w dniu nauki (kolumna obok drogi, Dziś). */
+  function weekRow() {
+    const week = weekDays(), js = week.length - 1;
+    return el("ol", { class: "week-row", "aria-label": "Ten tydzień" }, [1, 2, 3, 4, 5, 6, 0].map(function (k, i) {
+      const d = week[i];
+      return el("li", { class: "week-cell" + (d && d.active ? " is-active" : "") + (i === js ? " is-today" : "") }, [
+        el("span", { class: "week-mark", "aria-hidden": "true" }, d && d.active ? ELM.icon("footprints", { size: 18 }) : null),
+        el("span", { "aria-hidden": "true", text: ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"][k] }),
+        el("span", { class: "visually-hidden", text: ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"][k] + (d ? (d.active ? ": dzień nauki" : ": bez nauki") : ": jeszcze przed Tobą") })
+      ]);
+      }));
+  }
+
+  function weekBlock() {
+    const n = weekDays().filter(function (d) { return d.active; }).length;
+    return [el("h2", { class: "sz-side-title", text: n ? n + " " + plural(n, "dzień", "dni", "dni") + " nauki w tym tygodniu" : "Ten tydzień dopiero się zaczyna" }), weekRow()];
   }
 
   /** Kolumna obok drogi (od 1000 px): odcinek, tydzień, ostatni stempel. Na telefonie zostaje sam punkt startu. */
@@ -771,7 +775,7 @@ window.ELM = window.ELM || {};
   }
 
   ELM.szlak = {
-    levelLink: levelLink, weekBlock: weekBlock, statsTile: statsTile, LOC: LOC, ACC: ACC,
+    levelLink: levelLink, weekRow: weekRow, statsTile: statsTile, LOC: LOC, ACC: ACC,
     HASH: HASH, parseRoute: parseRoute, render: render, loaded: loaded, ready: ready,
     current: current, trailNow: trailNow, levelInfo: levelInfo, startLevel: startLevelId, barFor: barFor, openSheet: openSheet, goStop: goStop, startQuiz: startQuiz, positionText: positionText
   };

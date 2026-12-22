@@ -647,7 +647,7 @@ window.ELM = window.ELM || {};
     ]));
 
     const typedMode = cardIsTyped(card);
-    const cardNode = el("section", { class: "card fc-card" + (session.revealed ? " is-revealed" : ""), "aria-label": "Fiszka" + (deck ? " z talii " + deck.title : "") }, [
+    const cardNode = el("section", { class: "card fc-card" + (session.revealed ? " is-revealed" : ""), "aria-label": "Fiszka" + (deck ? " z talii " + deck.title : ""), "data-level": (/[ABC][12]/.exec(deck && deck.level || "") || [])[0] || null }, [
       el("p", { class: "fc-card-meta" }, [deck ? el("span", { text: deck.title }) : null, el("span", { class: "fc-type", text: { basic: "Zwykła", cloze: "Luka", typed: "Wpisz" }[card.type] })]),
       el("div", { class: "fc-front" }, renderFront(card))
     ]);

@@ -261,7 +261,7 @@ async function main() {
     await page.goto(server.url + "#/dzis");
     await page.waitForSelector(".day-task.is-done");
     ok(await page.locator(".day-task.is-done").count() === 1, await text(page, ".day-card"));
-    await page.click(".day-task.is-next .btn-primary");
+    await page.click(".day-task.is-next .btn");
     await page.waitForSelector(".fc-session, .fc-card");
     // Nauka nowej fiszki wraca w tej samej sesji, więc ocen jest więcej niż 4
     for (let i = 0; i < 20 && !(await page.locator(".toast:has-text('Na dziś wystarczy')").count()); i++) {

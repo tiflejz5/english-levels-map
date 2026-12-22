@@ -243,7 +243,8 @@ async function main() {
     const t = await viewText(s.page);
     ok(/kraina C1/.test(t), "Dziś nie pokazuje krainy C1: " + t.slice(0, 120));
     ok(/Następny przystanek w Górach/.test(t), "Następny przystanek nie z C1");
-    ok(await s.page.locator(".trail-station.is-skipped").count() === 4, "pominięte stacje na mapie");
+    await visit(s.page, "#/", 1500);
+    ok(await s.page.locator(".land-card.is-skipped").count() === 4, "pominięte krainy na mapie");
     await visit(s.page, "#/szlak", 1500);
     ok((await s.page.locator(".sz-node.is-current").getAttribute("data-stop")).indexOf("c1-") === 0, "bieżący przystanek spoza C1");
     ok(await s.page.locator("details.sz-level.is-skipped").count() === 4, "krainy pominięte testem");

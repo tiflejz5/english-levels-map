@@ -3,10 +3,11 @@
  * sesja.js — oprawa sesji zadań i fiszek (DESIGN.md, sekcja 3.18). Silniki (js/fiszki.js, js/exercise-engine.js,
  * js/level-test.js, js/mistake-task.js) o niej nie wiedzą: moduł obserwuje #view i dokłada wyłącznie wygląd.
  *
- *   html.is-session  — na ekranie jest zadanie albo fiszka (telefon: dolny pasek nawigacji ustępuje przyciskom sesji)
+ *   html.is-session  — na ekranie jest zadanie albo fiszka: znika panel, górny pasek i stopka, zostaje krzyżyk i pasek (.ses-top)
+ *   .main.lvl-X      — tło sesji w kolorze krainy
  *   .is-dock         — wiersz z głównym przyciskiem (telefon: przyklejony na dole; --dock-h = jego wysokość)
  *   fiszka           — obrót przy odsłonięciu, wjazd następnej, przesunięcie palcem: w prawo Dobrze, w lewo Znowu
- *   postęp i wynik   — pasek rośnie płynnie od poprzedniej wartości, podsumowanie odlicza liczby (ELM.motion.countUp)
+ *   wynik            — podsumowanie odlicza liczby (ELM.motion.countUp)
  *   html.is-kb       — otwarta klawiatura ekranowa; --kb = jej wysokość w px
  */
 window.ELM = window.ELM || {};
@@ -55,11 +56,69 @@ window.ELM = window.ELM || {};
   function update(records) {
     const on = !!view.querySelector(SESSION);
     root.classList.toggle("is-session", on);
+    land(on);
+    topBar(on);
     dock();
     cards(records || []);
-    progress(on);
     feedback();
     results();
+  }
+
+  // =====================================================================
+  // KRAINA W TLE, KRZYŻYK I PASEK SESJI
+  // =====================================================================
+
+  function land(on) {
+    const main = document.getElementById("main");
+    const own = /\blvl-[ABC][12]\b/.test(view.className); // widok sam ma kolor krainy (CSS: .main:has)
+    const task = on && !own ? view.querySelector("[data-level]") : null;
+    const cur = on && !own && !task && ELM.szlak && ELM.szlak.ready() ? ELM.szlak.current() : null;
+    const level = task ? task.getAttribute("data-level") : cur ? cur.level : null;
+    const cls = "main" + (level ? " lvl-" + level : "");
+    if (main && main.className !== cls) main.className = cls;
+  }
+
+  let bar = null;
+
+  /** Wyjście: ten sam przycisk, który ma silnik („Zakończ”, „Przerwij”), a bez niego powrót na Dziś. */
+  function leave() {
+    const b = view.querySelector(".fc-session-top > button, .ex-card .ex-actions > a.btn-link, .fc-session-top > .fc-back");
+    if (b) b.click(); else location.hash = ELM.app && ELM.app.getActiveProfile() ? "#/dzis" : "#/";
+  }
+
+  /** Ile zrobione i z ilu: z kropek zadań (.lt-dot) albo z paska fiszek. */
+  function counts() {
+    const dots = view.querySelectorAll(".lt-progress .lt-dot");
+    if (dots.length) return { done: view.querySelectorAll(".lt-dot.is-ok, .lt-dot.is-bad, .lt-dot.is-done").length, total: dots.length };
+    const p = view.querySelector(".fc-progress-bar");
+    return p ? { done: +p.getAttribute("aria-valuenow"), total: +p.getAttribute("aria-valuemax") } : null;
+  }
+
+  function topBar(on) {
+    if (!on) { if (bar) { bar.remove(); bar = null; } return; }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "ses-top";
+      const x = document.createElement("button");
+      x.type = "button"; x.className = "ses-close"; x.setAttribute("aria-label", "Zakończ sesję");
+      x.appendChild(ELM.icon("x", { size: 28 }));
+      x.addEventListener("click", leave);
+      const p = document.createElement("div");
+      p.className = "ses-steps"; p.setAttribute("role", "progressbar"); p.setAttribute("aria-label", "Postęp sesji"); p.setAttribute("aria-valuemin", "0");
+      bar.appendChild(x); bar.appendChild(p);
+      view.parentNode.insertBefore(bar, view);
+    }
+    const p = bar.lastChild, c = counts();
+    p.hidden = !c || c.total < 1;
+    if (p.hidden) return;
+    const n = Math.min(c.total, 12); // długa sesja: 12 odcinków, każdy to kilka zadań
+    while (p.childElementCount > n) p.lastChild.remove();
+    while (p.childElementCount < n) p.appendChild(document.createElement("i"));
+    const full = Math.floor(c.done / c.total * n + 1e-6);
+    Array.from(p.children).forEach(function (s, i) { s.className = i < full ? "is-on" : ""; });
+    p.setAttribute("aria-valuemax", String(c.total));
+    p.setAttribute("aria-valuenow", String(c.done));
+    p.setAttribute("aria-valuetext", (Math.min(c.done + 1, c.total)) + " z " + c.total);
   }
 
   // =====================================================================
@@ -234,44 +293,6 @@ window.ELM = window.ELM || {};
 
   document.addEventListener("click", function (e) { undo = !!(e.target.closest && e.target.closest(".fc-tools .btn:first-child")); }, true);
   document.addEventListener("keydown", function (e) { undo = e.key === "z" || e.key === "Z"; }, true);
-
-  // =====================================================================
-  // PASEK POSTĘPU
-  // =====================================================================
-
-  let lastShare = null; // ostatnia pokazana wartość paska (0–1) w tej sesji
-  let lastFill = null;
-
-  function progress(on) {
-    let fill = view.querySelector(".fc-progress-fill"), share = null;
-    if (fill) share = (parseFloat(fill.style.width) || 0) / 100;
-    else {
-      // Zadania i test poziomu mają kropki: pod nimi cienki pasek z częścią zrobionych
-      const box = view.querySelector(".lt-progress");
-      const dots = box ? box.querySelectorAll(".lt-dot") : [];
-      if (dots.length > 1) {
-        share = box.querySelectorAll(".lt-dot.is-ok, .lt-dot.is-bad, .lt-dot.is-done").length / dots.length;
-        let bar = box.querySelector(".ses-bar");
-        if (!bar) {
-          bar = document.createElement("div");
-          bar.className = "ses-bar";
-          bar.setAttribute("aria-hidden", "true");
-          bar.appendChild(document.createElement("span"));
-          box.appendChild(bar);
-        }
-        fill = bar.firstChild;
-        const css = "scaleX(" + share + ")";
-        if (fill.style.transform !== css) fill.style.transform = css;
-      }
-    }
-    if (!fill) { if (!on) { lastShare = null; lastFill = null; } return; }
-    if (fill === lastFill && share === lastShare) return;
-    const before = lastShare;
-    lastShare = share; lastFill = fill;
-    if (before === null || before === share || still() || !fill.animate) return;
-    const wide = fill.style.transform ? function (v) { return "scaleX(" + v + ")"; } : function (v) { return "scaleX(" + (share ? v / share : 1) + ")"; };
-    fill.animate([{ transform: wide(before) }, { transform: wide(share) }], { duration: 420, easing: EASE_OUT });
-  }
 
   // =====================================================================
   // PODSUMOWANIE: ODLICZANIE WYNIKU

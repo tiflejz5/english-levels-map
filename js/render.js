@@ -278,27 +278,36 @@ window.ELM = window.ELM || {};
    * Nagłówek poziomu: duży znak poziomu w kolorze krainy, nazwa i cel (z opisu),
    * pierścień postępu całego poziomu (wszystkie kategorie).
    */
+  /** Postęp poziomu: dopóki wynik to 0, zdanie „30 umiejętności do zebrania” zamiast pustego pierścienia. */
+  function levelProgress(level) {
+    const s = app().getLevelStats(level.id);
+    const box = el("div", { class: "level-progress", id: "level-progress" });
+    if (!s.done) { box.appendChild(el("p", { class: "level-progress-text num", text: s.total + " umiejętności do zebrania" })); return box; }
+    const ring = ELM.ui.progressRing(s.percent, { size: 64, stroke: 7, label: "Postęp poziomu " + level.id + " we wszystkich kategoriach", text: s.percent + "%" });
+    ring.id = "level-ring";
+    box.appendChild(ring);
+    box.appendChild(el("p", { class: "level-progress-text num", id: "level-ring-label", text: s.done + " z " + s.total + " umiejętności" }));
+    return box;
+  }
+
   function renderLevelHeader(level) {
     const name = levelName(level);
     const rest = String(level.description || "").split("\n").slice(name ? 1 : 0).join("\n").trim();
-    const s = app().getLevelStats(level.id);
-    const ring = ELM.ui.progressRing(s.percent, { size: 104, stroke: 8, label: "Postęp poziomu " + level.id + " we wszystkich kategoriach", text: s.percent + "%" });
-    ring.id = "level-ring";
-    return el("header", { class: "card level-hero" }, [
-      el("div", { class: "level-hero-text" }, [
-        el("p", { class: "level-kicker" }, [ELM.ui.landIcon(level.id, { size: 16 }), ELM.ui.landLabel(level.id)]),
-        el("h1", { class: "level-title" }, [
-          el("span", { class: "level-code-big", text: level.id }),
-          name ? el("span", { class: "level-name", text: name }) : null
-        ]),
-        rest ? el("p", { class: "level-desc" }, U.formatText(rest)) : null,
-        ELM.szlak ? ELM.szlak.levelLink(level.id) : null // „Zobacz Polanę na szlaku”
+    return el("header", { class: "level-top" }, [
+      el("div", { class: "land-hero" }, [
+        ELM.sceny.scena(level.id),
+        el("div", { class: "land-hero-text" }, [
+          el("p", { class: "land-hero-sub" }, ["Poziom " + level.id, name ? el("span", { class: "land-hero-extra", text: " · " + name.toLowerCase() }) : null]),
+          el("h1", { class: "land-hero-title", text: ELM.ui.LANDS[level.id].name })
+        ])
       ]),
-      el("div", { class: "level-hero-ring" }, [
-        ring,
-        el("p", { class: "level-ring-label num", id: "level-ring-label", text: s.done + " z " + s.total + " umiem" }),
-        el("p", { class: "level-ring-scope", text: "wszystkie kategorie" }),
-        ELM.levelFinal ? ELM.levelFinal.headerLabel(level.id) : null // „Zaliczony · 12.11.2026” (test końcowy)
+      el("div", { class: "level-intro" }, [
+        el("div", { class: "level-intro-text" }, [
+          rest ? el("p", { class: "level-desc" }, U.formatText(rest)) : null,
+          ELM.szlak ? ELM.szlak.levelLink(level.id) : null, // „Zobacz Polanę na szlaku”
+          ELM.levelFinal ? ELM.levelFinal.headerLabel(level.id) : null // „Zaliczony · 12.11.2026” (test końcowy)
+        ]),
+        levelProgress(level)
       ])
     ]);
   }
@@ -447,13 +456,16 @@ window.ELM = window.ELM || {};
     const bar = box.querySelector(".progress");
     bar.setAttribute("aria-valuenow", String(stats.percent));
     bar.querySelector(".progress-fill").style.transform = fillStyle(stats.percent).slice("transform:".length);
-    // Pierścień w nagłówku: cały poziom (wszystkie kategorie)
-    const ring = document.getElementById("level-ring");
-    if (ring) {
+    // Postęp w nagłówku: cały poziom (wszystkie kategorie); przy przejściu z zera i na zero zmienia się zdanie na pierścień
+    const head = document.getElementById("level-progress");
+    if (head) {
       const ls = app().getLevelStats(ELM.state.ui.levelId);
-      ELM.ui.setRing(ring, ls.percent, ls.percent + "%");
-      const lbl = document.getElementById("level-ring-label");
-      if (lbl) lbl.textContent = ls.done + " z " + ls.total + " umiem";
+      const ring = document.getElementById("level-ring");
+      if (!!ring !== !!ls.done) head.replaceWith(levelProgress({ id: ELM.state.ui.levelId }));
+      else if (ring) {
+        ELM.ui.setRing(ring, ls.percent, ls.percent + "%");
+        document.getElementById("level-ring-label").textContent = ls.done + " z " + ls.total + " umiejętności";
+      }
     }
     box.querySelector(".progress-text").textContent = progressLabel(stats, !cat);
   }

@@ -115,7 +115,7 @@ window.ELM = window.ELM || {};
 
   /** Link albo przycisk kroku. */
   function stepButton(s, cls) {
-    const inner = ELM.ui.withIcon("arrow-right", s.action);
+    const inner = s.action;
     return s.href ? el("a", { class: "btn " + cls, href: s.href }, inner) : el("button", { type: "button", class: "btn " + cls, onclick: s.onclick }, inner);
   }
 
@@ -199,7 +199,7 @@ window.ELM = window.ELM || {};
     return el("li", { class: "day-task" + (t.complete ? " is-done" : "") + (isNext ? " is-next" : "") }, [
       el("span", { class: "day-check", "aria-hidden": "true" }, t.complete ? ELM.icon("check", { size: 16 }) : null),
       el("span", { class: "day-task-text" }, [el("strong", { text: t.label }), el("span", { class: "day-task-sub num", text: sub })]),
-      s ? stepButton(s, isNext ? "btn-primary" : "btn-link") : null
+      s ? stepButton(s, isNext ? "btn-secondary" : "btn-link") : null
     ]);
   }
 
@@ -212,7 +212,7 @@ window.ELM = window.ELM || {};
       const node = goalCard(r.plan.minutes);
       old.replaceWith(node);
       node.querySelector("[aria-pressed='true']").focus();
-    } }, "Zmień cel");
+    } }, "Zmień");
     if (st.complete) {
       const more = nextStep();
       return el("section", { class: "card bento-tile day-card is-complete", "aria-labelledby": "day-title" }, [

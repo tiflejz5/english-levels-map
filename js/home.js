@@ -101,7 +101,7 @@ window.ELM = window.ELM || {};
 
   function back() {
     const s = ELM.day.nextStep();
-    return el("section", { class: "card home-back", "aria-labelledby": "home-back-title" }, [
+    return el("section", { class: "card home-back lvl-" + (ELM.today.currentLevelId() || "A1"), "aria-labelledby": "home-back-title" }, [
       el("div", { class: "home-back-text" }, [
         el("p", { class: "eyebrow", text: "Cześć, " + ELM.app.getActiveProfile().name }),
         el("h1", { id: "home-back-title", text: s.finished ? "Na dziś wystarczy" : "Wróć do nauki" }),
@@ -123,7 +123,7 @@ window.ELM = window.ELM || {};
   function map() {
     return el("section", { class: "home-map", "aria-labelledby": "home-map-title" }, [
       el("h2", { id: "home-map-title", text: "Sześć krain, jedna droga" }),
-      ELM.today.compactTrail()
+      ELM.today.landMap()
     ]);
   }
 

@@ -1248,7 +1248,7 @@ window.ELM = window.ELM || {};
       ]));
     }
     view.appendChild(el("section", {
-      class: "card ex-card ex-type-" + p.item.type + (done ? (p.res.correct ? " is-correct" : " is-wrong") : ""), "aria-labelledby": "ex-type",
+      class: "card ex-card ex-type-" + p.item.type + (done ? (p.res.correct ? " is-correct" : " is-wrong") : ""), "aria-labelledby": "ex-type", "data-level": p.item.level || null,
       style: /^[ABC][12]$/.test(p.item.level || "") ? "--mark:var(--lvl-" + p.item.level.toLowerCase() + "-glow)" : null
     }, [
       el("h2", { class: "ex-type", id: "ex-type", text: TYPE_LABEL[p.item.type] || "Zadanie" }),
