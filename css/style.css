@@ -4308,9 +4308,7 @@ a.pw-row-label:hover { text-decoration: underline; }
 .sz-level-sub .chip.is-here { background: var(--surface); color: var(--lvl-ink); border: 1px solid var(--lvl); font-weight: 650; }
 .sz-level-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .sz-level.is-skipped .sz-level-head { border-left-style: dashed; }
-.sz-level-summary { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px dashed var(--line-strong); border-left: 6px solid var(--lvl); border-radius: var(--radius); background: var(--surface-2); cursor: pointer; font-weight: 600; color: var(--ink); }
-.sz-level.is-skipped[open] > .sz-level-summary { margin-bottom: 10px; }
-.sz-level-summary:focus-visible { outline: 3px solid var(--focus-color, var(--accent)); outline-offset: 2px; }
+.sz-level-head:focus-visible { outline: 3px solid var(--focus-color, var(--accent)); outline-offset: 2px; }
 
 .sz-unit { margin: 22px auto 0; max-width: 560px; }
 .sz-unit-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
@@ -4584,3 +4582,30 @@ html.is-session .main { overflow-x: clip; }
   /* Komputer: toast w rogu, a nie na przycisku „Dalej” */
   html.is-session .toast-region { left: auto; right: 20px; transform: none; width: min(400px, calc(100vw - 32px)); }
 }
+
+/* ===================== v10 WYGLĄD: Szlak (js/szlak.js, DESIGN.md 3.16) ===================== */
+.sz-level { margin-top: 12px; }
+.sz-level.is-current { margin-top: 24px; margin-bottom: 24px; }
+.sz-level-head { position: relative; cursor: pointer; list-style: none; flex-wrap: nowrap; transition: border-color var(--transition); }
+.sz-level-head::-webkit-details-marker { display: none; }
+.sz-level-head:hover { border-color: var(--lvl); }
+.sz-level:not(.is-current):not([open]) > .sz-level-head { background: var(--surface); }
+.sz-level-text { min-width: 0; }
+.sz-level-bar { flex: 0 1 160px; min-width: 48px; height: 8px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+.sz-level-bar > span { display: block; height: 100%; background: var(--lvl); transform-origin: left center; }
+.sz-level-chevron { flex: none; display: grid; place-content: center; width: 32px; height: 32px; color: var(--lvl-ink); transition: transform var(--dur-base) var(--ease-out); }
+.sz-level[open] > .sz-level-head .sz-level-chevron { transform: rotate(180deg); }
+.sz-level-links { justify-content: flex-end; margin: 12px 0 0; }
+.sz-level[open]:not(.is-current) { margin-bottom: 32px; }
+.sz-wire path.sz-walk { stroke: var(--lvl); stroke-width: 4; stroke-dasharray: none; }
+.sz-return-row { position: sticky; bottom: calc(var(--bottom-ui) + 16px); z-index: 5; display: flex; justify-content: center; height: 48px; margin-top: 20px; pointer-events: none; }
+.sz-return { min-height: 48px; border-radius: var(--radius-pill); box-shadow: var(--shadow-lg); pointer-events: auto; animation: view-in var(--dur-base) var(--ease-out); }
+.sz-return[hidden] { display: none; }
+@media (max-width: 560px) {
+  .sz-level-head { flex-wrap: wrap; gap: 10px 12px; padding: 12px 12px 14px; }
+  .sz-level-icon { width: 44px; height: 44px; }
+  .sz-level-text { flex: 1 1 0; }
+  .sz-level-title { font-size: var(--fs-lg); }
+  .sz-level-bar { order: 5; flex: 1 0 100%; height: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .sz-level-chevron, .sz-return { transition: none; animation: none; } }
