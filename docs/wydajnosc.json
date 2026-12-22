@@ -85,5 +85,34 @@
       "zadaniaRazem": 79,
       "kbRazem": 752
     }
+  },
+  "3-widoki": {
+    "start (#/)": {
+      "lcp": 3680,
+      "fcp": 2056,
+      "cls": 0.001,
+      "zadania": 36,
+      "kb": 426,
+      "zadaniaRazem": 43,
+      "kbRazem": 511
+    },
+    "#/dzis z profilem": {
+      "lcp": 4488,
+      "fcp": 2056,
+      "cls": 0.001,
+      "zadania": 54,
+      "kb": 607,
+      "zadaniaRazem": 60,
+      "kbRazem": 634
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 4028,
+      "fcp": 2028,
+      "cls": 0.001,
+      "zadania": 56,
+      "kb": 631,
+      "zadaniaRazem": 63,
+      "kbRazem": 668
+    }
   }
 }

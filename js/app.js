@@ -390,9 +390,15 @@ window.ELM = window.ELM || {};
   /** Moduły, które nie rysują pierwszego widoku: plakietki panelu, wyszukiwarka, skróty, celebracje. */
   function loadRest() {
     const quiet = function (e) { console.warn(e.message); };
-    if (hasProfiles()) ELM.pliki.need("profil").then(function () { if (state.content) ELM.render.renderSidebar(); }, quiet);
+    loadPanel();
     ELM.pliki.need("swieto").then(function () { ELM.celebrate.baseline(); }, quiet);
     ELM.pliki.need(["szukaj", "skroty"]).catch(quiet);
+  }
+
+  /** Bieżąca kraina (js/today.js), plakietka powtórek i pieczątki testów w lewym panelu. */
+  function loadPanel() {
+    const groups = hasProfiles() ? ["dzis", "profil"] : ["dzis"];
+    ELM.pliki.need(groups).then(function () { ELM.render.renderSidebar(); }, function (e) { console.warn(e.message); });
   }
 
   /** Lupa, „/” i Ctrl + K, zanim wczyta się js/search.js (potem obsługuje je sam). */
@@ -565,7 +571,9 @@ window.ELM = window.ELM || {};
     syncProgress();
     saveProgressNow();
     if (ELM.celebrate) ELM.celebrate.baseline();
-    if (state.content) renderAll();
+    if (!state.content) return;
+    renderAll();
+    if (hasProfiles() && !ELM.pliki.has("profil")) loadPanel();
   }
 
   /** Liczba zaznaczonych „Umiem” w profilu (tylko istniejące, niepuste punkty). */
