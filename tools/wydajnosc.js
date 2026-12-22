@@ -5,6 +5,8 @@
  *   node tools/wydajnosc.js --zapisz=nazwa    dopisuje wynik do docs/wydajnosc.json
  *   node tools/wydajnosc.js --pliki           dodatkowo lista pobranych plików (największe na górze)
  *   node tools/wydajnosc.js --proby=5         liczba prób
+ *   node tools/wydajnosc.js --folder=ścieżka  inna wersja strony (np. rozpakowane git archive)
+ *   node tools/wydajnosc.js --h2              przez HTTP/2 (jak GitHub Pages, ale bez priorytetów plików; wymaga openssl)
  *
  * Warunki: gzip, pusta pamięć podręczna, okno 390×844, sieć 1,6 Mb/s i 150 ms, procesor 4× wolniejszy.
  * „start” to żądania i KB do zdarzenia load; „razem” liczy też to, co strona dociąga później
@@ -31,7 +33,7 @@ const PAGES = [
 function median(list) { const s = list.slice().sort(function (a, b) { return a - b; }); return s[Math.floor(s.length / 2)]; }
 
 async function measure(browser, url, spec) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block", ignoreHTTPSErrors: true });
   await ctx.addInitScript(function (profile) {
     if (profile && !localStorage.getItem("elm_profiles_v1")) localStorage.setItem("elm_profiles_v1", JSON.stringify(profile));
     window.__p = { lcp: 0, lcpEl: "", cls: 0 };
@@ -65,7 +67,8 @@ async function measure(browser, url, spec) {
   });
   cdp.on("Network.loadingFailed", function (e) { if (urls[e.requestId]) { open--; last = Date.now(); } });
 
-  await page.goto(url + spec.hash, { waitUntil: "load" });
+  const answer = await page.goto(url + spec.hash, { waitUntil: "load" });
+  if (!answer.ok()) throw new Error("strona nie działa: HTTP " + answer.status());
   const atLoad = files.slice();
   const t0 = Date.now();
   while ((open > 0 || Date.now() - last < 1000) && Date.now() - t0 < 20000) await page.waitForTimeout(100);
@@ -81,7 +84,8 @@ async function measure(browser, url, spec) {
 (async function () {
   const b = T.browserOrNull("Wydajność");
   if (!b) return;
-  const server = await T.start({ base: "/english-levels-map/" });
+  const server = await T.start({ base: "/english-levels-map/", h2: !!arg("h2"), root: arg("folder") ? path.resolve(arg("folder")) : undefined });
+  if (arg("h2") && !server.h2) console.log("UWAGA: brak openssl, pomiar przez HTTP/1.1.");
   const browser = await b.chromium.launch({ executablePath: b.exe, headless: true });
   const result = {};
   const rows = [];
@@ -105,7 +109,7 @@ async function measure(browser, url, spec) {
   const name = arg("zapisz");
   if (name && name !== true) {
     const all = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
-    all[name] = result;
+    all[name + (server.h2 ? " (HTTP/2)" : "")] = result;
     fs.writeFileSync(OUT, JSON.stringify(all, null, 2) + "\n", "utf8");
     console.log("Zapisano: docs/wydajnosc.json → " + name);
   }

@@ -27,5 +27,34 @@
       "zadaniaRazem": 77,
       "kbRazem": 928
     }
+  },
+  "0-poczatek (HTTP/2)": {
+    "start (#/)": {
+      "lcp": 5724,
+      "fcp": 4408,
+      "cls": 0.002,
+      "zadania": 72,
+      "kb": 837,
+      "zadaniaRazem": 76,
+      "kbRazem": 912
+    },
+    "#/dzis z profilem": {
+      "lcp": 5928,
+      "fcp": 4228,
+      "cls": 0.002,
+      "zadania": 76,
+      "kb": 934,
+      "zadaniaRazem": 79,
+      "kbRazem": 951
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 6116,
+      "fcp": 4252,
+      "cls": 0.002,
+      "zadania": 74,
+      "kb": 898,
+      "zadaniaRazem": 77,
+      "kbRazem": 915
+    }
   }
 }

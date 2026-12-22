@@ -3,12 +3,15 @@
  * znalezienie Chromium / Chrome / Edge, pakiet playwright-core i mały serwer statyczny bez zależności.
  *
  * Serwer kompresuje odpowiedzi gzipem (jak GitHub Pages) i potrafi wystawić stronę w podfolderze
- * (GitHub Pages: /english-levels-map/), żeby test wykrył ścieżki bezwzględne.
+ * (GitHub Pages: /english-levels-map/), żeby test wykrył ścieżki bezwzględne. Opcja h2: HTTP/2 (tak serwuje
+ * GitHub Pages) z jednorazowym certyfikatem z polecenia openssl; bez openssl zostaje HTTP/1.1.
  */
 "use strict";
 
+const childProcess = require("child_process");
 const fs = require("fs");
 const http = require("http");
+const http2 = require("http2");
 const os = require("os");
 const path = require("path");
 const zlib = require("zlib");
@@ -48,16 +51,29 @@ function browserOrNull(name) {
   return null;
 }
 
+/** Jednorazowy certyfikat dla 127.0.0.1 (tylko do pomiaru, w folderze tymczasowym) albo null. */
+function selfSigned() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "elm-cert-"));
+  try {
+    const names = ["openssl", "C:/Program Files/Git/usr/bin/openssl.exe", "C:/Program Files/Git/mingw64/bin/openssl.exe"];
+    const args = ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=localhost", "-keyout", path.join(dir, "k.pem"), "-out", path.join(dir, "c.pem")];
+    const done = names.some(function (n) { return childProcess.spawnSync(n, args, { env: Object.assign({}, process.env, { MSYS_NO_PATHCONV: "1" }) }).status === 0; });
+    return done ? { key: fs.readFileSync(path.join(dir, "k.pem")), cert: fs.readFileSync(path.join(dir, "c.pem")) } : null;
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 /**
  * Uruchamia serwer. opts.base — podfolder ("/english-levels-map/"), opts.override(rel) — podmiana treści pliku
- * (Buffer / tekst; np. nowa wersja sw.js w teście aktualizacji). Zwraca { url, close }.
+ * (Buffer / tekst; np. nowa wersja sw.js w teście aktualizacji), opts.h2 — HTTP/2. Zwraca { url, close, h2 }.
  */
 function start(opts) {
   opts = opts || {};
   const base = opts.base || "/";
   const root = opts.root || ROOT;
   const zipped = new Map();
-  const server = http.createServer(function (req, res) {
+  const cert = opts.h2 ? selfSigned() : null;
+  const sessions = new Set();
+  const handler = function (req, res) {
     const url = decodeURIComponent(req.url.split("?")[0]);
     if (url.indexOf(base) !== 0) { res.writeHead(404); res.end("nie ma"); return; }
     const rel = url.slice(base.length) || "index.html";
@@ -76,12 +92,15 @@ function start(opts) {
     head["Content-Length"] = body.length;
     res.writeHead(200, head);
     res.end(body);
-  });
+  };
+  const server = cert ? http2.createSecureServer(cert, handler) : http.createServer(handler);
+  server.on("session", function (x) { sessions.add(x); x.on("close", function () { sessions.delete(x); }); });
   return new Promise(function (resolve) {
     server.listen(0, "127.0.0.1", function () {
       resolve({
-        url: "http://127.0.0.1:" + server.address().port + base,
-        close: function () { server.closeAllConnections(); return new Promise(function (r) { server.close(r); }); }
+        h2: !!cert,
+        url: (cert ? "https" : "http") + "://127.0.0.1:" + server.address().port + base,
+        close: function () { if (server.closeAllConnections) server.closeAllConnections(); sessions.forEach(function (x) { x.destroy(); }); return new Promise(function (r) { server.close(r); }); }
       });
     });
   });
