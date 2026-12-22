@@ -95,6 +95,9 @@ window.ELM = window.ELM || {};
     return Object.assign(p, { skipped: SL().LEVELS.indexOf(level) < tr.startIndex && p.percent < 100, isCurrent: !!(tr.current && tr.current.level === level) });
   }
 
+  /** Cały szlak aktywnego profilu albo null (plan dnia: js/day.js). */
+  function trailNow() { return ready() ? trail() : null; }
+
   function startLevelId() { return ready() ? startInfo().level : null; }
 
   /** Pasek „Przystanek N z M” na dole strony tematu (page: „a1/czasy-present-simple”) albo null. */
@@ -747,6 +750,6 @@ window.ELM = window.ELM || {};
   ELM.szlak = {
     levelLink: levelLink, statsTile: statsTile, LOC: LOC, ACC: ACC,
     HASH: HASH, parseRoute: parseRoute, render: render, loaded: loaded, ready: ready,
-    current: current, levelInfo: levelInfo, startLevel: startLevelId, barFor: barFor, openSheet: openSheet, goStop: goStop, startQuiz: startQuiz, positionText: positionText
+    current: current, trailNow: trailNow, levelInfo: levelInfo, startLevel: startLevelId, barFor: barFor, openSheet: openSheet, goStop: goStop, startQuiz: startQuiz, positionText: positionText
   };
 })(window.ELM);

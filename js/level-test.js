@@ -248,6 +248,8 @@ window.ELM = window.ELM || {};
       skillBreakdown(saved.answers),
       el("p", null, el("a", { class: "wiki-link", href: ELM.app.levelHash(level) + "" }, "Co umiesz na " + level)),
       el("div", { class: "tool-actions" }, [
+        // Nowa osoba: od razu pierwsza lekcja; pozostali wracają na Szlak
+        ELM.day && ELM.day.isFresh() ? el("button", { type: "button", class: "btn btn-primary", onclick: function () { ELM.szlakStore.setStart(level, "test", true); ELM.day.startLesson(); } }, "Zacznij pierwszą lekcję") :
         el("a", { class: "btn btn-primary", href: ELM.szlak ? ELM.szlak.HASH : ELM.app.levelHash(level), onclick: function () { if (ELM.szlakStore) ELM.szlakStore.setStart(level, "test", true); } }, "Zacznij szlak od " + level),
         el("button", { type: "button", class: "btn btn-secondary", onclick: function () { start(); render(); focusLater(".lt-option"); } }, "Powtórz test")
       ]),

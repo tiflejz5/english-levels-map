@@ -358,36 +358,16 @@ window.ELM = window.ELM || {};
   // STRONA GŁÓWNA (niezbednik/strona-glowna.md), adres #/
   // =====================================================================
 
-  function renderHome() {
-    const view = document.getElementById("view");
-    const keepScroll = view.dataset.file === "#home" ? U.getScroll() : 0;
-    view.className = "view home-view";
-    view.dataset.file = "#home";
-    view.replaceChildren();
-    document.title = "English Levels Map (A1–C2)";
-
-    const d = data();
-    if (!d || !d.home) {
-      view.appendChild(el("div", { class: "empty-state" },
-        el("p", { class: "empty-state-text", text: "Wybierz poziom z listy po lewej." })));
-      return;
-    }
-    const doc = ELM.markdown.parse(d.home);
-    const article = el("article", { class: "md home" }, ELM.markdown.render(doc.blocks));
+  /** Treść strony głównej dla js/home.js: tytuł i zdanie pod nim (wstęp) oraz element z pozostałymi sekcjami. */
+  function homeDoc() {
+    const article = el("article", { class: "md" }, ELM.markdown.render(ELM.markdown.parse(data().home).blocks));
+    const h1 = article.querySelector("h1"), lead = article.querySelector("p");
+    const out = { title: h1.textContent, lead: lead.textContent, sections: article };
+    h1.remove();
+    lead.remove();
     linkLevelTable(article);
     if (ELM.callouts) ELM.callouts.apply(article);
-    // Szlak w wariancie kompaktowym nad tabelą „Poziomy w skrócie” (mapa krain, spec 19 C2)
-    if (ELM.today && ELM.today.compactTrail) {
-      const levels = Array.prototype.find.call(article.querySelectorAll(".md-section"), function (s) {
-        const h = s.querySelector("h2");
-        return h && h.textContent.trim().toLowerCase() === "poziomy w skrócie";
-      });
-      if (levels) article.insertBefore(ELM.today.compactTrail(), levels);
-    }
-    // Sekcja „Twoje egzaminy” (kafle-okładki moich egzaminów) pod wstępem strony głównej
-    if (ELM.c1 && ELM.examCover) ELM.c1.insertAfterIntro(article, ELM.examCover.homeSection());
-    view.appendChild(article);
-    U.setScroll(keepScroll);
+    return out;
   }
 
   /** W tabeli „Poziomy w skrócie” kody A1…C2 w 1. kolumnie stają się linkami do poziomów. */
@@ -473,7 +453,7 @@ window.ELM = window.ELM || {};
     renderSummary: renderSummary,
     sciagaCard: sciagaCard,
     sciagaRoute: sciagaRoute,
-    renderHome: renderHome,
+    homeDoc: homeDoc,
     report: report
   };
 })(window.ELM);

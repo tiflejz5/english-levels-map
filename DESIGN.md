@@ -540,6 +540,15 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 - „Wróć do mojego przystanku” (`.sz-return`) pojawia się, gdy przystanku nie widać, także w zwiniętej krainie. Otwiera ją i oddaje fokus przystankowi.
 - Przebyta droga jest linią ciągłą w kolorze krainy, dalsza kropkowaną. Po zaliczeniu przystanku brakujący kawałek dorysowuje się do następnego (DrawSVG na nakładce w skali 1:1, 0,9 s), a nowy węzeł „przyjmuje” linię.
 
+### 3.20 Strona główna, pierwsze uruchomienie i plan dnia (v10)
+
+Pliki: `js/home.js`, `js/start.js`, `js/day.js`, sekcja „v10 START” na końcu `css/style.css`.
+
+- **Strona główna gościa** (`.home`, szerokość `--w-wide`): od 900 px dwie kolumny (obietnica i przyciski, obok karta „Spróbuj od razu”), niżej jedna. Jedyny `.btn-primary` to „Zacznij naukę”. Karta przykładu ma stałe miejsce na wynik, żeby układ nie skakał po odpowiedzi. Bez opinii i liczb użytkowników; liczby treści z `dane/liczby.js`. Nagłówek i zdanie pod nim są też w `index.html` (szkielet bez skoku układu) i muszą być takie jak w `niezbednik/strona-glowna.md` (test).
+- **Strona główna z profilem**: karta `.home-back` „Wróć do nauki” z jednym następnym krokiem; po planie „Na dziś wystarczy” bez przycisku głównego.
+- **Pierwsze uruchomienie** (`.start-box`, 640 px): jedno pytanie na ekran, pasek kroków, duże przyciski `.option-btn` (wybór od razu przechodzi dalej), „Pomiń ten krok” i „Pomiń wszystko” zawsze widoczne. Fokus po zmianie kroku na pytaniu.
+- **Plan na dziś** (`.day-card`): pierwsza karta pod powitaniem. Kółko odhaczenia, nazwa i powód, tylko następne zadanie ma `.btn-primary`; przycisk karty powtórek jest wtedy drugorzędny. Koniec: tło `--success-soft`, „Na dziś wystarczy”. Bez czerwieni i bez „0 dni”: po przerwie karta serii pokazuje „Razem N dni nauki”.
+
 ## 4. Ruch
 
 ### 4.1 Przejścia między widokami (v10)
@@ -813,3 +822,4 @@ Ograniczenie: audyt automatyczny nie zastępuje testu z czytnikiem ekranu (NVDA 
   - Naprawa: zmiana zakładki nie przenosi już przewinięcia z poprzedniej strony.
   - `js/motion.js` jest w powłoce (`index.html`), a `js/sesja.js` w grupach sesji w `js/trasy.js` i doczytuje się po starcie.
 - **v10 plany (wyłączone).** Strony „Plany” i „Mój plan” oraz karta „To część planu Plus” (`js/plan-ui.js`, `css/plan.css`). Przy `PLANS_ENABLED = false` nic z tego się nie wczytuje; podgląd: `?plany=demo` na localhost.
+- **v10 start.** Strona główna z jasnym początkiem, pierwsze uruchomienie w 4 krokach, plan na dziś (3.20). Powitanie na Dziś stoi nad kartami, karta mapy zaczyna się od „Przebyta mapa”.

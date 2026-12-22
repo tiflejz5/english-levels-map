@@ -14,7 +14,8 @@ const { browserOrNull, start } = require("./serwer-testowy.js");
 // [adres, tekst, który musi być w treści z profilem, tekst bez profilu (brak = ten sam)]
 const WELCOME = "Ta strona potrzebuje profilu";
 const ADRESY = [
-  ["", "Mapa sześciu poziomów"],
+  ["", "Wróć do nauki", "Angielski krok po kroku"],
+  ["#/start", "Przebyta mapa", "Krok 1 z 4"],
   ["#/dzis", "Przebyta mapa", WELCOME],
   ["#/szlak", "Szlak", WELCOME],
   ["#/a1", "Początkujący"],

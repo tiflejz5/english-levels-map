@@ -448,6 +448,7 @@ window.ELM = window.ELM || {};
     }
     // Ukończona sesja (≥ 5 pozycji) = dzień nauki w istniejącym mechanizmie serii
     if (session.done >= 5 && ELM.markActivity) ELM.markActivity();
+    if (session.done && ELM.day) ELM.day.check(); // odhacza powtórki w planie dnia
   }
 
   function cardIsTyped(card) {

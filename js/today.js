@@ -1,7 +1,7 @@
 /* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
  * today.js — strona „Dziś” (#/dzis) jako kokpit (układ bento, DESIGN.md sekcja 3.2):
- *   hero (powitanie, pierścień „Twoja mapa”, jedna propozycja), powtórki,
+ *   powitanie, plan na dziś (js/day.js), karta mapy, powtórki,
  *   seria (płomień + ostatnie 7 dni), egzamin C1 (gdy data jest ustawiona),
  *   szlak A1→C2 (SVG ze stacjami-linkami i znacznikiem „Tu jesteś”),
  *   „Kontynuuj” i „Dodaj błąd”.
@@ -158,22 +158,26 @@ window.ELM = window.ELM || {};
     ]);
   }
 
-  /**
-   * Karta mapy (zastępuje hero i osobny Szlak): data i kraina, powitanie, „Przebyta mapa” z paskiem 6 odcinków,
-   * Szlak topograficzny w środku karty, stopka z następnym przystankiem. Zwraca element; ._stage to kontener Szlaku.
-   */
-  function mapCard(stats) {
+  /** Nagłówek strony: data, kraina i powitanie. */
+  function hello(stats) {
     const p = ELM.app.getActiveProfile();
     const d = dateOf(learn().today());
     const cur = stats[currentIndex(stats)];
+    return el("header", { class: "map-hello" }, [
+      el("p", { class: "today-date" }, [DAY_NAMES[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()] + " · kraina ", el("strong", { class: "map-land lvl-" + cur.id, text: ELM.ui.landLabel(cur.id) })]),
+      el("h1", { class: "hero-title", id: "today-title", text: greetingWord() + (p ? ", " + p.name : "") })
+    ]);
+  }
+
+  /**
+   * Karta mapy: „Przebyta mapa” z paskiem 6 odcinków,
+   * Szlak topograficzny w środku karty, stopka z następnym przystankiem. Zwraca element; ._stage to kontener Szlaku.
+   */
+  function mapCard(stats) {
     const mp = learn().mapProgress(stats);
     const stage = el("div", { class: "trail-stage" });
-    const card = el("section", { class: "card bento-tile map-card", "aria-labelledby": "today-title" }, [
+    const card = el("section", { class: "card bento-tile map-card", "aria-label": "Mapa krain" }, [
       el("div", { class: "map-top" }, [
-        el("div", { class: "map-hello" }, [
-          el("p", { class: "today-date" }, [DAY_NAMES[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()] + " · kraina ", el("strong", { class: "map-land lvl-" + cur.id, text: ELM.ui.landLabel(cur.id) })]),
-          el("h1", { class: "hero-title", id: "today-title", text: greetingWord() + (p ? ", " + p.name : "") })
-        ]),
         el("div", { class: "map-progress" }, [
           el("div", { class: "map-progress-row" }, [el("span", { class: "map-progress-label", text: "Przebyta mapa" }), el("span", { class: "map-progress-pct num", text: mp.percent + "%" })]),
           el("div", { class: "map-segments", role: "img", "aria-label": mapSummary(mp) }, mp.segments.map(function (seg) {
@@ -195,18 +199,20 @@ window.ELM = window.ELM || {};
   function streakMessage(s) {
     if (s.activeToday) return s.current > 1 ? "Dzisiejszy dzień zaliczony. Seria rośnie." : "Dzisiejszy dzień zaliczony.";
     if (s.current > 0) return "Seria trwa. Jedna krótka aktywność dziś ją przedłuży.";
+    if (s.longest) return "Przerwa niczego nie zabiera: postęp i powtórki czekają, a plan na dziś jest tak samo krótki.";
     return "Liczy się każdy dzień z jedną aktywnością: „Umiem”, ćwiczenie albo powtórka.";
   }
 
-  /** Seria: „Seria · 6 dni”, podpis i 7 kropek ostatnich dni (z opisami dla czytnika ekranu). */
+  /** Seria: „Seria · 6 dni” (po przerwie „Razem 23 dni nauki”), podpis i 7 kropek ostatnich dni (z opisami dla czytnika ekranu). */
   function streakTile() {
     const today = learn().today();
     const days = pd().activityDays();
     const s = learn().streak(days, today);
     const week = learn().lastDays(days, today, 7);
+    const broken = !s.current && days.length > 0; // po przerwie zamiast zera: to, co już zrobione
     return el("section", { class: "card bento-tile streak-card", "aria-labelledby": "streak-title" }, [
       el("div", { class: "streak-main" }, [
-        el("h2", { class: "tile-title", id: "streak-title", text: "Seria · " + s.current + " " + plural(s.current, "dzień", "dni", "dni") }),
+        el("h2", { class: "tile-title", id: "streak-title", text: broken ? "Razem " + days.length + " " + plural(days.length, "dzień", "dni", "dni") + " nauki" : "Seria · " + s.current + " " + plural(s.current, "dzień", "dni", "dni") }),
         el("p", { class: "tool-note", text: s.current ? "każdy dzień nauki to krok na szlaku" : streakMessage(s) })
       ]),
       el("ol", { class: "week-dots", "aria-label": "Ostatnie 7 dni" }, week.map(function (d) {
@@ -445,9 +451,14 @@ window.ELM = window.ELM || {};
 
     view.className = "view tool-view today-view";
     view.dataset.file = HASH;
+    const reviews = ELM.powtorki.todayCard(); // „Fiszki i błędy”: stan z liczbą albo niska karta zerowa
+    const start = reviews && reviews.querySelector(".pw-start");
+    if (start) start.className = "btn btn-secondary pw-start"; // główny przycisk na tej stronie ma plan dnia
     view.replaceChildren(el("div", { class: "today-stack" }, [
+      hello(stats),
+      ELM.day.card(),
       map,
-      ELM.powtorki ? ELM.powtorki.todayCard() : null, // „Fiszki i błędy”: stan z liczbą albo niska karta zerowa
+      reviews,
       el("div", { class: "today-row" }, [streakTile(), exam || shortcutsTile()])
     ]));
     document.title = "Dziś · English Levels Map";

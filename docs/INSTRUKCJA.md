@@ -38,7 +38,7 @@ Przy punktach, które mają podstronę, tekst jest linkiem ze strzałką **›**
 - Treść podstron pochodzi z plików `.md` w folderze `niezbednik/` i nie jest edytowana w aplikacji. Opis dodawania kolejnych poziomów jest w README.
 
 ### Profile
-Przy pierwszym otwarciu strona nie ma żadnych profili i pokazuje **ekran powitalny**: wpisz nazwę (np. swoje imię, imię ucznia albo nazwę klasy) i kliknij **Dodaj profil**. Każdy profil ma **własne zaznaczenia „Umiem”**. Treść jest wspólna dla wszystkich profili. Profile i postęp zapisują się tylko w tej przeglądarce.
+Przy pierwszym otwarciu strona nie ma żadnych profili. **Zacznij naukę** na stronie głównej zadaje cztery krótkie pytania (nazwa, cel, poziom, minuty dziennie; każde można pominąć), zakłada profil i otwiera pierwszą lekcję. Przy pracy z klasą szybciej dodać same profile w menu profilu. Każdy profil ma **własne zaznaczenia „Umiem”**. Treść jest wspólna dla wszystkich profili. Profile i postęp zapisują się tylko w tej przeglądarce.
 - Kliknij przycisk profilu w prawym górnym rogu i wybierz profil z listy. Przy każdym widać, ile punktów ma zaznaczonych.
 - Paski postępu i liczniki zawsze pokazują postęp **wybranego** profilu.
 - W tym samym menu możesz dodać profil (**+ Dodaj profil**, Enter zatwierdza, Esc anuluje), zmienić jego nazwę (**✎**) albo go usunąć (**✕**, razem z jego postępem, po potwierdzeniu). Nazwa może mieć do 30 znaków i nie może się powtarzać. Po usunięciu ostatniego profilu znowu pojawia się ekran powitalny.

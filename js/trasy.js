@@ -32,9 +32,11 @@ window.ELM = window.ELM || {};
 
   const GRUPY = {
     dzis: ["js/today.js"],
+    glowna: ["dane/liczby.js", "js/home.js"],
+    start: ["js/start.js"], // pierwsze uruchomienie
     sesja: ["js/sesja.js"],
     profil: ["js/fiszki-harmonogram.js", "js/fiszki-logic.js", "js/fiszki-store.js", "dane/fiszki/fiszki-indeks.js", "js/fiszki.js",
-      "js/szlak-logic.js", "js/szlak-store.js", "szlak/szlak-dane.js", "js/szlak.js", "js/reviews.js", "js/powtorki.js",
+      "js/szlak-logic.js", "js/szlak-store.js", "szlak/szlak-dane.js", "js/szlak.js", "js/reviews.js", "js/powtorki.js", "js/day-logic.js", "js/day.js",
       "js/final-logic.js", "js/level-final.js"],
     dziennik: ["js/journal.js"],
     silnik: ["js/exercise-logic.js", "js/exercise-engine.js", "js/journal.js", "js/sesja.js"],
@@ -91,6 +93,7 @@ window.ELM = window.ELM || {};
 
   const T = {
     test: function (hash) { return /^#\/test-poziomu\/?$/.test(hash || "") ? { kind: "test" } : null; },
+    start: function (hash) { return /^#\/start\/?$/.test(hash || "") ? { kind: "start" } : null; },
     dzis: function (hash) { return /^#\/dzis\/?$/.test(hash || "") ? { kind: "today" } : null; },
     powtorki: function (hash) { return /^#\/powtorki(?:\/na-dzis)?\/?$/.test(hash || "") ? { kind: "today" } : null; },
     dziennik: function (hash) { return /^#\/powtorki\/moje-bledy\/?$/.test(hash || "") ? { kind: "list" } : null; },
@@ -177,7 +180,7 @@ window.ELM = window.ELM || {};
   };
 
   // Kolejność ma znaczenie: pierwsza pasująca trasa wygrywa (egzaminy z rejestru i podstrony sprawdzamy na końcu)
-  const TRASY = [["leveltest", T.test], ["today", T.dzis], ["powtorki", T.powtorki], ["journal", T.dziennik], ["exercises", T.cwiczenia],
+  const TRASY = [["leveltest", T.test], ["start", T.start], ["today", T.dzis], ["powtorki", T.powtorki], ["journal", T.dziennik], ["exercises", T.cwiczenia],
     ["lab", T.lab], ["stats", T.statystyki], ["notes", T.notatki], ["fiszki", T.fiszki], ["legal", T.prawne], ["szlak", T.szlak],
     ["pisanie", T.pisanie], ["c1", T.c1]];
 
@@ -212,7 +215,8 @@ window.ELM = window.ELM || {};
   // =====================================================================
 
   const PLAN = {
-    home: function (r, hasProfile) { return hasProfile ? ["dzis", "profil"] : ["dzis"]; },
+    home: function (r, hasProfile) { return ["glowna", "dzis"].concat(hasProfile ? ["profil"] : []); },
+    start: function () { return ["start", "profil"]; },
     level: function () { return ["profil"]; },
     today: function () { return ["dzis", "profil"]; },
     powtorki: function () { return ["profil"]; },

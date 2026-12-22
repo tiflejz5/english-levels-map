@@ -80,7 +80,7 @@ async function main() {
     ok(s.urls.every(function (u) { return u.indexOf(BASE) === 0; }), "adres spoza strony");
   });
   online = false;
-  [["#/", "Mapa sześciu poziomów"], ["#/dzis", "Przebyta mapa"], ["#/a2/czasy-past-simple", "Past Simple"], ["#/szlak", "Szlak"], ["#/powtorki", "Fiszki i błędy"], ["#/statystyki", "Statystyki"]].forEach(function (a) {
+  [["#/", "Wróć do nauki"], ["#/dzis", "Przebyta mapa"], ["#/a2/czasy-past-simple", "Past Simple"], ["#/szlak", "Szlak"], ["#/powtorki", "Fiszki i błędy"], ["#/statystyki", "Statystyki"]].forEach(function (a) {
     page.todo = (page.todo || []).concat([a]);
   });
   for (const a of page.todo) {

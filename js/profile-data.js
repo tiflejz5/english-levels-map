@@ -37,6 +37,9 @@
  *                      to NIE jest elm_leveltest_v1 (szybki test poziomu)
  *   elm_phrases_v1   { version: 1, profiles: { <id>: { starred: [ "opinia-05", … ] } } }
  *                    — ulubione zwroty z banku zwrotów do pisania (js/pisanie-zwroty.js, paczka v6); id zwrotu z dane/pisanie/zwroty.json
+ *   elm_daily_v1     { version: 1, profiles: { <id>: { goal?, minutes?, plan? } } } — cel nauki i plan dnia (js/day.js):
+ *                      goal „szkola” | „egzamin” | „dla-siebie”, minutes 5 | 10 | 15 | 20 | 30,
+ *                      plan { day, minutes, goals: { reviews, stop, quiz }, base: { key, answers, stops }, done: { <rodzaj>: true } }
  *
  * Wpis dziennika błędów:
  *   { id, createdAt: "RRRR-MM-DD", context, myAnswer, correct, rule, source,
@@ -57,7 +60,7 @@ window.ELM = window.ELM || {};
 
   const KEYS = { journal: "elm_journal_v1", activity: "elm_activity_v1", levelTest: "elm_leveltest_v1", celebrated: "elm_celebrated_v1", exercises: "elm_exercises_v1",
     attempts: "elm_attempts_v1", autojournal: "elm_autojournal_v1", prefs: "elm_learnprefs_v1", notes: "elm_notes_v1",
-    exams: "elm_exams_v1", speaking: "elm_speaking_v1", levelTests: "elm_leveltests_v1", phrases: "elm_phrases_v1" };
+    exams: "elm_exams_v1", speaking: "elm_speaking_v1", levelTests: "elm_leveltests_v1", phrases: "elm_phrases_v1", daily: "elm_daily_v1" };
   const VERSION = 1;
 
   const CATEGORIES = ["Use of English", "Reading", "Writing", "Listening", "Speaking", "Gramatyka", "Słownictwo", "Inne"];
@@ -124,6 +127,7 @@ window.ELM = window.ELM || {};
     if (kind === "speaking") return { sessions: [] };
     if (kind === "levelTests") return { levels: {} };
     if (kind === "phrases") return { starred: [] };
+    if (kind === "daily") return {};
     return { last: null };
   }
 
@@ -276,6 +280,7 @@ window.ELM = window.ELM || {};
       });
       return { starred: starred };
     }
+    if (kind === "daily") return normalizeDaily(raw);
     if (kind === "prefs") return { autoJournal: raw.autoJournal !== false, selectionMenu: raw.selectionMenu !== false, highlightWords: raw.highlightWords === true };
     if (kind === "speaking") {
       const out = { sessions: (Array.isArray(raw.sessions) ? raw.sessions : []).slice(-SPEAKING_MAX).map(normalizeSpeakingSession).filter(Boolean) };
@@ -313,6 +318,26 @@ window.ELM = window.ELM || {};
       return { items: items };
     }
     return { last: normalizeTestResult(raw.last) };
+  }
+
+  const GOALS = ["szkola", "egzamin", "dla-siebie"];
+  const DAY_MINUTES = [5, 10, 15, 20, 30];
+  const DAY_KINDS = ["reviews", "stop", "quiz"];
+
+  /** Cel i plan dnia: same poprawne pola; brak pola = uczeń go nie wybrał. */
+  function normalizeDaily(raw) {
+    const out = {};
+    if (!U.isPlainObject(raw)) return out;
+    if (GOALS.indexOf(raw.goal) !== -1) out.goal = raw.goal;
+    if (DAY_MINUTES.indexOf(raw.minutes) !== -1) out.minutes = raw.minutes;
+    const p = raw.plan, whole = function (n) { return Number.isInteger(n) && n >= 0 && n <= 100000; };
+    if (U.isPlainObject(p) && learn().isDay(p.day) && DAY_MINUTES.indexOf(p.minutes) !== -1 && U.isPlainObject(p.goals) && U.isPlainObject(p.base) &&
+      DAY_KINDS.every(function (k) { return whole(p.goals[k]); }) && learn().isDay(p.base.key) && whole(p.base.answers) && whole(p.base.stops)) {
+      const goals = {}, done = {};
+      DAY_KINDS.forEach(function (k) { goals[k] = p.goals[k]; if (U.isPlainObject(p.done) && p.done[k] === true) done[k] = true; });
+      out.plan = { day: p.day, minutes: p.minutes, goals: goals, base: { key: p.base.key, answers: p.base.answers, stops: p.base.stops }, done: done };
+    }
+    return out;
   }
 
   const EX_ID = /^[a-z0-9][a-z0-9-]{0,99}$/;
@@ -671,6 +696,25 @@ window.ELM = window.ELM || {};
   }
 
   // =====================================================================
+  // CEL I PLAN DNIA (elm_daily_v1)
+  // =====================================================================
+
+  /** { goal?, minutes?, plan? } aktywnego profilu (kopia). */
+  function daily() {
+    const pid = activeId();
+    return normalizeDaily(pid ? load("daily").profiles[pid] : null);
+  }
+
+  /** Zmienia podane pola. */
+  function saveDaily(patch) {
+    const pid = activeId();
+    if (!pid) return false;
+    load("daily").profiles[pid] = normalizeDaily(Object.assign(daily(), patch));
+    save("daily");
+    return true;
+  }
+
+  // =====================================================================
   // DZIENNIK PODEJŚĆ
   // =====================================================================
 
@@ -1010,6 +1054,7 @@ window.ELM = window.ELM || {};
   }
 
   ELM.profileData = {
+    daily: daily, saveDaily: saveDaily,
     KEYS: KEYS,
     CATEGORIES: CATEGORIES,
     LIMITS: LIMITS,
