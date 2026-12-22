@@ -56,5 +56,34 @@
       "zadaniaRazem": 77,
       "kbRazem": 915
     }
+  },
+  "2-tresci": {
+    "start (#/)": {
+      "lcp": 5160,
+      "fcp": 1964,
+      "cls": 0.001,
+      "zadania": 73,
+      "kb": 650,
+      "zadaniaRazem": 77,
+      "kbRazem": 725
+    },
+    "#/dzis z profilem": {
+      "lcp": 5220,
+      "fcp": 2032,
+      "cls": 0.001,
+      "zadania": 77,
+      "kb": 748,
+      "zadaniaRazem": 80,
+      "kbRazem": 765
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 5668,
+      "fcp": 1968,
+      "cls": 0.001,
+      "zadania": 76,
+      "kb": 735,
+      "zadaniaRazem": 79,
+      "kbRazem": 752
+    }
   }
 }

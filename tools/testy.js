@@ -14,6 +14,7 @@ const assert = require("assert");
 const path = require("path");
 
 global.window = global;
+require(path.join(__dirname, "..", "js", "trasy.js"));
 require(path.join(__dirname, "..", "js", "learning.js"));
 require(path.join(__dirname, "..", "js", "exercise-logic.js"));
 require(path.join(__dirname, "..", "js", "learning-stats.js"));

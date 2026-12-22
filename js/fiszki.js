@@ -843,23 +843,7 @@ window.ELM = window.ELM || {};
   // TRASY I RYSOWANIE
   // =====================================================================
 
-  function parseRoute(hash) {
-    const m = /^#\/powtorki\/(talie|sesja|moje-slowa)(?:\/([^?]*))?(?:\?.*)?$/.exec(hash || "");
-    if (!m) return null;
-    if (m[1] === "sesja") return { kind: "session" };
-    if (m[1] === "moje-slowa") return { kind: "words" };
-    const p = (m[2] || "").replace(/\/+$/, "").split("/").filter(Boolean).map(decodeURIComponent);
-    if (!p.length) return { kind: "home" };
-    if (p[0] === "import") return { kind: "import" };
-    if (p[0] === "tematy") return { kind: "themes", level: /^(a1|a2|b1)$/.test(p[1] || "") ? p[1].toUpperCase() : "" };
-    if (p[0] === "talia" && p[1] === WORDS_ID && !p[2]) return { kind: "words" };
-    if (p[0] === "talia" && p[1]) {
-      if (p[2] === "nowa") return { kind: "edit", deck: p[1], card: null };
-      if (p[2] === "karta" && p[3]) return { kind: "edit", deck: p[1], card: p[3] };
-      return { kind: "deck", deck: p[1] };
-    }
-    return { kind: "home" };
-  }
+  const parseRoute = ELM.trasy.fiszki; // js/trasy.js
 
   let lastRoute = null;
 

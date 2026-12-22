@@ -96,9 +96,8 @@ window.ELM = window.ELM || {};
   // ---------- Budowa DOM ----------
 
   function build() {
-    btn = el("button", { type: "button", class: "icon-btn search-btn", id: "search-btn", "aria-label": "Szukaj (skrót: /)", "data-tooltip": "Szukaj ( / )", "aria-expanded": "false", "aria-controls": "search-panel", onclick: function () { toggle("button"); } }, ELM.icon("search", { size: 20 }));
-    const theme = document.getElementById("theme-btn");
-    if (theme && theme.parentNode) theme.parentNode.insertBefore(btn, theme);
+    btn = document.getElementById("search-btn"); // w index.html; do wczytania tego pliku obsługuje go js/app.js
+    btn.addEventListener("click", function () { toggle("button"); });
 
     input = el("input", {
       type: "text", id: "search-input", class: "search-input", role: "combobox", autocomplete: "off", spellcheck: "false",
@@ -295,7 +294,7 @@ window.ELM = window.ELM || {};
     const target = o.data.route;
     const anchor = o.data.anchor;
     if (location.hash === target) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = target;
-    if (anchor) setTimeout(function () { scrollToHeading(anchor); }, 250);
+    if (anchor) setTimeout(function () { ELM.app.whenShown(function () { scrollToHeading(anchor); }); }, 250);
     else setTimeout(function () { const m = document.getElementById("main"); if (m) m.focus({ preventScroll: true }); }, 50);
   }
 
@@ -319,8 +318,7 @@ window.ELM = window.ELM || {};
     else if (e.key === "Tab") { close(false); }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
-  else build();
+  build(); // wczytywany na żądanie, po starcie
 
   ELM.search = { open: open, close: close, clearRecent: clearRecent };
 })(window.ELM);

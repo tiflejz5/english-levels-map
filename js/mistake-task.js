@@ -104,7 +104,7 @@ window.ELM = window.ELM || {};
       const ex = singleExercise(set, ref.n);
       return ex && ELM.c1Exercises && ELM.c1Exercises.single ? { kind: "c1", ex: ex, n: ref.n, prefix: ref.prefix, category: entry.category || "Use of English" } : null;
     };
-    if (ref.prefix === "c1") return Promise.resolve(make(ELM.C1 && ELM.C1.exercises && ELM.C1.exercises[ref.setId]));
+    if (ref.prefix === "c1") return ELM.pliki.need("tresc-c1-certyfikat").then(function () { return make(ELM.C1.exercises[ref.setId]); }, function () { return null; });
     const exam = examByCode(ref.prefix);
     if (!exam) return Promise.resolve(null);
     return loadExamData(exam).then(function (d) { return make(d && d.exercises && d.exercises[ref.setId]); });

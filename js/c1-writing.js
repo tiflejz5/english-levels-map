@@ -35,7 +35,8 @@ window.ELM = window.ELM || {};
     return genre === "letter" || genre === "email" ? "writing-email-letter" : "writing-" + genre;
   }
 
-  const trainer = ELM.writingTrainer.create({
+  let made = null; // tworzony przy pierwszym użyciu: js/writing-trainer.js może wczytać się później niż ten plik
+  function trainer() { return made || (made = ELM.writingTrainer.create({
     examId: "certyfikat-c1",
     trainer: function () { return ELM.C1 && ELM.C1.trainers["trening-pisanie"]; },
     section: function () { const f = c1().findTrainer("trening-pisanie"); return f ? f.section : null; },
@@ -72,7 +73,7 @@ window.ELM = window.ELM || {};
     },
     modelHref: function (task) { return "#/pisanie/wzorce/certyfikat-c1/" + task.id; },
     timerKey: function (task) { return "writing:" + task.id; }
-  });
+  })); }
 
-  ELM.c1Writing = { render: trainer.render, countWords: countWords };
+  ELM.c1Writing = { render: function () { return trainer().render.apply(null, arguments); }, countWords: countWords };
 })(window.ELM);

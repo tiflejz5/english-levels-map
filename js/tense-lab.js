@@ -62,15 +62,7 @@ window.ELM = window.ELM || {};
   // ADRESY
   // =====================================================================
 
-  function parseRoute(hash) {
-    const m = /^#\/laboratorium-czasow(?:\/([a-z0-9-]+)(?:\/([a-z0-9-]+)\/([a-z0-9-]+))?)?\/?$/.exec(hash || "");
-    if (!m) return null;
-    if (!m[1]) return { tab: "map" };
-    if (m[1] === "dobierz") return { tab: "pick" };
-    if (m[1] === "porownaj") return { tab: "compare", a: m[2] || null, b: m[3] || null };
-    if (m[2]) return null;
-    return { tab: "card", id: m[1] };
-  }
+  const parseRoute = ELM.trasy.lab; // js/trasy.js
 
   // =====================================================================
   // ODSŁUCH (Web Speech API, en-GB, potem en-US)

@@ -35,9 +35,7 @@ window.ELM = window.ELM || {};
   function hasProfile() { return !!(ELM.app && ELM.app.getActiveProfile()); }
   function plural(n, one, few, many) { return ELM.c1 ? ELM.c1.plural(n, one, few, many) : many; }
 
-  function parseRoute(hash) {
-    return /^#\/powtorki(?:\/na-dzis)?\/?$/.test(hash || "") ? { kind: "today" } : null;
-  }
+  const parseRoute = ELM.trasy.powtorki; // js/trasy.js
 
   // ---------- nagłówek i zakładki ----------
 
@@ -82,8 +80,10 @@ window.ELM = window.ELM || {};
   // ---------- karta „Na dziś” ----------
 
   function openAddMistake(after) {
-    if (!ELM.journal) return;
-    ELM.journal.openForm().then(function (r) { if (r && after) after(); });
+    ELM.pliki.need("dziennik").then(function () { return ELM.journal.openForm(); }).then(function (r) { if (r && after) after(); }, function (e) {
+      console.warn(e.message);
+      ELM.ui.toast({ text: "Nie udało się otworzyć formularza. Sprawdź połączenie z internetem." });
+    });
   }
 
   /**

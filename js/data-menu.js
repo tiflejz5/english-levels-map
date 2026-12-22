@@ -25,9 +25,21 @@ window.ELM = window.ELM || {};
 
   function app() { return ELM.app; }
 
+  /**
+   * Fiszki i Szlak zapisują magazyny z grupy „profil” (js/trasy.js), wczytywanej na żądanie. Bez nich kopia, import
+   * i reset pominęłyby dane, więc najpierw wczytujemy pliki; gdy się nie da — komunikat i nic nie zmieniamy.
+   */
+  function withStores(fn) {
+    return ELM.pliki.need("profil").then(fn, function () {
+      return ELM.dialogs.alert({ title: "Nie udało się wczytać plików strony", message: "Sprawdź połączenie z internetem i spróbuj ponownie. Dane w tej przeglądarce są bez zmian." });
+    });
+  }
+
   // ---------- Eksport ----------
 
-  function exportAll() {
+  function exportAll() { return withStores(exportNow); }
+
+  function exportNow() {
     app().saveContentNow();
     ELM.store.downloadJSON("english-levels-dane-" + U.dateStamp() + ".json", {
       app: "english-levels-map",
@@ -39,9 +51,9 @@ window.ELM = window.ELM || {};
         progress: ELM.store.wrapExport("progress", ELM.state.profiles),
         learning: ELM.profileData.exportData(),
         // Fiszki (js/fiszki-store.js): { <profileId>: stan } — nowa część, starsze pliki jej nie mają
-        fiszki: ELM.fiszkiStore ? ELM.fiszkiStore.exportData() : undefined,
+        fiszki: ELM.fiszkiStore.exportData(),
         // Szlak (js/szlak-store.js): { <profileId>: stan } — nowa część, starsze pliki jej nie mają
-        szlak: ELM.szlakStore ? ELM.szlakStore.exportData() : undefined,
+        szlak: ELM.szlakStore.exportData(),
         // Certyfikat C1 (js/c1-core.js): wspólny dla profili — brak, gdy zakładka jest nieużywana
         c1: ELM.c1 ? ELM.c1.store.exportData() : undefined
       }
@@ -70,7 +82,9 @@ window.ELM = window.ELM || {};
   }
 
   /** Rozpoznaje rodzaj pliku i uruchamia właściwy import. */
-  function importText(text) {
+  function importText(text) { return withStores(function () { return importNow(text); }); }
+
+  function importNow(text) {
     let obj;
     try {
       obj = JSON.parse(text);
@@ -93,8 +107,8 @@ window.ELM = window.ELM || {};
       if (!U.isPlainObject(obj.data) || !obj.data.content || !obj.data.progress) throw new Error("Plik kopii jest niekompletny.");
       if (typeof obj.version === "number" && obj.version > 2) throw new Error("Plik pochodzi z nowszej wersji aplikacji. Zaktualizuj pliki strony.");
       learning = ELM.profileData.parseImport(obj.data.learning);
-      fiszki = ELM.fiszkiStore ? ELM.fiszkiStore.parseImport(obj.data.fiszki) : null; // brak w starym pliku → null
-      szlak = ELM.szlakStore ? ELM.szlakStore.parseImport(obj.data.szlak) : null;     // brak w starym pliku → null
+      fiszki = ELM.fiszkiStore.parseImport(obj.data.fiszki); // brak w starym pliku → null
+      szlak = ELM.szlakStore.parseImport(obj.data.szlak);     // brak w starym pliku → null
       c1 = ELM.c1 ? ELM.c1.store.parseImport(obj.data.c1) : null;                      // brak w starym pliku → null
       content = ELM.store.parseContentImport(JSON.stringify(obj.data.content));
       const parsed = ELM.store.parseProgressImport(JSON.stringify(obj.data.progress));
@@ -195,7 +209,9 @@ window.ELM = window.ELM || {};
   // ---------- Reset ----------
 
   /** Reset danych — podwójne potwierdzenie z zaleceniem eksportu. */
-  function resetAll() {
+  function resetAll() { return withStores(resetNow); }
+
+  function resetNow() {
     ELM.dialogs.confirm({
       title: "Zresetować dane?",
       message: "Zostaną usunięte wszystkie profile z ich postępem „Umiem”, dziennikiem błędów, serią nauki, wynikami testu poziomu i fiszkami oraz zmiany w treści listy. " +
@@ -214,9 +230,9 @@ window.ELM = window.ELM || {};
       if (!ok) return;
       ELM.store.clearAll();
       ELM.profileData.clearAll();
-      if (ELM.fiszkiStore) ELM.fiszkiStore.clearAll(); // fiszki wszystkich profili (elm.<id>.fiszki)
-      if (ELM.szlakStore) ELM.szlakStore.clearAll(); // Szlak wszystkich profili (elm.<id>.szlak)
-      if (ELM.search) ELM.search.clearRecent(); // ostatnie wyszukiwania (na urządzeniu)
+      ELM.fiszkiStore.clearAll(); // fiszki wszystkich profili (elm.<id>.fiszki)
+      ELM.szlakStore.clearAll(); // Szlak wszystkich profili (elm.<id>.szlak)
+      try { localStorage.removeItem("elm_search_recent_v1"); } catch (e) { /* brak dostępu */ } // ostatnie wyszukiwania (na urządzeniu)
       app().replaceProfiles(ELM.createEmptyProfiles());
       app().replaceContent(ELM.createDefaultData());
     });

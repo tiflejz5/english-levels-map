@@ -45,6 +45,7 @@ window.ELM = window.ELM || {};
 
   function init() {
     try {
+      ELM.pliki.shellReady();
       bindStaticEvents();
       state.storageOk = ELM.store.isStorageAvailable();
 
@@ -90,10 +91,11 @@ window.ELM = window.ELM || {};
       if (loaded.status === "new") ELM.store.saveContent(state.content);
 
       fixUi();
-      if (ELM.celebrate) ELM.celebrate.baseline();
       applyRoute();
       syncSection();
       renderAll();
+      if (document.readyState === "complete") loadRest();
+      else window.addEventListener("load", function () { whenShown(loadRest); });
     } catch (err) {
       showFatal(err);
     }
@@ -101,6 +103,7 @@ window.ELM = window.ELM || {};
 
   function bindStaticEvents() {
     ELM.profiles.bindEvents();
+    bindSearchStub();
     // Zapisz zaległe zmiany przy zamykaniu / chowaniu karty
     window.addEventListener("beforeunload", flushSave);
     // Podstrony niezbędnika: adresy #/a1/… (zmiana adresu = zmiana widoku)
@@ -205,7 +208,7 @@ window.ELM = window.ELM || {};
   //   "#/powtorki/talie[/…]" → zakładka „Talie” (js/fiszki.js); "#/powtorki/moje-slowa" → „Moje słowa”
   //   "#/powtorki/moje-bledy" → zakładka „Moje błędy” (js/journal.js)
   //   "#/powtorki/sesja[?tylko=bledy|slabe|talie|talia:<id>]" → sesja powtórek (js/fiszki.js)
-  //   stare adresy #/fiszki…, #/bledy[/powtorki] przekierowuje ELM.reviews.redirectFor
+  //   stare adresy #/fiszki…, #/bledy[/powtorki] przekierowuje ELM.trasy.przekieruj
   //   "#/cwiczenia/zestaw|mix/<id>", "#/cwiczenia/sesja" → sesja zadań (js/exercise-engine.js)
   //   "#/laboratorium-czasow[/…]" → Laboratorium czasów (js/tense-lab.js)
   //   "#/statystyki"      → Statystyki (js/stats-page.js)
@@ -215,85 +218,21 @@ window.ELM = window.ELM || {};
   //   "#/<egzamin>[/…]"   → egzamin z rejestru dane/egzaminy-manifest.json (js/exam-core.js)
   // =====================================================================
 
-  /** Odczytuje adres i ustawia state.view, state.route i wybrany poziom. */
+  /** Odczytuje adres (js/trasy.js) i ustawia state.view, state.route i wybrany poziom. */
   function applyRoute() {
     let hash = location.hash || "";
     // Stare adresy (#/fiszki…, #/bledy…) przekierowują do widoku „Fiszki i błędy” (location.replace: bez wpisu w historii)
-    const legacy = ELM.reviews ? ELM.reviews.redirectFor(hash) : null;
+    const legacy = ELM.trasy.przekieruj(hash);
     if (legacy) { location.replace(legacy); hash = legacy; }
-    const level = /^#\/([abcABC][12])\/?$/.exec(hash);
-    const c1 = ELM.c1 ? ELM.c1.parseRoute(hash) : null;
-    const exam = ELM.exams ? ELM.exams.parseRoute(hash) : null;
-    const powtorki = ELM.powtorki ? ELM.powtorki.parseRoute(hash) : null;
-    const journal = ELM.journal ? ELM.journal.parseRoute(hash) : null;
-    const today = ELM.today ? ELM.today.parseRoute(hash) : null;
-    const levelTest = ELM.levelTest ? ELM.levelTest.parseRoute(hash) : null;
-    const exercises = ELM.exercises ? ELM.exercises.parseRoute(hash) : null;
-    const lab = ELM.tenseLab ? ELM.tenseLab.parseRoute(hash) : null;
-    const statsRoute = ELM.statsPage ? ELM.statsPage.parseRoute(hash) : null;
-    const notesRoute = ELM.notes ? ELM.notes.parseRoute(hash) : null;
-    const fiszkiRoute = ELM.fiszki ? ELM.fiszki.parseRoute(hash) : null;
-    const pisanieRoute = ELM.pisanie ? ELM.pisanie.parseRoute(hash) : null;
-    const szlakRoute = ELM.szlak ? ELM.szlak.parseRoute(hash) : null;
-    const legalRoute = ELM.legal ? ELM.legal.parseRoute(hash) : null;
-    state.route = null;
-    state.c1Route = null;
-    state.toolRoute = null;
-
-    if (!hash || hash === "#" || hash === "#/") {
-      state.view = "home";
-    } else if (levelTest) {
-      state.view = "leveltest";
-      state.toolRoute = levelTest;
-    } else if (today) {
-      state.view = "today";
-      state.toolRoute = today;
-    } else if (powtorki) {
-      state.view = "powtorki"; // „Fiszki i błędy”, zakładka „Na dziś” (js/powtorki.js)
-      state.toolRoute = powtorki;
-    } else if (journal) {
-      state.view = "journal";
-      state.toolRoute = journal;
-    } else if (exercises) {
-      state.view = "exercises";
-      state.toolRoute = exercises;
-    } else if (lab) {
-      state.view = "lab";
-      state.toolRoute = lab;
-    } else if (statsRoute) {
-      state.view = "stats";
-      state.toolRoute = statsRoute;
-    } else if (notesRoute) {
-      state.view = "notes";
-      state.toolRoute = notesRoute;
-    } else if (fiszkiRoute) {
-      state.view = "fiszki";
-      state.toolRoute = fiszkiRoute;
-    } else if (legalRoute) {
-      state.view = "legal"; // Polityka prywatności / Prawa autorskie (js/legal.js), bez profilu
-      state.toolRoute = legalRoute;
-    } else if (szlakRoute) {
-      state.view = "szlak"; // Szlak nauki A1 → C2 (js/szlak.js)
-      state.toolRoute = szlakRoute;
-    } else if (pisanieRoute) {
-      state.view = "pisanie"; // wzorcowe wypracowania z komentarzami (js/pisanie.js)
-      state.toolRoute = pisanieRoute;
-    } else if (c1) {
-      state.view = "c1"; // zakładka „Certyfikat C1”
-      state.c1Route = c1;
-    } else if (exam) {
-      state.view = "exam"; // pozostałe egzaminy z rejestru (js/exam-core.js)
-      state.toolRoute = exam;
-    } else if (level) {
-      state.view = "level";
-      state.ui.levelId = level[1].toUpperCase();
-    } else {
-      state.route = ELM.niezbednik.parseRoute(hash);
-      state.view = state.route ? "page" : "home";
-      if (state.route) {
-        const found = ELM.niezbednik.findItem(state.route.file);
-        if (found && ELM.LEVEL_IDS.indexOf(found.level) !== -1) state.ui.levelId = found.level;
-      }
+    const where = ELM.trasy.rozpoznaj(hash);
+    state.view = where.view;
+    state.route = where.view === "page" ? where.route : null;
+    state.c1Route = where.view === "c1" ? where.route : null;
+    state.toolRoute = state.route || state.c1Route ? null : where.route;
+    if (where.levelId) state.ui.levelId = where.levelId;
+    if (state.route) {
+      const found = ELM.niezbednik.findItem(state.route.file);
+      if (found && ELM.LEVEL_IDS.indexOf(found.level) !== -1) state.ui.levelId = found.level;
     }
   }
 
@@ -316,17 +255,14 @@ window.ELM = window.ELM || {};
     syncSection();
     document.documentElement.classList.remove("focus-mode"); // tryb skupienia trenera kończy się przy zmianie strony
     state.lastHash = location.hash;
-    if (state.view === "journal" && previousHash !== location.hash) ELM.journal.onEnter(state.toolRoute);
-    if (state.view === "leveltest" && previousHash !== location.hash) ELM.levelTest.onEnter();
-    if (state.view === "exercises" && previousHash !== location.hash) ELM.exercises.onEnter(state.toolRoute);
+    entering = previousHash !== location.hash;
     saveUI();
     if (state.view !== "page") document.title = "English Levels Map (A1–C2)";
     if (state.view === "level" && previous === "page") {
-      renderAll({ scrollTop: state.listScroll }); // powrót z podstrony: to samo miejsce listy
+      renderAll({ scrollTop: state.listScroll }, playViewEnter); // powrót z podstrony: to samo miejsce listy
     } else {
-      renderAll({ resetScroll: true });
+      renderAll({ resetScroll: true }, playViewEnter);
     }
-    playViewEnter();
   }
 
   /** Krótka animacja wejścia treści po zmianie strony (CSS: .view-enter). */
@@ -372,14 +308,109 @@ window.ELM = window.ELM || {};
   // RYSOWANIE
   // =====================================================================
 
-  function renderAll(opts) {
+  /** after() — wywoływane po narysowaniu treści (od razu albo po wczytaniu plików widoku). */
+  function renderAll(opts, after) {
     ELM.profiles.render();
     ELM.render.renderSidebar();
-    ELM.render.renderMain(opts);
+    drawView(opts, after);
   }
 
-  function renderMainOnly(opts) {
-    ELM.render.renderMain(opts);
+  // ---------- Pliki widoku na żądanie (js/trasy.js) ----------
+
+  const SKELETON_DELAY = 150; // szybsze wczytanie nie miga szkieletem
+  let drawing = 0;            // numer ostatniego rysowania: spóźnione wczytanie poprzedniego adresu nic nie rysuje
+  let entering = false;       // nowy adres: widok dostaje onEnter() przed narysowaniem
+  let waiting = [];           // whenShown(): czekają na narysowanie bieżącego widoku
+
+  function currentPlan() {
+    return ELM.pliki.planOf({ view: state.view, route: state.route || state.c1Route || state.toolRoute }, hasProfiles());
+  }
+
+  /** Rysuje widok, gdy jego pliki są na miejscu: od razu albo po wczytaniu (szkielet po 150 ms, błąd z „Spróbuj ponownie”). */
+  function drawView(opts, after) {
+    const mine = ++drawing;
+    const groups = currentPlan();
+    function show() {
+      if (entering) {
+        entering = false;
+        const m = { journal: ELM.journal, leveltest: ELM.levelTest, exercises: ELM.exercises }[state.view];
+        if (m && m.onEnter) m.onEnter(state.toolRoute);
+      }
+      document.getElementById("view").removeAttribute("aria-busy");
+      ELM.render.renderMain(opts);
+      if (after) after();
+      waiting.splice(0).forEach(function (fn) { fn(); });
+    }
+    if (ELM.pliki.has(groups)) { show(); return; }
+    const timer = setTimeout(function () { if (mine === drawing) showSkeleton(); }, SKELETON_DELAY);
+    ELM.pliki.need(groups).then(function () {
+      clearTimeout(timer);
+      if (mine !== drawing) return;
+      try {
+        ELM.render.renderSidebar(); // plakietki i pieczątki z właśnie wczytanych modułów
+        show();
+      } catch (err) { showFatal(err); }
+    }, function (err) {
+      clearTimeout(timer);
+      console.warn(err.message);
+      if (mine === drawing) showLoadError(opts, after);
+    });
+  }
+
+  /** fn() po narysowaniu bieżącego widoku (np. przewinięcie do nagłówka na stronie, która się jeszcze wczytuje). */
+  function whenShown(fn) {
+    if (ELM.pliki.has(currentPlan())) fn(); else waiting.push(fn);
+  }
+
+  function showSkeleton() {
+    const view = document.getElementById("view");
+    view.className = "view";
+    view.setAttribute("aria-busy", "true");
+    view.replaceChildren(el("div", { class: "view-loading" }, [
+      el("p", { class: "visually-hidden", role: "status", text: "Wczytuję stronę…" }),
+      el("div", { "aria-hidden": "true", style: "display:grid;gap:16px" }, [0, 1, 2].map(function () { return el("span", { class: "lab-tile is-skeleton" }); }))
+    ]));
+    U.setScroll(0);
+  }
+
+  function showLoadError(opts, after) {
+    const view = document.getElementById("view");
+    view.className = "view";
+    view.removeAttribute("aria-busy");
+    view.replaceChildren(el("div", { class: "empty-state view-error", role: "alert" }, [
+      el("p", { class: "empty-state-text", text: "Nie udało się wczytać tej strony." }),
+      el("p", { class: "empty-state-hint", text: navigator.onLine === false ? "Nie masz teraz połączenia z internetem. Strony, które już były otwarte, działają bez niego." : "Sprawdź połączenie z internetem i spróbuj jeszcze raz." }),
+      el("button", { type: "button", class: "btn btn-primary", onclick: function () { drawView(opts, after); } }, "Spróbuj ponownie")
+    ]));
+    U.setScroll(0);
+  }
+
+  // ---------- Po pierwszym widoku ----------
+
+  /** Moduły, które nie rysują pierwszego widoku: plakietki panelu, wyszukiwarka, skróty, celebracje. */
+  function loadRest() {
+    const quiet = function (e) { console.warn(e.message); };
+    if (hasProfiles()) ELM.pliki.need("profil").then(function () { if (state.content) ELM.render.renderSidebar(); }, quiet);
+    ELM.pliki.need("swieto").then(function () { ELM.celebrate.baseline(); }, quiet);
+    ELM.pliki.need(["szukaj", "skroty"]).catch(quiet);
+  }
+
+  /** Lupa, „/” i Ctrl + K, zanim wczyta się js/search.js (potem obsługuje je sam). */
+  function openSearch() {
+    ELM.pliki.need("szukaj").then(function () { ELM.search.open("button"); }, function () {
+      ELM.ui.toast({ text: "Nie udało się wczytać wyszukiwarki. Sprawdź połączenie z internetem." });
+    });
+  }
+
+  function bindSearchStub() {
+    document.getElementById("search-btn").addEventListener("click", function () { if (!ELM.search) openSearch(); });
+    document.addEventListener("keydown", function (e) {
+      if (ELM.search || e.altKey) return;
+      const t = e.target;
+      const typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+      const mod = e.ctrlKey || e.metaKey;
+      if ((mod && /^k$/i.test(e.key)) || (e.key === "/" && !mod && !typing && !document.querySelector("dialog[open]"))) { e.preventDefault(); openSearch(); }
+    });
   }
 
   /** Odświeża plakietki nauki w lewym panelu (np. liczbę powtórek na dziś). */
@@ -471,15 +502,16 @@ window.ELM = window.ELM || {};
    * Zastępuje wszystkie profile (import / reset). learning — zaimportowane
    * dane nauki (dziennik, aktywność, test) albo null (stary plik bez nich); fiszki — zaimportowane
    * fiszki ({ <profileId>: stan }) albo null. Dane nauki i fiszki profili, których już nie ma, są usuwane.
+   * Wymaga wczytanej grupy „profil” (js/trasy.js) — dba o to js/data-menu.js.
    */
   function replaceProfiles(profilesData, learning, fiszki, szlak) {
     state.profiles = profilesData;
     const ids = profilesData.profiles.map(function (p) { return p.id; });
     if (ELM.profileData) ELM.profileData.applyImport(learning || null, ids);
-    if (ELM.fiszkiStore) ELM.fiszkiStore.applyImport(fiszki || null, ids);
-    if (ELM.szlakStore) ELM.szlakStore.applyImport(szlak || null, ids);
-    if (!fiszki && ELM.fiszkiStore) ELM.fiszkiStore.clearMigrationFlags(); // stary plik: Dziennik z pliku dostaje karty „Moje błędy”
-    if (ELM.reviews) ELM.reviews.resetMigrationMemo();
+    ELM.fiszkiStore.applyImport(fiszki || null, ids);
+    ELM.szlakStore.applyImport(szlak || null, ids);
+    if (!fiszki) ELM.fiszkiStore.clearMigrationFlags(); // stary plik: Dziennik z pliku dostaje karty „Moje błędy”
+    ELM.reviews.resetMigrationMemo();
     profilesChanged();
   }
 
@@ -665,6 +697,7 @@ window.ELM = window.ELM || {};
     hasProfiles: hasProfiles,
     withProfile: withProfile,
     renderAll: renderAll,
+    whenShown: whenShown,
     addProfile: addProfile,
     selectProfile: selectProfile,
     profilesChanged: profilesChanged,

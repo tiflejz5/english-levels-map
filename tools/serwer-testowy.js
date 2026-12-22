@@ -64,7 +64,8 @@ function selfSigned() {
 
 /**
  * Uruchamia serwer. opts.base — podfolder ("/english-levels-map/"), opts.override(rel) — podmiana treści pliku
- * (Buffer / tekst; np. nowa wersja sw.js w teście aktualizacji), opts.h2 — HTTP/2. Zwraca { url, close, h2 }.
+ * (Buffer / tekst; np. nowa wersja sw.js w teście aktualizacji), opts.h2 — HTTP/2,
+ * opts.delay(rel) — opóźnienie odpowiedzi w ms. Zwraca { url, close, h2 }.
  */
 function start(opts) {
   opts = opts || {};
@@ -90,8 +91,9 @@ function start(opts) {
       head["Content-Encoding"] = "gzip";
     }
     head["Content-Length"] = body.length;
-    res.writeHead(200, head);
-    res.end(body);
+    const send = function () { res.writeHead(200, head); res.end(body); };
+    const wait = opts.delay ? opts.delay(rel) : 0;
+    if (wait) setTimeout(send, wait); else send();
   };
   const server = cert ? http2.createSecureServer(cert, handler) : http.createServer(handler);
   server.on("session", function (x) { sessions.add(x); x.on("close", function () { sessions.delete(x); }); });

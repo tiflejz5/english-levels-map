@@ -50,9 +50,7 @@ window.ELM = window.ELM || {};
     return questions().find(function (q) { return q.id === id; }) || null;
   }
 
-  function parseRoute(hash) {
-    return /^#\/test-poziomu\/?$/.test(hash || "") ? { kind: "test" } : null;
-  }
+  const parseRoute = ELM.trasy.test; // js/trasy.js
 
   // Stan bieżącego podejścia (w pamięci karty)
   let run = null;

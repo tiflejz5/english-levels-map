@@ -2,8 +2,9 @@
 /*
  * c1-core.js — zakładka „Certyfikat C1” (przygotowanie do C1 Advanced).
  *
- * Dane: ELM.C1 z pliku niezbednik/certyfikat-c1-dane.js
- * (generowanego przez: node tools/zbuduj-niezbednik.js z folderu
+ * Dane: ELM.C1 — manifest i powiązania z niezbednik/certyfikat-c1-dane.js (przy starcie), strony, zestawy i trenery
+ * z niezbednik/certyfikat-c1-tresc.js (na żądanie: ELM.pliki.need("tresc-c1-certyfikat")).
+ * Pliki generowane przez: node tools/zbuduj-niezbednik.js z folderu
  * niezbednik/certyfikat-c1/). Menu budujemy wyłącznie z manifest.json.
  *
  * Adresy:
@@ -144,19 +145,7 @@ window.ELM = window.ELM || {};
   // ADRESY
   // =====================================================================
 
-  /** "#/certyfikat-c1/…" → opis widoku albo null (to nie jest adres zakładki). */
-  function parseRoute(hash) {
-    const m = /^#\/certyfikat-c1(?:\/(.*))?$/.exec(hash || "");
-    if (!m) return null;
-    const parts = (m[1] || "").replace(/\/+$/, "").split("/").filter(Boolean).map(function (p) {
-      try { return decodeURIComponent(p); } catch (e) { return p; }
-    });
-    if (!parts.length) return { kind: "page", id: "przeglad" };
-    if (parts[0] === "cwiczenia") return parts[1] ? { kind: "exercise", id: parts[1] } : { kind: "exercises" };
-    if (parts[0] === "trening-pisanie") return { kind: "writing", task: parts[1] || null };
-    if (parts[0] === "trening-speaking") return { kind: "speaking" };
-    return { kind: "page", id: parts[0] };
-  }
+  const parseRoute = ELM.trasy.c1; // js/trasy.js
 
   function hrefPage(id) { return id === "przeglad" ? BASE : BASE + "/" + id; }
   function hrefSet(id) { return BASE + "/cwiczenia/" + id; }
@@ -498,9 +487,7 @@ window.ELM = window.ELM || {};
       for (const level of N.index.levels) {
         const item = level.items.find(function (it) { return it.id === id; });
         if (item) {
-          const md = N.pages[item.file];
-          const title = md ? ELM.markdown.parseFrontmatter(md).meta.title : null;
-          return { href: ELM.niezbednik.routeOf(item), text: title || item.label, level: level.level, kind: "page" };
+          return { href: ELM.niezbednik.routeOf(item), text: ELM.niezbednik.titleOf(item), level: level.level, kind: "page" };
         }
       }
     }

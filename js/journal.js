@@ -27,9 +27,7 @@ window.ELM = window.ELM || {};
   // ADRESY
   // =====================================================================
 
-  function parseRoute(hash) {
-    return /^#[/]powtorki[/]moje-bledy[/]?$/.test(hash || "") ? { kind: "list" } : null;
-  }
+  const parseRoute = ELM.trasy.dziennik; // js/trasy.js
 
   // =====================================================================
   // PUNKTY NIEZBĘDNIKA (wyszukiwalny wybór, link we wpisie)
@@ -45,13 +43,12 @@ window.ELM = window.ELM || {};
     if (!N) return itemCache;
     N.index.levels.forEach(function (lvl) {
       lvl.items.forEach(function (item) {
-        const md = N.pages[item.file];
-        const title = md ? ELM.markdown.parseFrontmatter(md).meta.title : null;
+        const title = ELM.niezbednik.titleOf(item);
         itemCache.push({
           id: item.id,
           level: lvl.level,
-          title: title || item.label,
-          label: lvl.level + " · " + (title || item.label),
+          title: title,
+          label: lvl.level + " · " + title,
           href: ELM.niezbednik.routeOf(item)
         });
       });
