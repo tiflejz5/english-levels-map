@@ -69,7 +69,13 @@ Instrukcja obsługi dla nauczyciela (po polsku): [docs/INSTRUKCJA.md](docs/INSTR
 
 ## Strona „Dziś” (paczka v8)
 
-`#/dzis` to trzy karty i rząd: **karta mapy** (data, kraina, powitanie, „Przebyta mapa” = średnia z procentów „Umiem” 6 poziomów z paskiem 6 odcinków, Szlak topograficzny, stopka „Następny przystanek” z przyciskiem „Idź dalej szlakiem”), **karta „Fiszki i błędy”** (liczba z `ELM.reviews.count()`, rozbicie na fiszki / błędy / słabe punkty, „Powtarzaj teraz”; gdy nic nie czeka, niska karta „Na dziś zrobione. Następne: jutro (N).”) i rząd **Seria | mój egzamin** (bez moich egzaminów: „Na skróty” z Testem poziomu i Statystykami). Gotowość na test końcowy (≥ 70% „Umiem”) podpowiada stopka karty mapy. Nowych kluczy localStorage nie ma; kod: `js/today.js`, `js/powtorki.js`, `ELM.learn.mapProgress` w `js/learning.js`.
+**Strona główna** (`#/`, `js/home.js`): gość widzi obietnicę, „Zacznij naukę”, „Sprawdź swój poziom”, trzy przykładowe zadania bez profilu i bez zapisu, mapę krain, egzaminy i „Dla nauczycieli”; dawna instrukcja jest pod rozwijanym nagłówkiem. Osoba z profilem ma na górze „Wróć do nauki” z następnym krokiem. Liczby treści i przykłady pochodzą z `dane/liczby.js` (`node tools/zbuduj-liczby.js`, część `npm run dane` i `npm run build`); po zmianie treści przebuduj dane, inaczej `npm test` zgłosi różnicę.
+
+**Pierwsze uruchomienie** (`#/start`, `js/start.js`): imię, cel, poziom, minuty dziennie; każdy krok i całość można pominąć. Profil powstaje dopiero na końcu. Efekt: start Szlaku, talie do poziomu, przypięty egzamin z datą i od razu pierwsza lekcja (quiz albo zestaw przystanku, a gdy przystanek ich nie ma: 5 fiszek z poziomu). Kto ma już profil, trafia z `#/start` na `#/dzis`.
+
+**Plan na dziś** (`js/day-logic.js` czysta logika, `js/day.js` widok i zapis): minuty zamieniają się w powtórki, przystanki i quizy, odhaczane w trakcie; na końcu „Na dziś wystarczy”. Plan powstaje raz na dzień i nie rośnie od zaległości, a przerwa w serii niczego nie odbiera.
+
+`#/dzis` to nagłówek (data, kraina, powitanie), **plan na dziś** (wyżej), dwie karty i rząd: **karta mapy** („Przebyta mapa” = średnia z procentów „Umiem” 6 poziomów z paskiem 6 odcinków, Szlak topograficzny, stopka „Następny przystanek” z przyciskiem „Idź dalej szlakiem”), **karta „Fiszki i błędy”** (liczba z `ELM.reviews.count()`, rozbicie na fiszki / błędy / słabe punkty, „Powtarzaj teraz”; gdy nic nie czeka, niska karta „Na dziś zrobione. Następne: jutro (N).”) i rząd **Seria | mój egzamin** (bez moich egzaminów: „Na skróty” z Testem poziomu i Statystykami). Gotowość na test końcowy (≥ 70% „Umiem”) podpowiada stopka karty mapy. Nowych kluczy localStorage nie ma; kod: `js/today.js`, `js/powtorki.js`, `ELM.learn.mapProgress` w `js/learning.js`.
 
 ## Strony treści i zadania (paczka v8, etap „treści”)
 
@@ -133,7 +139,7 @@ Zapisujemy wyłącznie listę dni aktywności profilu. Serię liczy `ELM.learn.s
 - **Szlak** (`#/szlak`, `js/szlak.js`, logika `js/szlak-logic.js`, stan `js/szlak-store.js`): jedna droga przez krainy A1 → C2, 118 przystanków i 24 powtórki z `szlak/szlak.json`, odnogi egzaminów, arkusz przystanku (Przeczytaj, Sprawdź się, Zaliczone / Pomiń). Przystanek zalicza quiz ≥ 3/4, komplet „Umiem” albo zestaw tematyczny ≥ 80% (także gdy przystanek ma quiz). Quiz nigdy sam nie zaznacza „Umiem”. Krainy przed punktem startu (test poziomu albo wybór ręczny) są „pominięte”. Postęp krainy na mapie „Dziś” to zaliczone przystanki, na stronie poziomu zostaje checklista „Umiem”.
 - **Dane:** `szlak/szlak.json` i `szlak/quizy/<poziom>/*.json` (quizy A1–B1; B2–C2 w kolejnych paczkach: nowy plik i pole `quiz` przy przystanku, bez zmian w kodzie, lista w `docs/braki-tresci.md`). `node tools/zbuduj-szlak.js` generuje `szlak/szlak-dane.js` i `szlak/quizy-<poziom>.js` (ładowane na żądanie). Walidacja: `npm run validate` uruchamia `scripts/validate_szlak.py` (pokrycie checklisty, strony, quizy).
 - **Tryb gościa:** treści publiczne działają bez profilu. Akcje zapisujące (`ELM.app.withProfile`) otwierają okno „Utwórz profil…” i po utworzeniu profilu same się wykonują. Strony osobiste (Dziś, Fiszki i błędy, Dziennik, Statystyki, Notatki, test poziomu, Szlak) bez profilu pokazują kartę powitalną pod tym samym adresem.
-- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-plany.js`: plany wyłączone i podgląd demo; `tools/e2e-zadania.js`: zadanie od nauczyciela od utworzenia do tabeli klasy i lekcji; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
+- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-pierwsze.js`: nowy gość, pominięcie wszystkiego, powrót starego profilu, plan dnia; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-plany.js`: plany wyłączone i podgląd demo; `tools/e2e-zadania.js`: zadanie od nauczyciela od utworzenia do tabeli klasy i lekcji; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
 - **Pomiar szybkości:** `npm run wydajnosc` (telefon 390 px, wolne 4G, procesor 4x wolniejszy). `-- --zapisz=nazwa` dopisuje wynik do `docs/wydajnosc.json`. Inne obciążenie komputera zmienia LCP o 0,2–0,4 s, więc porównuj pomiary z jednej chwili.
 
 ## Zadania od nauczyciela (v10)
@@ -270,6 +276,7 @@ Zbiorcza ściąga po kontroli końcowej (szczegóły: sekcje etapów powyżej i 
 | Nowy klucz localStorage (per profil, w eksporcie / imporcie / resecie) | Zawartość |
 |---|---|
 | `elm_leveltests_v1` | wyniki testów końcowych i znaczki poziomów |
+| `elm_daily_v1` | cel nauki, minuty dziennie i plan na dziś |
 | `elm_phrases_v1` | ulubione zwroty z banku zwrotów |
 | `elm_speaking_v1` (pola opcjonalne `seen`, `full`) | historia sesji mówienia, widziane karty (losowanie bez powtórek) |
 
@@ -336,6 +343,7 @@ Nazwa profilu: spacje na początku i końcu są obcinane, najwyżej 30 znaków, 
 | `elm_phrases_v1` | ulubione zwroty z banku zwrotów **per profil** (paczka v6): `{ version: 1, profiles: { <id>: { starred: [ "opinia-05", … ] } } }`; id z `dane/pisanie/zwroty.json`, maks. 500; w eksporcie, imporcie, resecie, usunięcie profilu usuwa jego dane |
 | `elm_assignments_v1` | zadania od nauczyciela i postęp w nich **per profil**: `{ version: 1, profiles: { <id>: { items: { <kod zadania>: { addedAt, day, nick, sentAt, steps: { <klucz kroku>: { read: true } \| { best, attempts, answered, wrong, hard } } } } } } }`; maks. 30 zadań; w eksporcie, imporcie, resecie, usunięcie profilu usuwa jego dane |
 | `elm_leveltests_v1` | testy końcowe poziomów i znaczki **per profil** (paczka v6): `{ version: 1, profiles: { <id>: { levels: { "A1": { passedAt: "RRRR-MM-DD" \| null, best: { score, total, date }, last: { score, total, date } } } } } }`; `passedAt` = dzień pierwszego zaliczenia (w eksporcie, imporcie, resecie, usunięcie profilu usuwa jego dane) |
+| `elm_daily_v1` | cel dzienny **per profil**: `{ version: 1, profiles: { <id>: { goal?: "szkola" \| "egzamin" \| "dla-siebie", minutes?: 5 \| 10 \| 15 \| 20 \| 30, plan?: { day, minutes, goals, base, done } } } }`; brak wpisu = profil bez wybranego celu (Dziś proponuje wybór minut). W eksporcie, imporcie, resecie i usunięciu profilu; plik bez tego klucza zostawia dane tej przeglądarki |
 | `elm_exercises_v1`| wyniki zestawów ćwiczeń **per profil**: `{ version: 1, profiles: { <id>: { sets: { <id zestawu lub mixu>: { best, last, recent } }, lastMix: [id zadań…], dismissed: { <id zestawu>: dzień } } } }`, gdzie `best` / `last` = `{ score, total, date }`, `recent` — ostatnie 5 wyników (sugestia „Umiem”), `dismissed` — „Nie teraz” przy sugestii (w eksporcie, imporcie i resecie) |
 | `elm_attempts_v1` | dziennik podejść **per profil**: każda odpowiedź w zadaniach `{ t, day, itemId, setId, topic, level, type, tags, correct, mode, answer }` (zadania za kilka punktów mają dodatkowo opcjonalne `points` i `max`; pominięte dyktando nie trafia do dziennika); bufor 3000 wpisów, starsze w `aggregates` (`{ n, ok, topic, type, level }` na zadanie) |
 | `elm_autojournal_v1` | błędy dodane automatycznie do Dziennika błędów **per profil**: `{ items: { <id zadania>: { entryId, created, wrongCount, lastWrongAt, returned } } }`; sam wpis jest w `elm_journal_v1` (bez zmiany formatu, łączy go `ref = "ex:<id zadania>"`) |
@@ -366,6 +374,7 @@ Format pliku eksportu:
     content:  { app, kind: "content",  version, exportedAt, data: { /* elm_content_v1 */ } },
     progress: { app, kind: "progress", version, exportedAt, data: { /* elm_profiles_v1 */ } },
     learning: { journal: { /* elm_journal_v1 */ }, activity: { /* elm_activity_v1 */ }, levelTest: { /* elm_leveltest_v1 */ }, levelTests: { /* elm_leveltests_v1 */ } },
+    daily: { /* elm_daily_v1 */ },
     fiszki:   { "<id profilu>": { /* elm.<profil>.fiszki */ } },
     szlak:    { "<id profilu>": { /* elm.<profil>.szlak */ } },
     c1:       { examDate, best, drafts, tasks }   // elm_c1_v1; część opcjonalna, pomijana, gdy C1 jest nieużywane

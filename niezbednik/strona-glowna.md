@@ -3,9 +3,9 @@ id: strona-glowna
 title: English Levels Map
 ---
 
-# English Levels Map
+# Angielski krok po kroku, od pierwszych zdań do C2
 
-Mapa sześciu poziomów angielskiego – od pierwszych zdań na A1 po pełną swobodę na C2. Przy każdym poziomie znajdziesz listę kluczowych umiejętności, a po kliknięciu w punkt – pełne wyjaśnienie z przykładami i ćwiczeniem.
+Kilka minut dziennie, zawsze jasny następny krok i mapa, na której widać postęp. Bez zakładania konta.
 
 ## Jak korzystać
 

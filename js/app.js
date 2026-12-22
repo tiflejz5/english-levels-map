@@ -204,6 +204,7 @@ window.ELM = window.ELM || {};
   //   "#/a1" … "#/c2"     → lista poziomu
   //   "#/a1/<podstrona>"  → podstrona punktu (niezbędnik)
   //   "#/dzis"            → strona „Dziś”
+  //   "#/start"           → pierwsze uruchomienie (js/start.js), tylko bez profilu
   //   "#/test-poziomu"    → szybki test poziomu
   //   "#/powtorki[/na-dzis]" → Fiszki i błędy, zakładka „Na dziś” (js/powtorki.js)
   //   "#/powtorki/talie[/…]" → zakładka „Talie” (js/fiszki.js); "#/powtorki/moje-slowa" → „Moje słowa”
@@ -372,7 +373,7 @@ window.ELM = window.ELM || {};
     function show() {
       if (entering) {
         entering = false;
-        const m = { journal: ELM.journal, leveltest: ELM.levelTest, exercises: ELM.exercises }[state.view];
+        const m = { journal: ELM.journal, leveltest: ELM.levelTest, exercises: ELM.exercises, start: ELM.start }[state.view];
         if (m && m.onEnter) m.onEnter(state.toolRoute);
       }
       document.getElementById("view").removeAttribute("aria-busy");
@@ -509,9 +510,10 @@ window.ELM = window.ELM || {};
     });
   }
 
-  /** Odświeża plakietki nauki w lewym panelu (np. liczbę powtórek na dziś). */
+  /** Odświeża plakietki nauki w lewym panelu (np. liczbę powtórek na dziś) i odhacza plan dnia. */
   function refreshLearning() {
     ELM.render.renderToolsNav();
+    if (ELM.day) ELM.day.check();
   }
 
   /** Odświeża liczniki i paski postępu bez przerysowania treści (fokus zostaje). */
@@ -570,6 +572,7 @@ window.ELM = window.ELM || {};
     ELM.markActivity(); // zmiana „Umiem” = dzień nauki
     if (ELM.celebrate) ELM.celebrate.check(); // kamienie milowe „Umiem” i poziomów
     refreshProgress();
+    if (ELM.day) ELM.day.check(); // „Umiem” może zaliczyć przystanek z planu dnia
   }
 
   // =====================================================================

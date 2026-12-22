@@ -220,7 +220,8 @@ window.ELM = window.ELM || {};
     if (!app().hasProfiles() && PERSONAL_VIEWS.indexOf(ELM.state.view) !== -1) return ELM.profiles.renderWelcome({ personal: true });
     if (ELM.planUI && ELM.planUI.gate()) return; // plany (dziś wyłączone: js/plan-logic.js)
     // Strona główna, zakładka „Certyfikat C1” albo podstrona zamiast listy
-    if (ELM.state.view === "home") return ELM.niezbednik.renderHome();
+    if (ELM.state.view === "home") return ELM.home.render();
+    if (ELM.state.view === "start") return ELM.start.render();
     if (ELM.state.view === "c1") return ELM.c1.render(ELM.state.c1Route);
     if (ELM.state.view === "exam") return ELM.exams.render(ELM.state.toolRoute);
     if (ELM.state.view === "powtorki") return ELM.powtorki.render();

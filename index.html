@@ -43,7 +43,7 @@
     })();
   </script>
   <!-- Mapa: adres → widok → pliki. Pierwszy, bo od razu zaczyna pobierać pliki otwieranego adresu. -->
-  <script src="js/trasy.js?v=153"></script>
+  <script src="js/trasy.js?v=154"></script>
   <!-- Aplikacja na ekranie głównym i bez internetu (manifest.webmanifest, sw.js); z dysku manifest dałby tylko błąd w konsoli -->
   <script>
     if (/^https?:$/.test(location.protocol)) {
@@ -55,8 +55,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-180.png" type="image/png" sizes="180x180">
   <link rel="apple-touch-icon" href="assets/favicon-180.png">
-  <link rel="stylesheet" href="css/style.css?v=153">
-  <link rel="stylesheet" href="css/print.css?v=153" media="print">
+  <link rel="stylesheet" href="css/style.css?v=154">
+  <link rel="stylesheet" href="css/print.css?v=154" media="print">
   <!-- Fonty (assets/fonts, ok. 100 KB) nie konkurują z kodem pierwszego widoku: przy pierwszej wizycie strona rysuje się
        fontem systemowym o dopasowanych wymiarach, a właściwe fonty wczytują się zaraz potem (klasę zdejmuje js/app.js).
        Gdy strona jest już zapisana na urządzeniu (sw.js) albo otwarta z dysku, od razu właściwe fonty. -->
@@ -148,11 +148,14 @@
           <p class="site-footer-note">Projekt niezależny, niezwiązany z Cambridge University Press &amp; Assessment, CKE ani British Council.</p>
         </div>
       </footer>
-      <!-- Wstęp strony głównej od razu, zanim wczyta się kod (potem js/niezbednik.js rysuje to samo z niezbednik/strona-glowna.md;
+      <!-- Wstęp strony głównej od razu, zanim wczyta się kod (potem js/home.js rysuje to samo z niezbednik/strona-glowna.md;
            zgodność tekstów sprawdza npm test). Pod innym adresem miejsce zostaje puste. -->
-      <template id="home-intro"><article class="md home" data-home-intro style="min-height:100vh"><h1>English Levels Map</h1><p>Mapa sześciu poziomów angielskiego – od pierwszych zdań na A1 po pełną swobodę na C2. Przy każdym poziomie znajdziesz listę kluczowych umiejętności, a po kliknięciu w punkt – pełne wyjaśnienie z przykładami i ćwiczeniem.</p></article></template>
+      <template id="home-intro"><div class="home" data-home-intro style="min-height:100vh"><div class="home-hero"><div class="home-pitch"><h1>Angielski krok po kroku, od pierwszych zdań do C2</h1><p class="home-lead">Kilka minut dziennie, zawsze jasny następny krok i mapa, na której widać postęp. Bez zakładania konta.</p><div class="home-cta"><a class="btn btn-primary" href="#/start">Zacznij naukę</a></div></div></div></div></template>
       <script>
-        if (/^#?\/?$/.test(location.hash)) {
+        // Osoba z profilem zaczyna stronę główną od „Wróć do nauki” (js/home.js), więc wstęp tylko dla gościa
+        var known = false;
+        try { known = JSON.parse(localStorage.getItem("elm_profiles_v1")).profiles.length > 0; } catch (e) {}
+        if (!known && /^#?\/?$/.test(location.hash)) {
           document.getElementById("view").className = "view home-view";
           document.getElementById("view").appendChild(document.getElementById("home-intro").content.cloneNode(true));
         }
@@ -175,34 +178,34 @@
        z file://). Moduły widoków (Dziś, fiszki, ćwiczenia, Szlak, egzaminy…) i treści wczytuje na żądanie
        js/trasy.js — nowy moduł widoku dopisz tam (GRUPY i PLAN), nie tutaj.
        ?v=… to numer wersji wspólny dla wszystkich plików; js/app.js musi być ostatni. -->
-  <script defer fetchpriority="high" src="js/utils.js?v=153"></script>
-  <script defer fetchpriority="high" src="assets/ikony.js?v=153"></script>
-  <script defer fetchpriority="high" src="assets/krainy.js?v=153"></script>
-  <script defer fetchpriority="high" src="assets/stany-puste.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/ui.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/motion.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/learning.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/theme.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/default-data.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/base-content.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/store.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/dialogs.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/render.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/profiles.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/markdown.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/callouts.js?v=153"></script>
-  <script defer fetchpriority="high" src="niezbednik/niezbednik-dane.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/niezbednik.js?v=153"></script>
-  <script defer fetchpriority="high" src="niezbednik/certyfikat-c1-dane.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/c1-core.js?v=153"></script>
-  <script defer fetchpriority="high" src="dane/egzaminy-rejestr.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/exam-logic.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/exam-core.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/exam-ui.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/learning-stats.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/profile-data.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/data-menu.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/sidebar.js?v=153"></script>
-  <script defer fetchpriority="high" src="js/app.js?v=153"></script>
+  <script defer fetchpriority="high" src="js/utils.js?v=154"></script>
+  <script defer fetchpriority="high" src="assets/ikony.js?v=154"></script>
+  <script defer fetchpriority="high" src="assets/krainy.js?v=154"></script>
+  <script defer fetchpriority="high" src="assets/stany-puste.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/ui.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/motion.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/learning.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/theme.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/default-data.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/base-content.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/store.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/dialogs.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/render.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/profiles.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/markdown.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/callouts.js?v=154"></script>
+  <script defer fetchpriority="high" src="niezbednik/niezbednik-dane.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/niezbednik.js?v=154"></script>
+  <script defer fetchpriority="high" src="niezbednik/certyfikat-c1-dane.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/c1-core.js?v=154"></script>
+  <script defer fetchpriority="high" src="dane/egzaminy-rejestr.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/exam-logic.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/exam-core.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/exam-ui.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/learning-stats.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/profile-data.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/data-menu.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/sidebar.js?v=154"></script>
+  <script defer fetchpriority="high" src="js/app.js?v=154"></script>
 </body>
 </html>

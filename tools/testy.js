@@ -25,6 +25,7 @@ require(path.join(__dirname, "..", "js", "fiszki-logic.js"));
 require(path.join(__dirname, "..", "js", "fiszki-harmonogram.js"));
 require(path.join(__dirname, "..", "js", "szlak-logic.js"));
 require(path.join(__dirname, "..", "js", "plan-logic.js"));
+require(path.join(__dirname, "..", "js", "day-logic.js"));
 require(path.join(__dirname, "..", "js", "zadania-logic.js"));
 const L = global.ELM.learn;
 const X = global.ELM.exLogic;
@@ -46,7 +47,7 @@ console.log("Strona główna w index.html");
 test("wstęp wpisany w index.html = początek niezbednik/strona-glowna.md", function () {
   const fs = require("fs");
   const read = function (f) { return fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\r/g, ""); };
-  const m = /data-home-intro[^>]*><h1>([^<]*)<\/h1><p>([^<]*)<\/p>/.exec(read("index.html"));
+  const m = /data-home-intro[^>]*>.*?<h1>([^<]*)<\/h1><p[^>]*>([^<]*)<\/p>/.exec(read("index.html"));
   const md = /\n# (.+)\n+(.+)\n/.exec(read("niezbednik/strona-glowna.md"));
   assert.deepStrictEqual([m[1], m[2]], [md[1], md[2]]);
 });
@@ -72,7 +73,7 @@ test("każdy plik grup z js/trasy.js istnieje, a każdy moduł z js/ jest w pow�
 });
 test("trasy: adresy rozpoznawane bez modułów widoków, z planem plików", function () {
   const T = global.ELM.trasy, P = global.ELM.pliki;
-  [["", "home"], ["#/", "home"], ["#/dzis", "today"], ["#/a1", "level"], ["#/A2/", "level"], ["#/a1/test", "exercises"], ["#/a1/czasy-present-simple", "page"],
+  [["", "home"], ["#/", "home"], ["#/start", "start"], ["#/dzis", "today"], ["#/a1", "level"], ["#/A2/", "level"], ["#/a1/test", "exercises"], ["#/a1/czasy-present-simple", "page"],
     ["#/powtorki", "powtorki"], ["#/powtorki/moje-bledy", "journal"], ["#/powtorki/sesja?tylko=bledy", "fiszki"], ["#/cwiczenia/zestaw/x", "exercises"],
     ["#/laboratorium-czasow/porownaj/a/b", "lab"], ["#/statystyki", "stats"], ["#/notatki", "notes"], ["#/pisanie/zwroty", "pisanie"], ["#/szlak/a1-01", "szlak"],
     ["#/certyfikat-c1/cwiczenia/x", "c1"], ["#/prywatnosc", "legal"], ["#/test-poziomu", "leveltest"],
@@ -888,6 +889,96 @@ test("elm_leveltests_v1: uszkodzony zapis w localStorage → pusty stan i kopia 
   global.localStorage.removeItem("elm_leveltests_v1");
   global.localStorage.removeItem("elm_leveltests_v1_corrupt_backup");
   global.ELM.profileData = keep;
+});
+
+console.log("\nCel i plan dnia (js/day-logic.js, elm_daily_v1)");
+const D = global.ELM.dayLogic;
+const BASE = { key: "2026-03-10", answers: 0, stops: 5 };
+function dayPlan(over) { return D.createPlan(Object.assign({ day: "2026-03-10", minutes: 10, base: BASE }, over)); }
+function dayNow(over) { return Object.assign({ reviews: 0, stops: 5, answers: 0, reviewsLeft: 40, stopsLeft: 20 }, over); }
+
+test("minuty → plan: 10 min to 8 powtórek, 1 przystanek i 1 quiz; każdy plan mieści się w wybranych minutach (±1)", function () {
+  assert.strictEqual(D.describe(D.compose(10)), "8 powtórek, 1 przystanek, 1 quiz");
+  D.MINUTES.forEach(function (m) { assert.ok(Math.abs(D.minutesOf(D.compose(m)) - m) <= 1, m + " min → " + D.minutesOf(D.compose(m))); });
+  assert.deepStrictEqual(D.compose(999), D.compose(D.DEFAULT_MINUTES));
+});
+test("plan bierze tylko to, co jest do zrobienia; wolny czas dostają quizy, nigdy nie jest pusty", function () {
+  assert.deepStrictEqual(D.compose(10, { reviews: 3, stops: 9 }), { reviews: 3, stop: 1, quiz: 2 });
+  assert.deepStrictEqual(D.compose(10, { reviews: 0, stops: 0 }), { reviews: 0, stop: 0, quiz: 3 });
+  D.MINUTES.forEach(function (m) { assert.ok(D.compose(m, { reviews: 0, stops: 0 }).quiz > 0); });
+  assert.deepStrictEqual(D.compose(10, { reviews: 500, stops: 100 }), D.compose(10)); // zaległości po przerwie nie powiększają planu
+});
+test("odmiana: 1 powtórka, 2 powtórki, 5 powtórek, 12 powtórek, 22 powtórki", function () {
+  assert.deepStrictEqual([1, 2, 5, 12, 22].map(function (n) { return D.label("reviews", n); }), ["1 powtórka", "2 powtórki", "5 powtórek", "12 powtórek", "22 powtórki"]);
+});
+test("postęp: liczniki, następne zadanie w kolejności, pozostały czas", function () {
+  const s = D.progress(dayPlan(), dayNow({ reviews: 3 }));
+  assert.deepStrictEqual(s.tasks.map(function (t) { return [t.kind, t.done, t.target, t.complete]; }), [["reviews", 3, 8, false], ["stop", 0, 1, false], ["quiz", 0, 1, false]]);
+  assert.strictEqual(s.next.kind, "reviews");
+  assert.ok(D.progress(dayPlan(), dayNow({ reviews: 8 })).minutesLeft < s.minutes);
+  assert.strictEqual(D.progress(dayPlan(), dayNow({ reviews: 20, stops: 6 })).next.kind, "quiz");
+  assert.strictEqual(D.progress(dayPlan(), dayNow({ answers: 4 })).tasks[2].complete, false);
+  assert.strictEqual(D.progress(dayPlan(), dayNow({ answers: 5 })).tasks[2].complete, true);
+});
+test("settle: odhacza raz, ukończenie zgłasza raz, cofnięcie nie odbiera odhaczenia", function () {
+  const a = D.settle(dayPlan(), dayNow({ reviews: 8 }));
+  assert.deepStrictEqual([a.fresh, a.finished], [["reviews"], false]);
+  const b = D.settle(a.plan, dayNow({ reviews: 7, stops: 6, answers: 5 }));
+  assert.deepStrictEqual([b.fresh, b.finished, b.state.complete, b.state.minutesLeft], [["stop", "quiz"], true, true, 0]);
+  const c = D.settle(b.plan, dayNow());
+  assert.deepStrictEqual([c.fresh, c.finished, c.state.complete], [[], false, true]);
+});
+test("nie ma już czego powtarzać albo przechodzić → zadanie uznane za zrobione", function () {
+  const s = D.progress(dayPlan(), dayNow({ reviews: 2, reviewsLeft: 0, stopsLeft: 0 }));
+  assert.deepStrictEqual(s.tasks.map(function (t) { return t.complete; }), [true, true, false]);
+});
+test("powtórki od początku planu: po północy oceny z wczorajszego dnia nauki się nie liczą", function () {
+  const daily = { "2026-03-08": { answers: 50 }, "2026-03-09": { answers: 12 }, "2026-03-10": { answers: 3 } };
+  assert.strictEqual(D.reviewsSince(daily, { key: "2026-03-10", answers: 0 }), 3);
+  assert.strictEqual(D.reviewsSince(daily, { key: "2026-03-09", answers: 10 }), 5);
+  assert.strictEqual(D.reviewsSince(undefined, { key: "2026-03-10", answers: 0 }), 0);
+});
+test("quiz dnia: liczą się zadania z dziś, bez quizów przystanków i bez powtórek", function () {
+  const items = [{ day: "2026-03-10", mode: "learn", setId: "x-1" }, { day: "2026-03-10", mode: "mix", setId: null }, { day: "2026-03-10", mode: "learn", setId: "szlak-a1-01" },
+    { day: "2026-03-10", mode: "review", setId: null }, { day: "2026-03-09", mode: "learn", setId: "x-1" }];
+  assert.strictEqual(D.quizAnswers(items, "2026-03-10"), 2);
+});
+test("temat quizu dnia: z poziomu ucznia, codziennie inny, a gdy poziom nie ma zadań, z niższego", function () {
+  const index = { topics: { "a1-a": [], "a1-b": [], "b2-x": [] } };
+  assert.notStrictEqual(D.pickTopic(index, "A1", "2026-03-10"), D.pickTopic(index, "A1", "2026-03-11"));
+  assert.strictEqual(D.pickTopic(index, "C2", "2026-03-10"), "b2-x");
+  assert.strictEqual(D.pickTopic({ topics: {} }, "A1", "2026-03-10"), null);
+});
+test("elm_daily_v1: zapis per profil, eksport, import, stary plik, reset, usunięcie profilu", function () {
+  freshPD();
+  assert.deepStrictEqual(PD.daily(), {}); // istniejący profil bez wybranego celu
+  PD.saveDaily({ goal: "egzamin", minutes: 10, plan: dayPlan() });
+  assert.deepStrictEqual(PD.daily().plan, dayPlan());
+  activeProfile = "p2";
+  assert.deepStrictEqual(PD.daily(), {});
+  activeProfile = "p1";
+  const file = JSON.parse(JSON.stringify(PD.exportData()));
+  PD.clearAll();
+  assert.deepStrictEqual(PD.daily(), {});
+  assert.strictEqual(global.localStorage.getItem("elm_daily_v1"), null);
+  PD.applyImport(PD.parseImport(file), ["p1"]);
+  assert.strictEqual(PD.daily().goal, "egzamin");
+  delete file.daily; // plik sprzed celu dziennego
+  PD.applyImport(PD.parseImport(file), ["p1"]);
+  assert.strictEqual(PD.daily().minutes, 10);
+  PD.removeProfile("p1");
+  assert.deepStrictEqual(PD.daily(), {});
+});
+test("elm_daily_v1: śmieci z pliku są odrzucane, poprawne pola zostają", function () {
+  freshPD();
+  const read = function (rec) { return PD.parseImport({ daily: { version: 1, profiles: { p1: rec } } }).daily.profiles.p1; };
+  assert.deepStrictEqual(read({ goal: "x", minutes: 7, plan: { day: "dziś" }, inne: 1 }), {});
+  assert.deepStrictEqual(read({ goal: "szkola", minutes: 15, plan: { day: "2026-03-10", minutes: 15, goals: { reviews: -1, stop: 1, quiz: 1 }, base: BASE } }), { goal: "szkola", minutes: 15 });
+  assert.deepStrictEqual(read({ minutes: 5, plan: Object.assign(dayPlan(), { done: { reviews: true, x: true, stop: 1 } }) }).plan.done, { reviews: true });
+});
+test("dane/liczby.js: liczby i przykłady strony głównej zgodne z danymi (npm run dane)", function () {
+  const N = require("./zbuduj-liczby.js");
+  assert.deepStrictEqual(N.fromScript("dane/liczby.js", "LICZBY"), N.build());
 });
 
 console.log("\nDziennik podejść i statystyki");
