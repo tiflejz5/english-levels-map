@@ -3,14 +3,14 @@
  * sidebar.js — zachowanie lewego panelu (DESIGN.md, sekcja 3.1).
  *
  * Stany:
- *   wąski pasek (72 px)  — domyślnie od 768 px szerokości,
+ *   wąski pasek (84 px)  — domyślnie od 768 px szerokości,
  *   rozwinięty (288 px)  — nad treścią (warstwa poza przepływem, z cieniem),
  *                          po najechaniu myszą (opóźnienie 120 ms / zamykanie
  *                          250 ms), po fokusie z klawiatury albo po dotknięciu
  *                          przycisku rozwijania (tablet),
  *   przypięty            — pełny panel na stałe, treść odsuwa się
  *                          (html[data-sidebar="pinned"]),
- *   szuflada (< 768 px)  — przycisk „Menu” w górnym pasku (js/app.js).
+ *   szuflada (< 768 px)  — przycisk „Więcej” w dolnym pasku (js/app.js).
  *
  * Przypięcie zapisujemy globalnie dla urządzenia (nie w profilu ani w eksporcie):
  *   elm_sidebar_v1 = { version: 1, pinned: true|false }

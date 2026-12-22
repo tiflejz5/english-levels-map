@@ -169,6 +169,11 @@ W zakładce C1 `js/app.js` ustawia `data-section="certyfikat"` na `<html>` (poza
 
 ### 3.1 Lewy panel (etap 2)
 
+- **v10 (podpisy i grupy, zmienia opis niżej):**
+  - Zwinięty pasek ma `--rail-w` 84 px. Pod ikonami narzędzi stoją krótkie podpisy (`.sb-short`, 11 px): Szlak, Dziś, Powtórki, Ćwiczenia, Lab czasów, Pisanie. Gdy podpis jest krótszy niż pełna nazwa, `aria-label` zawiera oba („Powtórki: fiszki i błędy”), żeby sterowanie głosem działało.
+  - Trzy grupy: narzędzia, **Krainy** (własne pole z ramką, pierścień 32 px i kod A1–C2 obok) i **Egzaminy**. Krótkie nazwy grup dopisuje CSS (`::before`), czytnik dostaje pełne z `index.html`.
+  - Wysokości wierszy i nazw grup są takie same w obu stanach: po najechaniu żadna pozycja nie ucieka spod kursora. Wiersz krainy ma `--lvl-row` 38 px przy myszy i 44 px na dotyku.
+  - Przycisk rozwijania w zwiniętym pasku jest tylko na dotyku (mysz rozwija panel najechaniem, klawiatura fokusem). Przy oknie 860 px dłuższa lista egzaminów przewija się w pasku.
 - **v8 (pasek wg szkicu A):**
   - Kolejność: Dziś, **Fiszki i błędy** (`#/powtorki`, ikona `layers`, jedna plakietka = `ELM.reviews.count()`: fiszki + Moje błędy + słabe punkty), Ćwiczenia, Lab czasów, Pisanie, linia, poziomy, linia, **Moje egzaminy**, „+N”, pinezka. Test poziomu, Statystyki i Moje notatki przeniesione do menu profilu, sekcja „Moje” nad „Dane”.
   - Kółka krain 36 px bez kodu pod spodem (nazwę niesie `aria-label`). Zaliczony poziom (`is-passed`): pełne tło `--lvl-soft` i pieczątka ✓ (`ELM.ui.stamp`). Bieżąca kraina (`is-current`, `ELM.today.currentLevelId()`): obwódka 2 px w kolorze krainy, krycie 0.35, odstęp 4 px, w `aria-label` „Bieżąca kraina”. Uwaga: przy kryciu 0.35 obwódka ma kontrast ok. 1.4–1.8:1 (poniżej 3:1 dla elementów graficznych); stan niosą też `aria-label` i „Tu jesteś” na Dziś.
@@ -183,10 +188,10 @@ Pliki: `index.html` (znaczniki), `js/sidebar.js` (zachowanie), `js/render.js` (n
 
 | Stan | Kiedy | Wygląd |
 |---|---|---|
-| Wąski pasek | domyślnie od 768 px | `--rail-w` 72 px. Znak logo, przycisk rozwijania, ikony Dziś / Fiszki i błędy (plakietka) / Ćwiczenia / Lab czasów / Pisanie, sześć chipów poziomów z pierścieniem postępu w kolorze krainy i kodem w środku, chip „Certyfikat C1”, pinezka. |
+| Wąski pasek | domyślnie od 768 px | `--rail-w` 84 px. Znak logo, przycisk rozwijania (dotyk), ikony z podpisami Dziś / Fiszki i błędy (plakietka) / Ćwiczenia / Lab czasów / Pisanie, sześć chipów poziomów z pierścieniem postępu w kolorze krainy i kodem w środku, chip „Certyfikat C1”, pinezka. |
 | Rozwinięty | najechanie myszą, fokus z klawiatury, przycisk rozwijania (tablet) | `--panel-w` 288 px, warstwa `position: fixed` **nad treścią** z `--shadow-lg`. Treść się nie przesuwa. Widać etykiety, nazwy poziomów, „X / Y umiem” z paskiem, napis pod logo i sekcje zakładki C1. |
 | Przypięty | pinezka | Pełny panel na stałe, bez cienia. Treść odsuwa się (`html[data-sidebar="pinned"] .main { margin-left: --panel-w }`, animowany margines). |
-| Szuflada | poniżej 768 px | Przycisk „Menu” w górnym pasku. Panel wysuwa się z lewej nad przyciemnionym tłem, tapnięcie tła zamyka. Pinezki i rozwijania tu nie ma. |
+| Szuflada | poniżej 768 px | „Więcej” w dolnym pasku (3.17). Panel wysuwa się z lewej nad przyciemnionym tłem, tapnięcie tła zamyka. Pinezki i rozwijania tu nie ma. |
 
 **Zachowanie:**
 - Najechanie działa tylko przy `(hover: hover) and (pointer: fine)`. Otwarcie następuje po 120 ms (przypadkowy przelot kursora nic nie robi), zamknięcie 250 ms po zjechaniu.
@@ -362,7 +367,7 @@ Pominięte. Aplikacja nie jest w React, a brief dopuszczał ten krok tylko dla R
   - Po sprawdzeniu błędny fragment ma bursztynowe tło `--warning-soft`, a źle wskazany fragment ma czerwoną linię.
 - **Informacja zwrotna.**
   - Wyświetla się w `role="status"`: werdykt, wzór odpowiedzi, wyjaśnienie, ramka „Pułapka” w bursztynie.
-  - Animacje: „pstryknięcie” karty (`ex-pop`) albo krótkie drżenie (`ex-shake`), oba w CSS i wyłączone przy `prefers-reduced-motion` (reguła globalna).
+  - Animacje: „pstryknięcie” znaku przy poprawnej opcji (`ses-ok`, CSS; błąd bez animacji, 3.18), wyłączone przy `prefers-reduced-motion` (reguła globalna).
 - **Telefon.** Przyciski „Sprawdź / Dalej” są przyklejone u dołu karty (`position: sticky`, tło `--sticky-bg`).
 - **Wynik:** duża liczba w kroju display (`--fs-4xl`), ciepły komentarz według procentu i lista „Do poprawki”. W sesji mieszanej dochodzi trafność per temat.
 - **Karty zestawów** (`.ex-set-card`): górny pasek w kolorze poziomu, najlepszy i ostatni wynik, przycisk „Zacznij”. Tak samo wyglądają w „Sprawdź się”, w Centrum ćwiczeń i na karcie czasu w Labie.
@@ -510,7 +515,44 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 - **Moje błędy:** etykieta stanu wpisu pochodzi z karty („Do powtórki dziś”, „W nauce”, „Powtórka za N dni”, „Opanowane” przy interwale ≥ 21 dni, „Zawieszona”), filtry „Do powtórki dziś” / „Wszystkie” / „Opanowane” liczone ze stanu karty; przycisk „Dodaj do fiszek” zniknął (każdy wpis ma kartę).
 - Kontrast: nowe pary w `tools/kontrast.js` (zakładki, licznik, linki karty, znaczniki wierszy).
 
+### 3.17 Dolny pasek na telefonie (v10)
+
+- Poniżej 768 px: `nav.tabbar` (`index.html`) z pozycjami Dziś, Szlak, Powtórki (plakietka), Ćwiczenia i „Więcej” (`#menu-btn`, otwiera szufladę z 3.1). Górny pasek ma zamiast „Menu” logo (poniżej 380 px sam znak).
+- Bieżącą pozycję i plakietkę ustawia `renderTabbar` w `js/render.js` z tej samej listy co lewy panel.
+- Wysokość 60 px + `env(safe-area-inset-bottom)`. Zmienna `--bottom-ui` mówi, ile miejsca zajmuje dół ekranu; toast, celebracje i przyciski przyklejone liczą od niej swoje położenie.
+- Pasek chowa się w sesji (`html.is-session`) i przy otwartej klawiaturze (`html.is-kb`). `visibility: hidden` usuwa go też z kolejności Tab.
+
+### 3.18 Sesja zadań i fiszek (v10)
+
+`js/sesja.js` obserwuje `#view` i dokłada wygląd; silniki (`fiszki.js`, `exercise-engine.js`, `level-test.js`, `mistake-task.js`) o nim nie wiedzą. Nowy typ sesji trzeba dopisać do stałych `SESSION` i `DOCK`.
+
+- **Przycisk pod kciukiem:** wiersz z głównym przyciskiem dostaje `.is-dock` i poniżej 768 px jest `position: fixed` na dole, nad klawiaturą (`--kb`). Jego wysokość to `--dock-h`. Żaden przodek nie może mieć wtedy `transform`, dlatego karta zadania nie jest animowana w całości. Komunikat po sprawdzeniu przewija się tak, żeby nie został pod przyciskiem.
+- **Fiszka:** odsłonięcie to obrót (140 + 200 ms, Web Animations; stara karta jest niewidoczną dla czytnika kopią `.fc-ghost`). Następna wjeżdża z prawej, „Cofnij” z lewej.
+- **Przesuwanie (tylko dotyk, po odsłonięciu):** w prawo Dobrze, w lewo Znowu; próg 28% szerokości karty (maks. 110 px) albo szybki ruch. Gest klika istniejący przycisk oceny, więc przyciski i zapis działają bez zmian. Nie reaguje na przewijanie w pionie, zaznaczony tekst i tabele przewijane w poziomie.
+- **Dobrze / błąd:** poprawna opcja „pstryka” znakiem przy odpowiedzi (320 ms). Błędna nie drży, a jej tło i komunikat są neutralne; czerwień zostaje na obramowaniu, znaku i etykiecie.
+- **Postęp i wynik:** pasek rośnie od poprzedniej wartości (`scaleX`), zadania i testy mają pod kropkami cienki pasek `.ses-bar`. Podsumowanie odlicza liczby (`ELM.motion.countUp` z formatem); region ma wtedy `aria-busy`, więc czytnik ogłasza tylko gotowy wynik.
+- **Toast w sesji:** na telefonie pod górnym paskiem, na komputerze w prawym dolnym rogu, żeby nie zasłaniał „Dalej”.
+
+### 3.19 Szlak (v10)
+
+- Każda kraina to `<details>` z nagłówkiem: ikona, nazwa, liczba przystanków i pasek postępu. Otwarta jest tylko bieżąca; wybór ucznia pamięta `sessionStorage` (`elm_szlak_krainy.<profil>`), czyli do końca wizyty. Wysokość strony na telefonie: ok. 19 000 px → 4 700 px.
+- Wejście: strona zostaje u góry, jeśli widać bieżący przystanek. Jeśli nie, przewija się tak, żeby karta „Bieżący przystanek” była cała albo wcale (`placeStart`).
+- „Wróć do mojego przystanku” (`.sz-return`) pojawia się, gdy przystanku nie widać, także w zwiniętej krainie. Otwiera ją i oddaje fokus przystankowi.
+- Przebyta droga jest linią ciągłą w kolorze krainy, dalsza kropkowaną. Po zaliczeniu przystanku brakujący kawałek dorysowuje się do następnego (DrawSVG na nakładce w skali 1:1, 0,9 s), a nowy węzeł „przyjmuje” linię.
+
 ## 4. Ruch
+
+### 4.1 Przejścia między widokami (v10)
+
+`ELM.motion.navigate(update, fallback)` (wywołuje je `onRoute` w `js/app.js`) używa `document.startViewTransition`. Bez tego API działa dawna animacja `.view-enter`, a przy ograniczonym ruchu strona zmienia się od razu. Przejście rusza dopiero, gdy pliki nowego widoku są wczytane (`ELM.pliki.need`); do tego czasu zostaje poprzednia strona, a po 150 ms szkielet.
+
+- **Kierunek** w `html[data-vt]`: `forward` (głębiej, z prawej), `back` (powrót, z lewej), `tab` (klik w nawigacji, lekko od dołu). 260 ms, stary widok znika w 120 ms.
+- Rusza się tylko treść. Górny pasek, dolny pasek, panel i toast mają własne nazwy i stoją w miejscu.
+- **Tytuł tematu:** podpis przystanku na Szlaku albo wiersz listy poziomu przechodzi w `h1` lekcji i z powrotem (`view-transition-name: elm-title`), o ile oba są na ekranie.
+- **Szybkie klikanie:** kolejna nawigacja kończy trwające przejście i rysuje najnowszy adres bez animacji. Warstwa przejścia nie przechwytuje kliknięć.
+- **Fokus i przewinięcie:** gdy kliknięty element znika, fokus trafia na `h1`. Powrót odtwarza przewinięcie, wejście zaczyna od góry (`history.scrollRestoration = "manual"`). Widok, który sam wybiera miejsce, ustawia `view.dataset.ownScroll`.
+
+### 4.2 Zasady ogólne
 
 - **Proste rzeczy tylko w CSS.** Hover, focus, pojawianie się i przejścia kolorów robi CSS. Animujemy `opacity` i `transform`. Wyjątek to krótkie przejście kolorów przy zmianie motywu (klasa `html.theme-anim`).
 - **Czasy.** `--dur-fast` dla mikrointerakcji, `--dur-base` dla wejść i menu, `--dur-slow` dla pasków i pierścieni. Nic dłuższego niż 400 ms poza celebracjami (etap 3).
@@ -519,8 +561,8 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
   - Każda animacja przez `gsap.matchMedia()` z gałęzią `(prefers-reduced-motion: reduce)` bez ruchu.
   - Przy opuszczeniu widoku: `mm.revert()` / `ctx.revert()`. Aplikacja nie używa Reacta, więc zamiast `useGSAP` sprzątamy przy zmianie trasy.
   - Wszystkie animacje GSAP przechodzą przez `js/motion.js`: `ELM.motion.run(plugins, setup)` ładuje GSAP i wtyczki, wywołuje `setup(gsap, reduce)` w `gsap.matchMedia()` i sprząta (`mm.revert()`) przy następnej animacji i przy zmianie strony (`app.onRoute`). Gdy GSAP się nie wczyta albo ruch jest ograniczony, widok od razu pokazuje stan końcowy.
-  - Używane wtyczki: DrawSVG i MotionPath (tylko szlak na „Dziś”). Pliki `assets/vendor/*.min.js` kopiuje `npm run zasoby`.
-  - Gdzie ładowany: „Dziś”, ekran wyniku testu, celebracje i oś czasu w Laboratorium czasów. Pozostałe ekrany GSAP nie ładują (animacje zadań są w CSS). Etap 4 nie dodał animacji GSAP (callouty, arkusz i tryb skupienia to CSS).
+  - Używane wtyczki: DrawSVG (szlak na „Dziś”, ścieżka Szlaku po zaliczeniu) i MotionPath (tylko „Dziś”). Pliki `assets/vendor/*.min.js` kopiuje `npm run zasoby`.
+  - Gdzie ładowany: „Dziś”, ekran wyniku testu, podsumowania sesji (odliczanie), Szlak po zaliczeniu przystanku, celebracje i oś czasu w Laboratorium czasów. Pozostałe ekrany GSAP nie ładują (animacje zadań są w CSS). Etap 4 nie dodał animacji GSAP (callouty, arkusz i tryb skupienia to CSS).
   - Szlak liczy długość do stacji jednym `getTotalLength()` na ścieżce przyciętej do kolejnych odcinków. Nie próbkujemy `getPointAtLength()`, bo przy CPU 4× kosztowało to ok. 650 ms na render.
 - **Bez wygładzania przewijania.** Nie używamy Lenis ani podobnych bibliotek. Przewijanie jest natywne (zagnieżdżone panele, pola tekstowe, iPad).
 - **Bez ciężkich efektów tła.** Zakazane są WebGL i canvas z cząsteczkami.
@@ -761,3 +803,12 @@ Ograniczenie: audyt automatyczny nie zastępuje testu z czytnikiem ekranu (NVDA 
   - Wstęp strony głównej jest wpisany w `index.html` (`#home-intro`), żeby był widoczny przed kodem; zgodność z `strona-glowna.md` pilnuje `npm test`.
   - Pierwsza wizyta: do narysowania widoku font zastępczy o dopasowanych wymiarach (klasa `fonty-po-starcie`), potem Inter i Fraunces. Fonty są przycięte do używanych znaków i grubości (`npm run zasoby`): Fraunces 500–700, Inter 400–750. Grubość spoza zakresu albo nowy znak wymaga zmiany w `tools/zbuduj-zasoby.js`.
   - `sw.js`: pamięć podręczna z numerem wersji, nowa wersja włącza się po „Odśwież” (toast poza zadaniami, `js/pwa.js`). Na localhost najpierw sieć.
+- **v10 wygląd (feature/v10-wyglad).** Reguły na końcu `css/style.css` („v10 WYGLĄD”), nowy plik `js/sesja.js`.
+  - Dolny pasek na telefonie zamiast przycisku „Menu” (3.17); przejścia między widokami z kierunkiem (4.1).
+  - Sesja: przycisk pod kciukiem, obrót i przesuwanie fiszki, spokojna informacja o błędzie, płynny postęp i odliczany wynik (3.18).
+  - Szlak: zwinięte krainy, „Wróć do mojego przystanku”, dorysowywana ścieżka (3.19).
+  - Lewy panel z podpisami i trzema grupami (3.1).
+  - Środek ekranu: `.ex-view`, `.lt-view` i `.fc-session` to wyśrodkowana kolumna `--w-text`; Centrum ćwiczeń wypełnia `--w-wide`. Pozostałe strony trzymają lewą krawędź.
+  - Strony startowe egzaminów: dominuje okładka, tytuł pod nią ma `--fs-xl` bez ozdobników egzaminu.
+  - Naprawa: zmiana zakładki nie przenosi już przewinięcia z poprzedniej strony.
+  - `js/motion.js` jest w powłoce (`index.html`), a `js/sesja.js` w grupach sesji w `js/trasy.js` i doczytuje się po starcie.

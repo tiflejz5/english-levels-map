@@ -1052,13 +1052,13 @@ textarea.field { resize: vertical; min-height: 44px; overflow: hidden; }
   backdrop-filter: saturate(180%) blur(16px);
 }
 /* Przyciski górnego paska: ten sam styl co przycisk drugorzędny (powierzchnia, ramka, cień) */
-.topbar .theme-btn, .topbar .profile-btn, .topbar .menu-btn {
+.topbar .theme-btn, .topbar .profile-btn {
   border-color: var(--line-strong);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
 }
-.topbar .theme-btn:hover:not(:disabled), .topbar .profile-btn:hover, .topbar .menu-btn:hover {
+.topbar .theme-btn:hover:not(:disabled), .topbar .profile-btn:hover {
   background: var(--surface-raised);
   border-color: var(--line-control);
   box-shadow: var(--shadow);
@@ -1260,7 +1260,6 @@ textarea.field { resize: vertical; min-height: 44px; overflow: hidden; }
 }
 
 /* ===================== MENU BOCZNE: CERTYFIKAT C1 ===================== */
-.menu-btn { display: none; }
 .profile-slot { margin-left: auto; }
 .nav-overlay { position: fixed; inset: 0; z-index: 55; background: var(--backdrop); }
 
@@ -1885,7 +1884,6 @@ textarea.field { overflow: auto; }
 .btn .icon, .menu-action .icon { margin-inline: -1px; }
 .btn > .icon:first-child { margin-left: -3px; }
 .btn > .icon:last-child:not(:first-child) { margin-right: -3px; }
-.menu-btn { gap: 6px; }
 .c1-mark .icon { width: 13px; height: 13px; stroke-width: 2.5; }
 
 /* ===================== KOMPONENTY BAZOWE (DESIGN.md, sekcja 3) ===================== */
@@ -1962,7 +1960,7 @@ textarea.field { overflow: auto; }
    .sidebar.is-expanded — rozwinięty (hover / fokus / dotyk / przypięty)
    .sidebar.is-overlay  — rozwinięty, ale nieprzypięty: cień, nad treścią
    html[data-sidebar="pinned"] — przypięty: treść ma margines --panel-w
-   Poniżej 768 px: szuflada (body.nav-open, przycisk „Menu”). */
+   Poniżej 768 px: szuflada (body.nav-open, „Więcej” w dolnym pasku). */
 :root { --rail-w: 72px; --panel-w: 288px; --sb-pad: 12px; --sb-icon: 48px; }
 
 /* Logo (js/ui.js: ELM.logo) */
@@ -2149,7 +2147,6 @@ textarea.field { overflow: auto; }
   html, body { height: auto; }
   .app { height: auto; }
   .main { height: auto; overflow: visible; margin-left: 0 !important; }
-  .topbar .menu-btn { display: inline-flex; }
 
   .sb-panel {
     width: min(var(--panel-w), 86vw);
@@ -2716,10 +2713,10 @@ html.focus-mode .c1-writing-area { box-shadow: 0 0 0 4px var(--accent-soft); }
 .ex-trap-icon { color: var(--warning); padding-top: 2px; }
 .ex-trap p { margin: 0; }
 .ex-actions .btn { min-height: 44px; }
-.ex-card.is-pop { animation: ex-pop var(--dur-base) var(--ease-spring); }
-.ex-card.is-shake { animation: ex-shake var(--dur-slow) var(--ease-out); }
-@keyframes ex-pop { 0% { transform: scale(1); } 40% { transform: scale(1.012); } 100% { transform: scale(1); } }
-@keyframes ex-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+/* Dobrze: krótkie „pstryknięcie” znaku na samej opcji; błąd: bez drżenia (DESIGN.md 3.18). Animacja całej karty
+   zepsułaby też przycisk przyklejony na dole (position: fixed wewnątrz elementu z transform). */
+.ex-card.is-pop .ex-option.is-correct .ex-key, .lt-option.is-correct .lt-letter { animation: ses-ok 320ms var(--ease-spring); }
+@keyframes ses-ok { 0% { transform: scale(0.6); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
 /* Znaczek „poziom zaliczony” (test końcowy, paczka v6): pieczątka z ikoną nagrody na kółku poziomu.
    Kształt i ikona niosą informację (nie sam kolor); kolory z tokenów poziomu, kontrast jak w pierścieniach. */
@@ -3975,7 +3972,6 @@ li.empty-state { list-style: none; }
 @media (max-width: 639px) { .empty-state.has-art .es-art { width: 72px; height: 72px; } }
 
 /* ===================== KONTROLA v7: cele dotyku ≥ 44 px, linki bez podkreślenia, skróty jako wiersze ===================== */
-.menu-btn { min-height: 44px; }
 .hero-cta { min-height: 44px; }
 .level-link, .c1-exam-box-title, .exam-box .exam-box-title { min-height: 44px; display: inline-flex; align-items: center; }
 a.chip-btn { text-decoration: none; }
@@ -4312,9 +4308,7 @@ a.pw-row-label:hover { text-decoration: underline; }
 .sz-level-sub .chip.is-here { background: var(--surface); color: var(--lvl-ink); border: 1px solid var(--lvl); font-weight: 650; }
 .sz-level-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .sz-level.is-skipped .sz-level-head { border-left-style: dashed; }
-.sz-level-summary { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px dashed var(--line-strong); border-left: 6px solid var(--lvl); border-radius: var(--radius); background: var(--surface-2); cursor: pointer; font-weight: 600; color: var(--ink); }
-.sz-level.is-skipped[open] > .sz-level-summary { margin-bottom: 10px; }
-.sz-level-summary:focus-visible { outline: 3px solid var(--focus-color, var(--accent)); outline-offset: 2px; }
+.sz-level-head:focus-visible { outline: 3px solid var(--focus-color, var(--accent)); outline-offset: 2px; }
 
 .sz-unit { margin: 22px auto 0; max-width: 560px; }
 .sz-unit-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
@@ -4458,3 +4452,223 @@ a.pw-row-label:hover { text-decoration: underline; }
 @media (max-width: 760px) { .site-footer { padding: 0 16px 24px; } }
 @media (min-width: 900px) and (max-width: 1100px) { .site-footer { padding-left: 36px; padding-right: 36px; } }
 html.focus-mode .site-footer { display: none; }
+
+/* ===================== v10 WYGLĄD: dolny pasek na telefonie (DESIGN.md 3.17) ===================== */
+:root { --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); --bottom-ui: 0px; --kb: 0px; }
+.tabbar, .topbar-brand { display: none; }
+/* Telefon trzymany poziomo (od 768 px, viewport-fit=cover): pasek boczny i treść omijają wycięcie ekranu */
+@media (min-width: 768px) {
+  :root { --sb-icon: 60px; --rail-w: calc(84px + var(--safe-l)); --panel-w: calc(288px + var(--safe-l)); }
+  .sb-panel { padding-left: calc(var(--sb-pad) + var(--safe-l)); }
+  .main { padding-right: var(--safe-r); }
+}
+@media (max-width: 767px) {
+  :root { --tabbar-h: 60px; --bottom-ui: calc(var(--tabbar-h) + var(--safe-b)); }
+  .topbar-brand { display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--radius-sm); }
+  .topbar-brand .logo-mark { width: 32px; height: 32px; }
+  .topbar-brand .logo-word { opacity: 1; font-size: 1.0625rem; white-space: nowrap; }
+  .tabbar {
+    position: fixed; inset: auto 0 0 0; z-index: 50; display: flex;
+    padding: 0 max(4px, var(--safe-r)) var(--safe-b) max(4px, var(--safe-l));
+    background: var(--surface); border-top: 1px solid var(--line-strong);
+    transition: transform var(--dur-base) var(--ease-out), visibility 0s;
+  }
+  .tab {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    height: var(--tabbar-h); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted);
+    font: inherit; font-size: var(--fs-xs); font-weight: 500; line-height: 1.2; text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab:focus-visible { outline-offset: -4px; }
+  .tab-icon { position: relative; display: grid; place-items: center; width: 52px; height: 28px; border-radius: var(--radius-pill); transition: background var(--dur-fast) var(--ease-out); }
+  .tab:active .tab-icon { background: var(--hover); }
+  .tab.is-active { color: var(--accent); font-weight: 600; }
+  .tab.is-active .tab-icon, .tab[aria-expanded="true"] .tab-icon { background: var(--accent-soft); }
+  .tab-badge { position: absolute; top: -4px; left: 30px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--accent-bg); color: var(--on-accent); box-shadow: 0 0 0 2px var(--surface); font-size: var(--fs-2xs); font-weight: 600; line-height: 18px; text-align: center; }
+  .main { padding-bottom: var(--bottom-ui); }
+  .toast-region, .celebrations { bottom: calc(var(--bottom-ui) + 12px); }
+  .exam-pop { bottom: calc(12px + var(--safe-b)); }
+  .sb-panel { padding-bottom: calc(12px + var(--safe-b)); }
+  /* W sesji i przy otwartej klawiaturze pasek zjeżdża (visibility: znika też z kolejności Tab) */
+  html:is(.is-session, .is-kb) { --bottom-ui: var(--safe-b); }
+  html:is(.is-session, .is-kb) .tabbar { transform: translateY(100%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base); }
+  html.focus-mode .tabbar { opacity: 0.3; }
+  html.focus-mode .tabbar:focus-within { opacity: 1; }
+}
+@media (max-width: 379px) { .topbar-brand .logo-word { display: none; } }
+@media print { .tabbar { display: none !important; } }
+
+/* ===================== v10 WYGLĄD: przejścia między widokami (js/motion.js, DESIGN.md 4.1) ===================== */
+/* Rusza się tylko treść (root); paski, panel i toast mają własne nazwy, więc stoją w miejscu nad nią.
+   pointer-events: none — kliknięcia w trakcie przejścia trafiają w nową stronę. */
+html[data-vt] .topbar { view-transition-name: elm-topbar; }
+html[data-vt] .tabbar { view-transition-name: elm-tabbar; }
+html[data-vt] .sb-panel { view-transition-name: elm-panel; }
+html[data-vt] .toast-region { view-transition-name: elm-toast; }
+html[data-vt] .is-vt-title { width: fit-content; max-width: 100%; background: none; }
+#view h1[tabindex="-1"]:focus { outline: none; }
+html[data-vt]::view-transition { background: var(--bg); pointer-events: none; }
+html[data-vt]::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: var(--ease-out); }
+html[data-vt]::view-transition-old(root) { animation: vt-out 120ms var(--ease-out) both; mix-blend-mode: normal; }
+html[data-vt]::view-transition-new(root) { animation: vt-in 260ms var(--ease-out) both; mix-blend-mode: normal; }
+html[data-vt="forward"] { --vt-x: 28px; }
+html[data-vt="back"] { --vt-x: -28px; }
+html[data-vt="tab"] { --vt-y: 8px; }
+@keyframes vt-out { to { opacity: 0; transform: translate(calc(var(--vt-x, 0px) * -0.5), 0); } }
+@keyframes vt-in { from { opacity: 0; transform: translate(var(--vt-x, 0px), var(--vt-y, 0px)); } }
+html[data-vt]::view-transition-group(elm-topbar), html[data-vt]::view-transition-group(elm-tabbar),
+html[data-vt]::view-transition-group(elm-panel), html[data-vt]::view-transition-group(elm-toast) { animation: none; }
+html[data-vt]::view-transition-old(elm-topbar), html[data-vt]::view-transition-old(elm-tabbar),
+html[data-vt]::view-transition-old(elm-panel), html[data-vt]::view-transition-old(elm-toast) { display: none; }
+html[data-vt]::view-transition-new(elm-topbar), html[data-vt]::view-transition-new(elm-tabbar),
+html[data-vt]::view-transition-new(elm-panel), html[data-vt]::view-transition-new(elm-toast) { animation: none; }
+/* Tytuł tematu: podpis przystanku albo wiersz listy przechodzi w nagłówek lekcji (bez rozciągania liter) */
+html[data-vt]::view-transition-old(elm-title), html[data-vt]::view-transition-new(elm-title) { width: auto; height: 100%; object-fit: contain; object-position: left top; animation-duration: 200ms; }
+
+/* ===================== v10 WYGLĄD: sesja zadań i fiszek (js/sesja.js, DESIGN.md 3.18) ===================== */
+:root { --dock-h: 0px; }
+.fc-session { position: relative; }
+.fc-backside.is-anim { animation: none; }          /* zamiast tego obraca się cała karta */
+.fc-card.fc-ghost { position: absolute; left: 0; z-index: 3; margin: 0; pointer-events: none; backface-visibility: hidden; }
+.fc-card.is-revealed { touch-action: pan-y; }
+.fc-card.is-dragging { user-select: none; -webkit-user-select: none; }
+.fc-swipe-badge {
+  position: absolute; top: 14px; padding: 4px 14px; border: 2px solid; border-radius: var(--radius-pill); background: var(--surface);
+  font-weight: 700; opacity: 0.6; transition: opacity var(--dur-fast) var(--ease-out);
+}
+.fc-swipe-badge.is-on { opacity: 1; }
+.fc-swipe-badge.is-good { left: 16px; color: var(--success); }
+.fc-swipe-badge.is-again { right: 16px; color: var(--danger); }
+.fc-card { position: relative; }
+html.is-session .main { overflow-x: clip; }
+@media (min-width: 768px) { html.is-session .main { overflow-x: hidden; } }
+.fc-swipe-note { margin: 0 0 12px; text-align: center; }
+.fc-progress-fill { transform-origin: left center; border-radius: var(--radius-pill); }
+.ses-bar { flex: 1 0 100%; height: 6px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+.ses-bar > span { display: block; height: 100%; background: var(--accent-bg); transform-origin: left center; }
+/* Błędna odpowiedź: spokojnie. Czerwień zostaje na obramowaniu i znaku, tło komunikatu jest neutralne. */
+.ex-option.is-wrong, .lt-option.is-wrong { background: var(--surface); }
+.ex-status.lt-feedback.is-bad, .lt-card .lt-feedback.is-bad { background: var(--surface-2); }
+
+@media (max-width: 767px) {
+  /* Główny przycisk w zasięgu kciuka: na miejscu dolnego paska, nad klawiaturą, gdy jest otwarta */
+  html.is-session .is-dock {
+    position: fixed; inset: auto 0 0 0; z-index: 45; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+    margin: 0; padding: 10px max(16px, var(--safe-r)) calc(10px + var(--safe-b)) max(16px, var(--safe-l));
+    background: var(--surface); border: 0; border-top: 1px solid var(--line-strong); border-radius: 0;
+    transform: translateY(calc(var(--kb) * -1));
+  }
+  html.is-session.is-kb .is-dock { padding-bottom: 10px; }
+  html.is-session .is-dock > .btn { min-height: 52px; }
+  html.is-session .is-dock > .btn-primary, html.is-session .is-dock > .btn:only-child { flex: 1 1 auto; }
+  html.is-session .is-dock > .c1-ex-result { flex: 1 1 auto; margin: 0; }
+  html.is-session .is-dock > .c1-ex-result:empty { display: none; }
+  html.is-session .fc-grades.is-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-left: max(10px, var(--safe-l)); padding-right: max(10px, var(--safe-r)); }
+  html.is-session .fc-grades.is-dock > .btn { min-height: 60px; padding: 8px 2px; }
+  html.is-session .fc-grade-sug { white-space: nowrap; font-size: 0.6875rem; }
+  html.is-session .main { padding-bottom: var(--dock-h); }
+  html.is-session { scroll-padding-bottom: calc(var(--dock-h) + 12px); --bottom-ui: var(--dock-h); }
+  html.is-session .site-footer { display: none; }
+  html.is-session .view.view-enter { animation: ses-fade var(--dur-base) var(--ease-out); } /* bez transform: przycisk jest fixed */
+  /* Toast u góry: nie zasłania wyjaśnienia ani przycisku; „×” zawsze w pierwszym wierszu */
+  html.is-session .toast-region { top: calc(64px + env(safe-area-inset-top, 0px)); bottom: auto; }
+  .toast { flex-wrap: nowrap; }
+}
+@keyframes ses-fade { from { opacity: 0; } }
+@media print { html.is-session .is-dock { position: static; } }
+
+@media (min-width: 768px) {
+  /* Komputer: toast w rogu, a nie na przycisku „Dalej” */
+  html.is-session .toast-region { left: auto; right: 20px; transform: none; width: min(400px, calc(100vw - 32px)); }
+}
+
+/* ===================== v10 WYGLĄD: Szlak (js/szlak.js, DESIGN.md 3.19) ===================== */
+.sz-level { margin-top: 12px; }
+.sz-level.is-current { margin-top: 24px; margin-bottom: 24px; }
+.sz-level-head { position: relative; cursor: pointer; list-style: none; flex-wrap: nowrap; transition: border-color var(--transition); }
+.sz-level-head::-webkit-details-marker { display: none; }
+.sz-level-head:hover { border-color: var(--lvl); }
+.sz-level:not(.is-current):not([open]) > .sz-level-head { background: var(--surface); }
+.sz-level-text { min-width: 0; }
+.sz-level-bar { flex: 0 1 160px; min-width: 48px; height: 8px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+.sz-level-bar > span { display: block; height: 100%; background: var(--lvl); transform-origin: left center; }
+.sz-level-chevron { flex: none; display: grid; place-content: center; width: 32px; height: 32px; color: var(--lvl-ink); transition: transform var(--dur-base) var(--ease-out); }
+.sz-level[open] > .sz-level-head .sz-level-chevron { transform: rotate(180deg); }
+.sz-level-links { justify-content: flex-end; margin: 12px 0 0; }
+.sz-level[open]:not(.is-current) { margin-bottom: 32px; }
+.sz-wire path.sz-walk { stroke: var(--lvl); stroke-width: 4; stroke-dasharray: none; }
+.sz-return-row { position: sticky; bottom: calc(var(--bottom-ui) + 16px); z-index: 5; display: flex; justify-content: center; height: 48px; margin-top: 20px; pointer-events: none; }
+.sz-return { min-height: 48px; border-radius: var(--radius-pill); box-shadow: var(--shadow-lg); pointer-events: auto; animation: view-in var(--dur-base) var(--ease-out); }
+.sz-return[hidden] { display: none; }
+@media (max-width: 560px) {
+  .sz-level-head { flex-wrap: wrap; gap: 10px 12px; padding: 12px 12px 14px; }
+  .sz-level-icon { width: 44px; height: 44px; }
+  .sz-level-text { flex: 1 1 0; }
+  .sz-level-title { font-size: var(--fs-lg); }
+  .sz-level-bar { order: 5; flex: 1 0 100%; height: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .sz-level-chevron, .sz-return { transition: none; animation: none; } }
+
+/* ===================== v10 WYGLĄD: lewy panel z podpisami i trzema grupami (DESIGN.md 3.1) ===================== */
+.sb-short { display: none; }
+/* Krainy: osobne pole, żeby nie zlewały się z narzędziami i egzaminami */
+#tools-nav { border-bottom: 0; margin-bottom: 0; }
+#level-list { padding: 3px 0; margin: 0 0 4px; border: 1px solid var(--line); border-radius: calc(var(--radius) + 2px); background: var(--bg); }
+#level-list .sb-item { border-radius: var(--radius); }
+@media (min-width: 768px) {
+  .sb-item.is-tool, .sb-item.is-tool .sb-icon { min-height: 48px; }
+  .sb-item.is-tool .sb-icon { align-content: center; row-gap: 3px; }
+  .sb-badge { left: 32px; }
+  #tools-nav:empty { min-height: calc(6 * 48px + 5 * 2px + 6px); }
+  #level-list:empty { min-height: calc(6 * var(--lvl-row) + 5 * 2px + 8px); }
+  :root { --lvl-row: 44px; }
+  .sb-item.is-level, .sb-item.is-level .sb-icon { min-height: var(--lvl-row); height: var(--lvl-row); }
+  /* Kod poziomu obok pierścienia; po rozwinięciu niewidoczny, ale trzyma miejsce (pierścień nie skacze) */
+  .sb-item.is-level .sb-ring-wrap { grid-auto-flow: column; }
+  .sb-item.is-level .sb-icon { justify-content: start; padding-left: 4px; }
+  .sb-item.is-level .sb-ring-code { position: absolute; left: calc(100% + 5px); display: block; font-size: var(--fs-2xs); letter-spacing: 0; }
+  .sb-item.is-level.is-active .sb-ring-code { color: var(--lvl-ink); }
+  .sb-item.is-level .ring { --ring-size: 32px !important; }
+  .sb-item.is-level .ring > svg { width: 32px; height: 32px; }
+  .sb-item.is-level.is-current .sb-ring-wrap { outline-offset: 1px; }
+  .sidebar.is-expanded .sb-item.is-level .sb-ring-code { display: none; }
+  /* Zwinięty pasek: podpisy pod ikonami i krótkie nazwy grup (pełne zostają dla czytnika i rozwiniętego panelu) */
+  .sidebar:not(.is-expanded) .sb-short { display: block; font-size: 0.6875rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+  .sidebar:not(.is-expanded) .sb-item { padding-right: 0; }
+  .sidebar:not(.is-expanded) .sb-label { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  /* Te same wysokości w obu stanach: po najechaniu nic nie ucieka spod kursora */
+  .sb-tagline { display: none; }
+  .sidebar .sb-panel .sb-nav + .sb-caption, .sidebar .sb-panel .exams-nav .sb-caption { height: 11px; margin: 8px 0 4px; padding-left: 6px; font-size: 0.6875rem; line-height: 1; }
+  .sb-item.is-level .sb-label { gap: 1px; }
+  .sb-item.is-level .sb-label-title { line-height: 1.2; }
+  .sb-item.is-level .sb-label-sub { line-height: 1.1; }
+  .sb-item.is-level .sb-bar { bottom: -3px; height: 3px; }
+  .sidebar:not(.is-expanded) .sb-panel .sb-nav + .sb-caption, .sidebar:not(.is-expanded) .sb-panel .exams-nav .sb-caption { padding-left: 0; opacity: 1; font-size: 0; text-align: center; }
+  .sidebar:not(.is-expanded) .sb-caption::before { font-size: 0.6875rem; content: "Krainy"; content: "Krainy" / ""; }
+  .sidebar:not(.is-expanded) .exams-nav .sb-caption::before { content: "Egzaminy"; content: "Egzaminy" / ""; }
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  /* Mysz: panel rozwija się po najechaniu, więc przycisk rozwijania w pasku tylko zabierałby miejsce podpisom */
+  :root { --lvl-row: 38px; }
+  .sidebar:not(.is-expanded) .sb-toggle { display: none; }
+  .sidebar .sb-head, .sidebar.is-expanded .sb-head { min-height: 50px; }
+}
+
+/* ===================== v10 WYGLĄD: środek ekranu i jeden nagłówek (DESIGN.md 4) ===================== */
+/* Sesje, testy i ich wyniki: wyśrodkowana kolumna --w-text (112 px = boczne odstępy .view). Reszta stron trzyma lewą krawędź --w-wide. */
+@media (min-width: 900px) {
+  .ex-view, .lt-view { max-width: calc(var(--w-text) + 112px); }
+  .fc-session { max-width: var(--w-text); margin-inline: auto; }
+}
+/* Centrum ćwiczeń: karty i generator na całą szerokość kontenera */
+.hub-view .hub-gen, .hub-view .hub-soon { max-width: none; }
+/* Strona startowa egzaminu: dominuje okładka, tytuł sekcji pod nią jest zwykłym nagłówkiem treści */
+html[data-section] .c1-view > .exam-cover.is-full ~ :is(.c1-title, .c1-page, .exam-page):is(h1),
+html[data-section] .c1-view > .exam-cover.is-full ~ * h1 {
+  margin: 0 0 10px; padding: 0; border: 0; font-size: var(--fs-xl); font-weight: 600; text-decoration: none;
+}
+html[data-section] .c1-view > .exam-cover.is-full ~ h1::after,
+html[data-section] .c1-view > .exam-cover.is-full ~ * h1::after { content: none; }
+/* Zestawy: dwa kafelki w rzędzie wypełniają go zamiast zostawiać pustą trzecią kolumnę; pojedynczy ma połowę */
+.hub-view .hub-cat .ex-set-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+@media (min-width: 900px) { .hub-view .hub-cat .ex-set-grid:has(> :only-child) { max-width: calc(50% - 6px); } }

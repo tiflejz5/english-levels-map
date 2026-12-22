@@ -242,31 +242,68 @@ window.ELM = window.ELM || {};
     document.documentElement.setAttribute("data-section", state.view === "c1" ? "certyfikat" : state.view === "exam" ? state.toolRoute.examId : "app");
   }
 
-  /** Reakcja na zmianę adresu (linki, „Wróć”, logo, przycisk Wstecz). */
+  let routeNo = 0;       // numer ostatniej zmiany adresu: spóźnione wczytanie poprzedniej nic nie rysuje
+  let routing = false;   // nowy adres czeka na pliki widoku albo na przejście
+  let viewShown = false; // na ekranie jest prawdziwy widok (nie szkielet ani błąd wczytania)
+
+  /**
+   * Reakcja na zmianę adresu (linki, „Wróć”, logo, przycisk Wstecz).
+   * Przejście (js/motion.js) rusza dopiero, gdy pliki nowego widoku są wczytane; do tego czasu zostaje poprzednia
+   * strona, a po 150 ms szkielet. Dzięki temu przejście nigdy nie kończy się pustym ekranem.
+   */
   function onRoute() {
     if (!state.content) return;
     flushSave();
+    const mine = ++routeNo;
     const previous = state.view;
-    const previousHash = state.lastHash;
-    if (previous === "level") state.listScroll = U.getScroll();
+    routing = true;
+    if (viewShown) { // od razu: rysowanie może poczekać na pliki albo na klatkę przejścia
+      if (previous === "level") state.listScroll = U.getScroll();
+      ELM.motion.leave();
+    }
     setNavOpen(false);
     if (ELM.sidebar) ELM.sidebar.afterNavigate();
-    if (ELM.motion) ELM.motion.cleanup(); // animacje poprzedniej strony (GSAP) sprzątamy
-    applyRoute();
-    syncSection();
-    document.documentElement.classList.remove("focus-mode"); // tryb skupienia trenera kończy się przy zmianie strony
-    state.lastHash = location.hash;
-    entering = previousHash !== location.hash;
-    saveUI();
-    if (state.view !== "page") document.title = "English Levels Map (A1–C2)";
-    if (state.view === "level" && previous === "page") {
-      renderAll({ scrollTop: state.listScroll }, playViewEnter); // powrót z podstrony: to samo miejsce listy
-    } else {
-      renderAll({ resetScroll: true }, playViewEnter);
+
+    const groups = ELM.pliki.plan(location.hash, hasProfiles());
+    if (ELM.pliki.has(groups)) { go(); return; }
+    const timer = setTimeout(function () { if (mine === routeNo) { commitRoute(); showSkeleton(); } }, SKELETON_DELAY);
+    ELM.pliki.need(groups).then(function () {
+      clearTimeout(timer);
+      if (mine !== routeNo || !routing) return;
+      try { go(); } catch (err) { showFatal(err); }
+    }, function (err) {
+      clearTimeout(timer);
+      console.warn(err.message);
+      if (mine === routeNo) { commitRoute(); showLoadError(onRoute); }
+    });
+
+    function go() { ELM.motion.navigate(enter, playViewEnter); }
+
+    /** Odczytuje najnowszy adres i rysuje widok (wywołuje js/motion.js, zwykle wewnątrz przejścia). */
+    function enter() {
+      commitRoute();
+      if (state.view === "level" && previous === "page") {
+        renderAll({ scrollTop: state.listScroll }); // powrót z podstrony: to samo miejsce listy
+      } else {
+        renderAll({ resetScroll: true });
+      }
     }
   }
 
-  /** Krótka animacja wejścia treści po zmianie strony (CSS: .view-enter). */
+  /** Stan aplikacji przechodzi na bieżący adres (panel i tytuł karty; treść rysuje renderAll). */
+  function commitRoute() {
+    ELM.motion.cleanup(); // animacje poprzedniej strony (GSAP) sprzątamy
+    applyRoute();
+    syncSection();
+    document.documentElement.classList.remove("focus-mode"); // tryb skupienia trenera kończy się przy zmianie strony
+    if (state.lastHash !== location.hash) entering = true;
+    state.lastHash = location.hash;
+    saveUI();
+    if (state.view !== "page") document.title = "English Levels Map (A1–C2)";
+    ELM.render.renderSidebar();
+  }
+
+  /** Krótka animacja wejścia treści, gdy przeglądarka nie zna View Transitions (CSS: .view-enter). */
   function playViewEnter() {
     const view = document.getElementById("view");
     if (!view) return;
@@ -309,11 +346,10 @@ window.ELM = window.ELM || {};
   // RYSOWANIE
   // =====================================================================
 
-  /** after() — wywoływane po narysowaniu treści (od razu albo po wczytaniu plików widoku). */
-  function renderAll(opts, after) {
+  function renderAll(opts) {
     ELM.profiles.render();
     ELM.render.renderSidebar();
-    drawView(opts, after);
+    drawView(opts);
   }
 
   // ---------- Pliki widoku na żądanie (js/trasy.js) ----------
@@ -328,7 +364,7 @@ window.ELM = window.ELM || {};
   }
 
   /** Rysuje widok, gdy jego pliki są na miejscu: od razu albo po wczytaniu (szkielet po 150 ms, błąd z „Spróbuj ponownie”). */
-  function drawView(opts, after) {
+  function drawView(opts) {
     const mine = ++drawing;
     const groups = currentPlan();
     function show() {
@@ -339,7 +375,8 @@ window.ELM = window.ELM || {};
       }
       document.getElementById("view").removeAttribute("aria-busy");
       ELM.render.renderMain(opts);
-      if (after) after();
+      viewShown = true;
+      if (state.lastHash === location.hash) routing = false;
       waiting.splice(0).forEach(function (fn) { fn(); });
       loadFonts();
     }
@@ -355,7 +392,7 @@ window.ELM = window.ELM || {};
     }, function (err) {
       clearTimeout(timer);
       console.warn(err.message);
-      if (mine === drawing) showLoadError(opts, after);
+      if (mine === drawing) showLoadError(function () { drawView(opts); });
     });
   }
 
@@ -375,10 +412,11 @@ window.ELM = window.ELM || {};
 
   /** fn() po narysowaniu bieżącego widoku (np. przewinięcie do nagłówka na stronie, która się jeszcze wczytuje). */
   function whenShown(fn) {
-    if (ELM.pliki.has(currentPlan())) fn(); else waiting.push(fn);
+    if (!routing && ELM.pliki.has(currentPlan())) fn(); else waiting.push(fn);
   }
 
   function showSkeleton() {
+    viewShown = false;
     const view = document.getElementById("view");
     if (view.querySelector("[data-home-intro]")) return; // wstęp strony głównej z index.html jest lepszy niż szkielet
     view.className = "view";
@@ -390,26 +428,27 @@ window.ELM = window.ELM || {};
     U.setScroll(0);
   }
 
-  function showLoadError(opts, after) {
+  function showLoadError(retry) {
+    viewShown = false;
     const view = document.getElementById("view");
     view.className = "view";
     view.removeAttribute("aria-busy");
     view.replaceChildren(el("div", { class: "empty-state view-error", role: "alert" }, [
       el("p", { class: "empty-state-text", text: "Nie udało się wczytać tej strony." }),
       el("p", { class: "empty-state-hint", text: navigator.onLine === false ? "Nie masz teraz połączenia z internetem. Strony, które już były otwarte, działają bez niego." : "Sprawdź połączenie z internetem i spróbuj jeszcze raz." }),
-      el("button", { type: "button", class: "btn btn-primary", onclick: function () { drawView(opts, after); } }, "Spróbuj ponownie")
+      el("button", { type: "button", class: "btn btn-primary", onclick: function () { retry(); } }, "Spróbuj ponownie")
     ]));
     U.setScroll(0);
   }
 
   // ---------- Po pierwszym widoku ----------
 
-  /** Moduły, które nie rysują pierwszego widoku: plakietki panelu, wyszukiwarka, skróty, celebracje. */
+  /** Moduły, które nie rysują pierwszego widoku: plakietki panelu, wyszukiwarka, skróty, oprawa sesji, celebracje. */
   function loadRest() {
     const quiet = function (e) { console.warn(e.message); };
     loadPanel();
     ELM.pliki.need("swieto").then(function () { ELM.celebrate.baseline(); }, quiet);
-    ELM.pliki.need(["szukaj", "skroty"]).catch(quiet).then(loadAhead);
+    ELM.pliki.need(["szukaj", "skroty", "sesja"]).catch(quiet).then(loadAhead);
   }
 
   // ---------- Wyprzedzanie ----------

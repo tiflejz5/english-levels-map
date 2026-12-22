@@ -151,6 +151,32 @@ async function main() {
     await page.context().close();
   });
 
+  await test("przejście rusza dopiero po wczytaniu modułu widoku i od razu pokazuje jego treść", async function () {
+    let hold = true;
+    const page = await open("", true, async function (p) {
+      await p.addInitScript(function () {
+        window.vt = [];
+        const real = Document.prototype.startViewTransition;
+        Document.prototype.startViewTransition = function (fn) {
+          const x = { module: !!(window.ELM && ELM.legal), h1: "" };
+          window.vt.push(x);
+          return real.call(this, function () { fn(); x.h1 = (document.querySelector("#view h1") || {}).textContent || ""; });
+        };
+      });
+      await p.route(/js\/legal\.js/, async function (r) { while (hold) await new Promise(function (f) { setTimeout(f, 20); }); await r.continue(); });
+    });
+    await page.waitForFunction(DRAWN);
+    await page.evaluate(function () { location.hash = "#/prywatnosc"; });
+    await page.waitForSelector(".view-loading");
+    ok(await page.evaluate(function () { return window.vt.length; }) === 0, "przejście ruszyło przed wczytaniem modułu");
+    hold = false;
+    await page.waitForFunction(function () { return window.vt.length && window.vt[0].h1; }, null, { timeout: 5000 });
+    const vt = await page.evaluate(function () { return window.vt; });
+    ok(vt.length === 1 && vt[0].module && vt[0].h1.indexOf("Polityka prywatności") === 0, JSON.stringify(vt));
+    ok(!page.errs.length, "błędy: " + page.errs[0]);
+    await page.context().close();
+  });
+
   await test("wyprzedzanie: po starcie bieżąca kraina i silnik, po najechaniu pliki linku; z saveData nic", async function () {
     const loaded = function (page, f) { return page.evaluate(function (x) { return !!document.querySelector('script[src^="' + x + '"]'); }, f); };
     const page = await open("", false);
