@@ -49,6 +49,42 @@ test("wstęp wpisany w index.html = początek niezbednik/strona-glowna.md", func
   assert.deepStrictEqual([m[1], m[2]], [md[1], md[2]]);
 });
 
+console.log("Wersja i mapa plików");
+test("jeden numer wersji w index.html i sw.js (npm run wersja)", function () {
+  const W = require("./wersja.js");
+  assert.strictEqual(W.problem(W.read()), "");
+});
+test("każdy plik grup z js/trasy.js istnieje, a każdy moduł z js/ jest w powłoce albo w grupie", function () {
+  const fs = require("fs");
+  const root = path.join(__dirname, "..");
+  const P = global.ELM.pliki;
+  const files = P.filesOf(Object.keys(P.GRUPY));
+  files.forEach(function (f) { assert.ok(fs.existsSync(path.join(root, f)), "brak pliku " + f); });
+  const shell = (fs.readFileSync(path.join(root, "index.html"), "utf8").match(/<script[^>]* src="[^"?]+/g) || []).map(function (x) { return x.replace(/.*src="/, ""); });
+  assert.strictEqual(shell[shell.length - 1], "js/app.js", "js/app.js ma być ostatni");
+  assert.deepStrictEqual(shell.filter(function (f) { return files.indexOf(f) !== -1; }), [], "plik jednocześnie w powłoce i w grupie");
+  const all = shell.concat(files);
+  const code = fs.readdirSync(path.join(root, "js")).filter(function (f) { return /\.js$/.test(f) && all.indexOf("js/" + f) === -1; });
+  const text = fs.readdirSync(path.join(root, "js")).map(function (f) { return fs.readFileSync(path.join(root, "js", f), "utf8"); }).join("");
+  assert.deepStrictEqual(code.filter(function (f) { return text.indexOf('"js/' + f + '"') === -1; }), [], "moduły, których nikt nie wczytuje");
+});
+test("trasy: adresy rozpoznawane bez modułów widoków, z planem plików", function () {
+  const T = global.ELM.trasy, P = global.ELM.pliki;
+  [["", "home"], ["#/", "home"], ["#/dzis", "today"], ["#/a1", "level"], ["#/A2/", "level"], ["#/a1/test", "exercises"], ["#/a1/czasy-present-simple", "page"],
+    ["#/powtorki", "powtorki"], ["#/powtorki/moje-bledy", "journal"], ["#/powtorki/sesja?tylko=bledy", "fiszki"], ["#/cwiczenia/zestaw/x", "exercises"],
+    ["#/laboratorium-czasow/porownaj/a/b", "lab"], ["#/statystyki", "stats"], ["#/notatki", "notes"], ["#/pisanie/zwroty", "pisanie"], ["#/szlak/a1-01", "szlak"],
+    ["#/certyfikat-c1/cwiczenia/x", "c1"], ["#/prywatnosc", "legal"], ["#/test-poziomu", "leveltest"]
+  ].forEach(function (a) {
+    assert.strictEqual(T.rozpoznaj(a[0]).view, a[1], a[0]);
+    assert.ok(Array.isArray(P.plan(a[0], true)), a[0]);
+    P.filesOf(P.plan(a[0], true)); // rzuca przy literówce w nazwie grupy
+  });
+  assert.deepStrictEqual(P.plan("#/dzis", false), [], "bez profilu karta powitalna nie potrzebuje plików");
+  assert.ok(P.plan("#/b1/x", false).indexOf("tresc-b1") !== -1);
+  assert.strictEqual(T.przekieruj("#/fiszki/sesja"), "#/powtorki/sesja?tylko=talie");
+  assert.strictEqual(T.przekieruj("#/dzis"), null);
+});
+
 console.log("Daty");
 test("today() zwraca lokalny dzień RRRR-MM-DD", function () {
   assert.match(L.today(), /^\d{4}-\d{2}-\d{2}$/);
