@@ -230,5 +230,43 @@
       "zadaniaRazem": 64,
       "kbRazem": 518
     }
+  },
+  "v11-przed": {
+    "start (#/)": {
+      "lcp": 1436,
+      "fcp": 1436,
+      "cls": 0,
+      "zadania": 36,
+      "kb": 248,
+      "zadaniaRazem": 69,
+      "kbRazem": 548
+    },
+    "#/dzis z profilem": {
+      "lcp": 2864,
+      "fcp": 1368,
+      "cls": 0.006,
+      "zadania": 55,
+      "kb": 421,
+      "zadaniaRazem": 70,
+      "kbRazem": 585
+    },
+    "#/szlak z profilem": {
+      "lcp": 2852,
+      "fcp": 1352,
+      "cls": 0.161,
+      "zadania": 48,
+      "kb": 327,
+      "zadaniaRazem": 67,
+      "kbRazem": 544
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 2768,
+      "fcp": 1384,
+      "cls": 0.001,
+      "zadania": 60,
+      "kb": 510,
+      "zadaniaRazem": 68,
+      "kbRazem": 548
+    }
   }
 }
