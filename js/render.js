@@ -73,7 +73,7 @@ window.ELM = window.ELM || {};
       "aria-label": o.ariaLabel || null,
       onclick: o.onclick || null
     }, [
-      el("span", { class: "sb-icon", "aria-hidden": "true" }, o.icon),
+      el("span", { class: "sb-icon", "aria-hidden": "true" }, o.short ? [o.icon, el("span", { class: "sb-short", text: o.short })] : o.icon),
       el("span", { class: "sb-label" }, o.label),
       o.badge ? el("span", { class: "sb-badge num", "aria-hidden": "true", text: o.badge }) : null
     ]);
@@ -95,7 +95,7 @@ window.ELM = window.ELM || {};
     const items = [
       { href: "#/szlak", label: "Szlak", icon: "route", active: st.view === "szlak" },
       { href: "#/dzis", label: "Dziś", icon: "sunrise", active: st.view === "today" },
-      { href: "#/powtorki", label: "Fiszki i błędy", icon: "layers", active: st.view === "powtorki" || st.view === "fiszki" || st.view === "journal",
+      { href: "#/powtorki", label: "Fiszki i błędy", short: "Powtórki", icon: "layers", active: st.view === "powtorki" || st.view === "fiszki" || st.view === "journal",
         badge: reviews ? String(reviews) : null, badgeLabel: reviews ? reviews + " do powtórki" : null },
       { href: "#/cwiczenia", label: "Ćwiczenia", icon: "dumbbell", active: st.view === "exercises" && !finalTestLevel() },
       { href: "#/laboratorium-czasow", label: "Lab czasów", icon: "flask-conical", active: st.view === "lab" },
@@ -109,8 +109,10 @@ window.ELM = window.ELM || {};
         cls: "is-tool",
         icon: ELM.icon(it.icon, { size: 22 }),
         label: el("span", { class: "sb-label-title", text: it.label }),
+        short: it.short || it.label, // podpis pod ikoną w wąskim pasku
         badge: it.badge,
-        ariaLabel: it.badgeLabel ? it.label + ", " + it.badgeLabel : null
+        // Nazwa dla czytnika zawiera oba widoczne podpisy (krótki w pasku, pełny w rozwiniętym panelu)
+        ariaLabel: it.short || it.badgeLabel ? (it.short ? it.short + ": " + it.label.toLowerCase() : it.label) + (it.badgeLabel ? ", " + it.badgeLabel : "") : null
       }));
     })));
   }

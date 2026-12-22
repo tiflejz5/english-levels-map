@@ -3,7 +3,7 @@
  * sidebar.js — zachowanie lewego panelu (DESIGN.md, sekcja 3.1).
  *
  * Stany:
- *   wąski pasek (72 px)  — domyślnie od 768 px szerokości,
+ *   wąski pasek (84 px)  — domyślnie od 768 px szerokości,
  *   rozwinięty (288 px)  — nad treścią (warstwa poza przepływem, z cieniem),
  *                          po najechaniu myszą (opóźnienie 120 ms / zamykanie
  *                          250 ms), po fokusie z klawiatury albo po dotknięciu
