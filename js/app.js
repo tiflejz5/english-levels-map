@@ -409,7 +409,7 @@ window.ELM = window.ELM || {};
     const show = function () { root.classList.remove("fonty-po-starcie"); };
     if (!document.fonts || !document.fonts.load) { show(); return; }
     setTimeout(function () {
-      Promise.all(["400 16px 'Inter Variable'", "620 24px 'Fraunces Variable'"].map(function (f) { return document.fonts.load(f, "aą"); })).then(show, show);
+      Promise.all(["400 17px 'Atkinson Variable'", "700 24px 'National Park Variable'"].map(function (f) { return document.fonts.load(f, "aą"); })).then(show, show);
     }, 100);
   }
 

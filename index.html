@@ -7,7 +7,7 @@
   <meta name="author" content="Adam Bogacz">
   <meta name="copyright" content="© 2026 Adam Bogacz">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#faf6ee">
+  <meta name="theme-color" content="#dfe7e1">
   <title>English Levels Map (A1–C2)</title>
   <meta name="description" content="Mapa angielskiego od A1 do C2 po polsku: co umieć na każdym poziomie, wyjaśnienia z przykładami, ćwiczenia, fiszki i przygotowanie do E8, matury i certyfikatów.">
   <!-- Podgląd linku (Open Graph). Adresy muszą być pełne; po przeniesieniu strony zmień je tutaj. -->
@@ -34,7 +34,7 @@
       root.setAttribute("data-theme", dark ? "dark" : "light");
       root.setAttribute("data-theme-pref", pref);
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", dark ? "#0e1526" : "#faf6ee");
+      if (meta) meta.setAttribute("content", dark ? "#0d1a15" : "#dfe7e1");
       // Lewy panel przypięty? (elm_sidebar_v1, globalnie dla urządzenia) — przed narysowaniem,
       // żeby treść nie przeskakiwała przy starcie
       var pinned = false;
@@ -61,10 +61,10 @@
        fontem systemowym o dopasowanych wymiarach, a właściwe fonty wczytują się zaraz potem (klasę zdejmuje js/app.js).
        Gdy strona jest już zapisana na urządzeniu (sw.js) albo otwarta z dysku, od razu właściwe fonty. -->
   <style>
-    @font-face { font-family: "Inter zast"; font-weight: 100 550; src: local("Arial"), local("Roboto"), local("Helvetica"); size-adjust: 107%; ascent-override: 90.5%; descent-override: 22.5%; line-gap-override: 0%; }
-    @font-face { font-family: "Inter zast"; font-weight: 551 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Helvetica Bold"); size-adjust: 101.6%; ascent-override: 95.3%; descent-override: 23.7%; line-gap-override: 0%; }
-    @font-face { font-family: "Fraunces zast"; font-weight: 100 900; src: local("Georgia Bold"), local("Georgia-Bold"), local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 90%; ascent-override: 108.7%; descent-override: 28.3%; line-gap-override: 0%; }
-    html:root.fonty-po-starcie { --font: "Inter zast", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --font-display: "Fraunces zast", Georgia, serif; }
+    @font-face { font-family: "Atkinson zast"; font-weight: 100 550; src: local("Arial"), local("Helvetica"), local("Roboto"); size-adjust: 97.8%; ascent-override: 100.2%; descent-override: 32.7%; line-gap-override: 0%; }
+    @font-face { font-family: "Atkinson zast"; font-weight: 551 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 97.6%; ascent-override: 100.4%; descent-override: 32.8%; line-gap-override: 0%; }
+    @font-face { font-family: "National Park zast"; font-weight: 100 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 99.9%; ascent-override: 103%; descent-override: 30%; line-gap-override: 0%; }
+    html:root.fonty-po-starcie { --font: "Atkinson zast", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --font-display: "National Park zast", "Trebuchet MS", sans-serif; }
   </style>
   <script>
     (function () {

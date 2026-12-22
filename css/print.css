@@ -69,8 +69,8 @@
 @media print {
   .sciaga-view .sciaga-tools { display: none !important; }
   .sciaga-head { display: flex !important; align-items: baseline; gap: 10pt; margin: 0 0 6pt; padding: 0 0 4pt; border-bottom: 1.5pt solid #000; break-after: avoid; }
-  .sciaga-code { font-family: "Fraunces Variable", "Iowan Old Style", Georgia, serif; font-size: 30pt; font-weight: 700; line-height: 1; color: #000 !important; }
-  .sciaga-title { margin: 0; font-family: "Fraunces Variable", Georgia, serif; font-size: 14pt; font-weight: 700; color: #000 !important; }
+  .sciaga-code { font-family: "National Park Variable", "Trebuchet MS", sans-serif; font-size: 30pt; font-weight: 700; line-height: 1; color: #000 !important; }
+  .sciaga-title { margin: 0; font-family: "National Park Variable", "Trebuchet MS", sans-serif; font-size: 14pt; font-weight: 700; color: #000 !important; }
   .sciaga-sub { margin: 0 0 0 auto; font-size: 9.5pt; color: #000 !important; }
   .sciaga-view .md.sciaga { display: block; column-count: 2; column-gap: 6mm; font-size: 9.5pt; line-height: 1.28; }
   .sciaga.md h2 { font-size: 11pt; margin: 6pt 0 2pt; break-after: avoid; }

@@ -52,7 +52,7 @@ async function install() {
   if (!page.ok || html.indexOf("js/app.js?v=" + VERSION + '"') === -1) throw new Error("index.html nie jest w wersji " + VERSION);
   const shell = [];
   html.replace(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^":]+)"/g, function (all, src) { shell.push(new URL(src, self.location).href); });
-  ["inter-latin", "inter-latin-ext", "fraunces-latin", "fraunces-latin-ext"].forEach(function (f) { shell.push(new URL("assets/fonts/" + f + ".woff2", self.location).href); });
+  ["atkinson-latin", "atkinson-latin-ext", "national-park-latin", "national-park-latin-ext"].forEach(function (f) { shell.push(new URL("assets/fonts/" + f + ".woff2", self.location).href); });
   shell.push(new URL("manifest.webmanifest", self.location).href);
   await Promise.all(shell.map(function (u) { return store(cache, u); }));
   await cache.put(PAGE, page);

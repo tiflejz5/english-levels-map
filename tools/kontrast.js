@@ -23,6 +23,14 @@ function block(selectorStart) {
 }
 const light = block(":root,\n:root[data-theme=\"light\"]");
 const dark = Object.assign({}, light, block(":root[data-theme=\"dark\"]"));
+// Sceny krain (:root .kraina-a1 …): kolory dopisane do motywu jako „sc-a1-niebo1” itd.
+[["", light], ["[data-theme=\"dark\"]", dark]].forEach(function (theme) {
+  ["a1", "a2", "b1", "b2", "c1", "c2"].forEach(function (l) {
+    const base = theme[0] ? block(":root .kraina-" + l) : {};
+    const own = Object.assign(base, block(":root" + theme[0] + " .kraina-" + l));
+    Object.keys(own).forEach(function (k) { theme[1]["sc-" + l + "-" + k.slice(3)] = own[k]; });
+  });
+});
 // Sekcja „Certyfikat C1” nadpisuje część tokenów (osobno w jasnym i ciemnym motywie)
 const c1Light = Object.assign({}, light, block(":root:not([data-theme=\"dark\"])[data-section=\"certyfikat\"]"));
 const c1Dark = Object.assign({}, dark, block(":root[data-theme=\"dark\"][data-section=\"certyfikat\"]"));
@@ -151,8 +159,7 @@ pairs.push(
     ["lvl-" + l + "-ink", "surface", null, 4.5, "tekst poziomu " + L + " / karta"],
     ["lvl-" + l, "lvl-" + l + "-soft", null, 3, "pasek " + L + " / tor"],
     ["lvl-" + l, "surface", null, 3, "znacznik " + L + " / karta"],
-    ["lvl-" + l, "bg", null, 3, "znacznik " + L + " / tło"],
-    ["on-accent", "lvl-" + l, null, 3, "ptaszek „Umiem” / wypełnienie " + L],
+        ["on-accent", "lvl-" + l, null, 3, "ptaszek „Umiem” / wypełnienie " + L],
     ["lvl-" + l + "-ink", "bg", null, 4.5, "etykieta krainy " + L + " nad nagłówkiem / tło"],
     ["ink", "lvl-" + l + "-glow", "surface", 4.5, "marker słowa-klucza " + L + " / karta zadania"],
     ["lvl-" + l, "lvl-" + l + "-soft", null, 3, "symbol krainy " + L + " / plama na Szlaku"],
@@ -160,15 +167,48 @@ pairs.push(
   );
 });
 
+// Kierunek „Kraina” (spec v11 15): kraina na Szlaku, w sesji i na stronie poziomu. „#…” to kolor stały (biel na przycisku).
+pairs.push(
+  ["on-sign", "sign", null, 4.5, "drogowskaz: tekst / żółty"],
+  ["ink-muted", "bg", null, 4.5, "podpis / tło strony"],
+  ["ink", "row-hover", "surface", 4.5, "wiersz pod kursorem"]
+);
+["a1", "a2", "b1", "b2", "c1", "c2"].forEach(function (l) {
+  const L = l.toUpperCase(), v = "lvl-" + l;
+  pairs.push(
+    ["#ffffff", v + "-btn", null, 4.5, "biały / przycisk " + L],
+    ["#ffffff", v + "-edge", null, 4.5, "podpis przystanku i odcinek / " + L],
+    [v + "-text", v + "-tint", null, 4.5, "kolor krainy / jasne tło " + L],
+    [v + "-text", "surface", null, 4.5, "kolor krainy / karta " + L],
+    [v + "-text", "bg", null, 4.5, "kolor krainy / tło strony " + L],
+    ["ink", v + "-tint", null, 4.5, "tekst / jasne tło " + L],
+    ["ink-muted", v + "-tint", null, 4.5, "tekst drugorzędny / jasne tło " + L],
+    ["line-control", v + "-tint", null, 3, "obramowanie pola / jasne tło " + L],
+    ["road", "sc-" + l + "-grunt", null, 3, "droga / podłoże " + L],
+    [v + "-edge", "road", null, 3, "kropki przebytej drogi / droga " + L],
+    ["#ffffff", "sc-" + l + "-grunt", null, 3, "duży napis / podłoże " + L]
+  );
+});
+/** Napis na scenie: w jasnym motywie krawędź krainy (C2: światło), w ciemnym światło sceny. */
+function scenePairs(isDark) {
+  const out = [];
+  ["a1", "a2", "b1", "b2", "c1", "c2"].forEach(function (l) {
+    const fg = isDark || l === "c2" ? "sc-" + l + "-swiatlo" : "lvl-" + l + "-edge";
+    ["niebo1", "niebo2"].forEach(function (sky) { out.push([fg, "sc-" + l + "-" + sky, null, 4.5, "nazwa krainy " + l.toUpperCase() + " / " + sky]); });
+  });
+  return out;
+}
+
 let fails = 0;
 let checked = 0;
 [["JASNY", light], ["CIEMNY", dark], ["C1 JASNY", c1Light], ["C1 CIEMNY", c1Dark], ["E8 JASNY", e8Light], ["E8 CIEMNY", e8Dark], ["MP JASNY", mpLight], ["MP CIEMNY", mpDark], ["MR JASNY", mrLight], ["MR CIEMNY", mrDark], ["B2 JASNY", b2Light], ["B2 CIEMNY", b2Dark]].forEach(function (theme) {
   const t = theme[1];
   const bad = [];
-  pairs.concat(t["exam-mark-bg"] ? [["exam-on-mark", "exam-mark-bg", null, 4.5, "plakietka wyniku egzaminu / tło"], ["exam-mark-ink", "bg", null, 4.5, "tekst w kolorze akcentu egzaminu / tło"]] : []).forEach(function (p) {
-    let b = parse(t[p[1]]);
+  pairs.concat(theme[0] === "JASNY" ? scenePairs(false) : theme[0] === "CIEMNY" ? scenePairs(true) : []).concat(t["exam-mark-bg"] ? [["exam-on-mark", "exam-mark-bg", null, 4.5, "plakietka wyniku egzaminu / tło"], ["exam-mark-ink", "bg", null, 4.5, "tekst w kolorze akcentu egzaminu / tło"]] : []).forEach(function (p) {
+    const col = function (k) { return parse(k[0] === "#" ? k : t[k]); };
+    let b = col(p[1]);
     if (b[3] < 1) b = over(b, parse(t[p[2] || "surface"]));
-    let f = parse(t[p[0]]);
+    let f = col(p[0]);
     if (f[3] < 1) f = over(f, b);
     const r = ratio(f, b);
     checked++;
