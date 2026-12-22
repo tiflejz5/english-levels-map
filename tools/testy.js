@@ -1194,6 +1194,48 @@ test("sanitizeState: uszkodzone dane, nieznana wersja, zbyt długie pola, przyci
   assert.strictEqual(Object.keys(s.daily)[0], "2025-01-11");
 });
 
+console.log("\nTalie startowe według poziomu profilu");
+test("starterDecks: A1, A2 i nieznany poziom / B1 / B2–C2", function () {
+  const beginner = ["slownictwo-podstawowe", "temat-dom"], advanced = ["czasowniki-frazowe", "kolokacje"];
+  ["A1", "A2", null, undefined, "X9"].forEach(function (l) { assert.deepStrictEqual(FL.starterDecks(l), beginner, String(l)); });
+  assert.deepStrictEqual(FL.starterDecks("B1"), ["slownictwo-podstawowe", "pulapki-polakow", "laczniki"]);
+  ["B2", "C1", "C2"].forEach(function (l) { assert.deepStrictEqual(FL.starterDecks(l), advanced, l); });
+  assert.deepStrictEqual(FL.emptyState().settings.enabledDecks, beginner, "nowy profil");
+  FL.starterDecks("A1").push("x"); FL.emptyState().settings.enabledDecks.push("y");
+  assert.deepStrictEqual(FL.starterDecks("A1"), beginner, "wynik jest kopią");
+  const ids = require(path.join(__dirname, "..", "dane", "fiszki", "index.json")).decks.map(function (d) { return d.id; });
+  ["A1", "B1", "B2"].forEach(function (l) { FL.starterDecks(l).forEach(function (id) { assert.ok(ids.indexOf(id) !== -1, "brak talii " + id); }); });
+});
+test("applyStarterDecks: świeży profil idzie za poziomem (także dawny domyślny zestaw B2–C1), talie systemowe zostają", function () {
+  const s = FL.emptyState();
+  assert.strictEqual(FL.applyStarterDecks(s, null), false, "nic do zmiany");
+  assert.strictEqual(FL.applyStarterDecks(s, "B1"), true);
+  assert.deepStrictEqual(s.settings.enabledDecks, FL.starterDecks("B1"));
+  assert.strictEqual(FL.applyStarterDecks(s, "C1"), true);
+  assert.deepStrictEqual(s.settings.enabledDecks, FL.starterDecks("C1"));
+  const old = FL.sanitizeState({ version: 1, settings: { enabledDecks: ["kolokacje", "u-moje-slowa", "czasowniki-frazowe"] }, userDecks: [{ id: "u-moje-slowa", title: "Moje słowa", system: "words" }] });
+  assert.strictEqual(FL.applyStarterDecks(old, "A1"), true);
+  assert.deepStrictEqual(old.settings.enabledDecks, ["slownictwo-podstawowe", "temat-dom", "u-moje-slowa"]);
+  const untouchedNew = FL.emptyState();
+  untouchedNew.cards["temat-dom-001"] = { state: "new", suspended: true }; // zawieszona nowa karta to nie nauka
+  assert.strictEqual(FL.applyStarterDecks(untouchedNew, "B2"), true);
+});
+test("applyStarterDecks: nie rusza profilu z kartą w nauce ani z własnym wyborem talii", function () {
+  ["learning", "review", "relearning"].forEach(function (state) {
+    const s = FL.sanitizeState({ version: 1, cards: { "kolokacje-001": { state: state } }, settings: { enabledDecks: ["czasowniki-frazowe", "kolokacje"] } });
+    assert.strictEqual(FL.applyStarterDecks(s, "A1"), false, state);
+    assert.deepStrictEqual(s.settings.enabledDecks, ["czasowniki-frazowe", "kolokacje"]);
+  });
+  const touched = FL.sanitizeState({ version: 1, settings: { enabledDecks: ["czasowniki-frazowe", "kolokacje"], decksTouched: true } });
+  assert.strictEqual(touched.settings.decksTouched, true, "znacznik przechodzi przez zapis i import");
+  assert.strictEqual(FL.applyStarterDecks(touched, "A1"), false);
+  [[], ["kolokacje"], ["czasowniki-frazowe", "kolokacje", "certyfikat-c1"], ["slownictwo-podstawowe", "temat-dom", "u-1"]].forEach(function (list) {
+    const s = FL.sanitizeState({ version: 1, settings: { enabledDecks: list }, userDecks: [{ id: "u-1", title: "Moja" }] }); // stary zapis bez znacznika
+    assert.strictEqual(FL.applyStarterDecks(s, "B1"), false, list.join());
+    assert.deepStrictEqual(s.settings.enabledDecks, list);
+  });
+});
+
 console.log("\nTalia Certyfikat C1: jednorazowe włączenie (paczka C1 v6, spec 12)");
 test("fiszki-store: istniejący profil dostaje talię certyfikat-c1 raz; wyłączona nie wraca; nowy profil bez włączania", function () {
   if (!global.addEventListener) global.addEventListener = function () {};

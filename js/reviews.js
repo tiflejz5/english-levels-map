@@ -230,6 +230,7 @@ window.ELM = window.ELM || {};
    */
   function ensureMigrated() {
     if (!active()) return 0;
+    ELM.fiszkiStore.syncStarterDecks(); // talie startowe według poziomu, zanim cokolwiek policzymy
     const pid = ELM.app.getActiveProfile().id;
     const st = F().st();
     let changed = 0;

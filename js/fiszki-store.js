@@ -87,6 +87,22 @@ window.ELM = window.ELM || {};
   /** Stan aktywnego profilu (bez profilu — tymczasowy, niezapisywany). */
   function data() { return load(activeId()); }
 
+  /** Poziom aktywnego profilu: punkt startu Szlaku, inaczej wynik testu poziomu, inaczej null (nieznany). */
+  function profileLevel() {
+    if (!activeId() || !ELM.szlakStore || !ELM.szlakLogic) return null;
+    const test = ELM.profileData ? ELM.profileData.lastTest() : null;
+    const start = ELM.szlakLogic.effectiveStart(ELM.szlakStore.data(), test ? test.level : null);
+    return start.source === "default" ? null : start.level;
+  }
+
+  /** Talie startowe zgodne z poziomem profilu (tylko profil bez kart w nauce i bez własnych zmian talii). → true, gdy zmieniono. */
+  function syncStarterDecks() {
+    const pid = activeId();
+    if (!pid || !L().applyStarterDecks(load(pid), profileLevel())) return false;
+    save(pid);
+    return true;
+  }
+
   /** Profile, które mają zapis fiszek (do eksportu, resetu i porządkowania). */
   function storedIds() {
     const out = [];
@@ -151,7 +167,7 @@ window.ELM = window.ELM || {};
   });
 
   ELM.fiszkiStore = {
-    mergeStored: mergeStored,
+    mergeStored: mergeStored, profileLevel: profileLevel, syncStarterDecks: syncStarterDecks,
     keyOf: keyOf, data: data, load: load, save: save,
     exportData: exportData, parseImport: parseImport, applyImport: applyImport,
     removeProfile: removeProfile, clearAll: clearAll, clearMigrationFlags: clearMigrationFlags

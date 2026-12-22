@@ -239,7 +239,7 @@ window.ELM = window.ELM || {};
       view.appendChild(el("section", { class: "empty-state fc-empty" }, [
         el("p", { class: "empty-state-text", text: "Jak działają fiszki?" }),
         el("p", { class: "empty-state-hint", text: "Widzisz przód karty i próbujesz przypomnieć sobie odpowiedź, zanim ją odsłonisz. Potem sam oceniasz, jak poszło. Im lepiej pamiętasz kartę, tym rzadziej wraca – a trudne karty pojawiają się częściej." }),
-        el("button", { type: "button", class: "btn btn-primary", onclick: function () { toggleDeck(index()[0].id, true); render(); } }, "Włącz pierwszą talię")
+        el("button", { type: "button", class: "btn btn-primary", onclick: function () { toggleDeck(L().starterDecks(S().profileLevel())[0], true); render(); } }, "Włącz pierwszą talię")
       ]));
     }
 
@@ -316,6 +316,7 @@ window.ELM = window.ELM || {};
     const i = list.indexOf(id);
     if (on && i === -1) list.push(id);
     if (!on && i !== -1) list.splice(i, 1);
+    st().settings.decksTouched = true; // własny wybór talii: talie startowe już się same nie zmieniają
     saveState();
   }
 

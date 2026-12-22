@@ -23,6 +23,8 @@
  *   exportWordsCsv(karty)              „Moje słowa” do CSV: słowo; znaczenie; zdanie; źródło
  *   sanitizeState(raw)                 stan z localStorage / importu → poprawny stan albo wyjątek
  *   emptyState(), pruneDaily(daily, keep?)
+ *   starterDecks(level)                talie startowe dla poziomu profilu (A1–C2; nieznany = jak A1)
+ *   applyStarterDecks(state, level)    dobiera talie startowe, dopóki profil nie zaczął nauki i nie zmieniał talii → true, gdy zmieniono
  *   daily: { <dzień>: { new, reviews (powtórki kart w stanie review), again, good (Dobrze+Łatwe), answers (wszystkie oceny), minutes } }
  */
 window.ELM = window.ELM || {};
@@ -37,7 +39,11 @@ window.ELM = window.ELM || {};
   const LEARN_AHEAD = 20 * 60000; // karty w nauce z terminem w ciągu 20 min mogą wrócić w sesji
   const TYPES = ["basic", "cloze", "typed"];
   const STATES = ["new", "learning", "review", "relearning"];
-  const DEFAULT_SETTINGS = { newPerDay: 10, reviewsPerDay: 100, typeAnswerFirst: false, enabledDecks: ["czasowniki-frazowe", "kolokacje"], fuzz: true, autoAddMistakes: false, randomDecks: [] };
+  // Talie startowe według poziomu profilu (punkt startu Szlaku albo wynik testu poziomu)
+  const STARTER_BEGINNER = ["slownictwo-podstawowe", "temat-dom"];            // A1, A2 i poziom nieznany
+  const STARTER_INTERMEDIATE = ["slownictwo-podstawowe", "pulapki-polakow", "laczniki"]; // B1
+  const STARTER_ADVANCED = ["czasowniki-frazowe", "kolokacje"];               // B2, C1, C2 (dawniej domyślne dla wszystkich)
+  const DEFAULT_SETTINGS = { newPerDay: 10, reviewsPerDay: 100, typeAnswerFirst: false, enabledDecks: STARTER_BEGINNER, fuzz: true, autoAddMistakes: false, randomDecks: [] };
 
   // =====================================================================
   // ODPOWIEDZI
@@ -524,6 +530,32 @@ window.ELM = window.ELM || {};
     return { version: VERSION, cards: {}, userDecks: [], userCards: [], settings: Object.assign({}, DEFAULT_SETTINGS, { enabledDecks: DEFAULT_SETTINGS.enabledDecks.slice(), randomDecks: [] }), daily: {} };
   }
 
+  function starterDecks(level) {
+    if (level === "B1") return STARTER_INTERMEDIATE.slice();
+    return (level === "B2" || level === "C1" || level === "C2" ? STARTER_ADVANCED : STARTER_BEGINNER).slice();
+  }
+
+  function sameSet(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) !== -1; }); }
+
+  /**
+   * Podmienia talie startowe na zestaw dla poziomu. Nic nie robi, gdy profil ma już kartę w nauce, gdy użytkownik
+   * przełączał talie (settings.decksTouched) albo gdy włączone talie nie są nietkniętym zestawem startowym (starsze zapisy
+   * bez znacznika). Talie systemowe („Moje błędy”, „Moje słowa”) zostają. Zmienia przekazany stan; zwraca true, gdy coś zmieniono.
+   */
+  function applyStarterDecks(state, level) {
+    const s = state.settings;
+    if (s.decksTouched === true) return false;
+    if (Object.keys(state.cards).some(function (id) { return state.cards[id].state !== "new"; })) return false;
+    const system = state.userDecks.filter(function (d) { return d.system; }).map(function (d) { return d.id; });
+    const own = s.enabledDecks.filter(function (id) { return system.indexOf(id) !== -1; });
+    const rest = s.enabledDecks.filter(function (id) { return system.indexOf(id) === -1; });
+    const target = starterDecks(level);
+    if (sameSet(rest, target)) return false;
+    if (![STARTER_BEGINNER, STARTER_INTERMEDIATE, STARTER_ADVANCED].some(function (x) { return sameSet(rest, x); })) return false;
+    s.enabledDecks = target.concat(own);
+    return true;
+  }
+
   const ID = /^[a-z0-9][a-z0-9-]{0,80}$/;
   const EX_KEY = /^ex:[a-z0-9][a-z0-9-]{0,99}$/; // stan zadania ze słabych punktów (paczka v8, spec 20 R1)
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -596,7 +628,7 @@ window.ELM = window.ELM || {};
     const s = raw.settings && typeof raw.settings === "object" ? raw.settings : {};
     if (num(s.newPerDay, 0, 999)) out.settings.newPerDay = Math.floor(s.newPerDay);
     if (num(s.reviewsPerDay, 0, 9999)) out.settings.reviewsPerDay = Math.floor(s.reviewsPerDay);
-    ["typeAnswerFirst", "fuzz", "autoAddMistakes", "migratedJournal", "journalCardsV2", "c1DeckV6"].forEach(function (k) { if (typeof s[k] === "boolean") out.settings[k] = s[k]; });
+    ["typeAnswerFirst", "fuzz", "autoAddMistakes", "migratedJournal", "journalCardsV2", "c1DeckV6", "decksTouched"].forEach(function (k) { if (typeof s[k] === "boolean") out.settings[k] = s[k]; });
     ["enabledDecks", "randomDecks"].forEach(function (k) {
       if (Array.isArray(s[k])) out.settings[k] = s[k].filter(function (id) { return typeof id === "string" && (ID.test(id) || /^u-[a-z0-9-]{1,60}$/.test(id)); }).slice(0, 200);
     });
@@ -835,6 +867,7 @@ window.ELM = window.ELM || {};
     isPolish: isPolish, wordFromSelection: wordFromSelection, findWord: findWord, splitSentences: splitSentences,
     extractSentence: extractSentence, makeCloze: makeCloze, wordKey: wordKey, sanitizeWordFields: sanitizeWordFields,
     makeWordCard: makeWordCard, exportWordsCsv: exportWordsCsv,
+    starterDecks: starterDecks, applyStarterDecks: applyStarterDecks,
     emptyState: emptyState, sanitizeState: sanitizeState, pruneDaily: pruneDaily
   };
 })(window.ELM);
