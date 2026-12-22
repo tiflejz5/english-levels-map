@@ -44,25 +44,30 @@ async function main() {
   const errs = [];
   async function visit(before) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    await ctx.addInitScript(function (p) { if (!localStorage.getItem("elm_profiles_v1")) localStorage.setItem("elm_profiles_v1", p); }, PROFILE);
+    await ctx.addInitScript(function (p) { if (location.protocol !== "about:" && !localStorage.getItem("elm_profiles_v1")) localStorage.setItem("elm_profiles_v1", p); }, PROFILE);
     const page = await ctx.newPage();
     page.on("pageerror", function (e) { errs.push(e.message); });
     if (before) await before(page);
     return page;
   }
-  const cached = function (page) {
-    return page.waitForFunction(async function () {
-      const reg = await navigator.serviceWorker.getRegistration();
-      return !!(reg && reg.active && navigator.serviceWorker.controller);
-    }, null, { timeout: 20000 });
-  };
+  /** Czeka, aż fn() w stronie (async) zwróci prawdę. */
+  async function until(page, fn, what) {
+    const end = Date.now() + 40000;
+    while (!(await page.evaluate(fn))) {
+      if (Date.now() > end) throw new Error("nie doczekano się: " + what);
+      await page.waitForTimeout(100);
+    }
+  }
 
   console.log("\nBez internetu po pierwszej wizycie");
   const page = await visit();
   await test("pierwsza wizyta: sw.js zapisuje powłokę w pamięci wersji z index.html", async function () {
     await h1(page, "#/a2/czasy-past-simple");
-    await cached(page);
-    await page.waitForTimeout(800);
+    await until(page, async function () {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg || !reg.active || !navigator.serviceWorker.controller) return false;
+      return !!(await caches.match(new URL("niezbednik/tresci/a2.js?v=" + ELM.pliki.VERSION, location.href).href)); // treść z pierwszej wizyty
+    }, "sw.js przejmuje stronę");
     const s = await page.evaluate(async function () {
       const names = await caches.keys();
       const urls = (await (await caches.open(names[0])).keys()).map(function (r) { return r.url; });
@@ -102,7 +107,7 @@ async function main() {
     const old = await page.evaluate(function () { return ELM.pliki.VERSION; });
     next = Number(old) + 1;
     await page.evaluate(async function () { await (await navigator.serviceWorker.getRegistration()).update(); });
-    await page.waitForFunction(async function () { return !!(await navigator.serviceWorker.getRegistration()).waiting; }, null, { timeout: 20000 });
+    await until(page, async function () { return !!(await navigator.serviceWorker.getRegistration()).waiting; }, "nowa wersja pobrana");
     await page.waitForTimeout(800);
     ok(!(await page.$(".toast")), "komunikat w trakcie zadania");
     await page.evaluate(function () { location.hash = "#/a1"; });

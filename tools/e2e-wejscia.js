@@ -77,7 +77,7 @@ async function main() {
   /** Nowy kontekst = pusta pamięć podręczna. */
   async function open(hash, profile, before) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
-    if (profile) await ctx.addInitScript(function (p) { if (!localStorage.getItem("elm_profiles_v1")) localStorage.setItem("elm_profiles_v1", p); }, PROFILE);
+    if (profile) await ctx.addInitScript(function (p) { if (location.protocol !== "about:" && !localStorage.getItem("elm_profiles_v1")) localStorage.setItem("elm_profiles_v1", p); }, PROFILE);
     const page = await ctx.newPage();
     page.errs = [];
     page.on("pageerror", function (e) { page.errs.push(e.message); });
@@ -165,6 +165,36 @@ async function main() {
     await save.waitForTimeout(2500);
     ok(!(await loaded(save, "js/exercise-engine.js")), "silnik wczytany mimo saveData");
     await save.context().close();
+  });
+
+  await test("eksport zawiera fiszki, choć ich moduł nie był jeszcze wczytany", async function () {
+    const page = await open("#/prywatnosc", true, function (p) {
+      return p.addInitScript(function () {
+        Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g" } });
+      });
+    });
+    await page.waitForFunction(DRAWN);
+    const r = await page.evaluate(async function () {
+      await ELM.pliki.need("profil");
+      ELM.fiszkiStore.data(); // zakłada zapis fiszek profilu
+      ELM.fiszkiStore.save();
+      return Object.keys(localStorage).filter(function (k) { return /\.fiszki$/.test(k); });
+    });
+    ok(r.length === 1, "zapisy fiszek na starcie: " + r.join(", "));
+    await page.route(/js\/fiszki-store\.js/, async function (x) { await new Promise(function (f) { setTimeout(f, 300); }); await x.continue(); });
+    await page.goto("about:blank");
+    await page.goto(server.url + "#/prywatnosc");
+    await page.waitForFunction(DRAWN);
+    const out = await page.evaluate(async function () {
+      const early = !ELM.fiszkiStore; // moduł jeszcze się nie wczytał
+      let file = null;
+      ELM.store.downloadJSON = function (name, data) { file = data; };
+      await ELM.dataMenu.exportAll();
+      return { early: early, fiszki: Object.keys((file && file.data.fiszki && file.data.fiszki.profiles) || (file && file.data.fiszki) || {}) };
+    });
+    ok(out.early, "moduł fiszek wczytany za wcześnie, test nic nie sprawdza");
+    ok(JSON.stringify(out.fiszki).indexOf("p_e2e") !== -1, "eksport bez fiszek: " + JSON.stringify(out.fiszki));
+    await page.context().close();
   });
 
   await browser.close();

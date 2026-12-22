@@ -65,7 +65,7 @@ async function main() {
   const browser = await pw.chromium.launch({ executablePath: exe, headless: true });
 
   async function session(w, h, withProfile) {
-    const ctx = await browser.newContext({ viewport: { width: w || 1280, height: h || 800 } });
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: w || 1280, height: h || 800 } });
     await ctx.addInitScript(function (profile) {
       if (localStorage.getItem("e2e_seeded")) return;
       localStorage.setItem("e2e_seeded", "1");
@@ -269,7 +269,7 @@ async function main() {
     const d = await s.page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; });
     ok(d[0] <= d[1], "poziomy scroll " + d.join(">"));
     await s.ctx.close();
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     await ctx.addInitScript(function () { localStorage.setItem("elm_profiles_v1", JSON.stringify({ version: 2, activeId: "p_e2e", profiles: [{ id: "p_e2e", name: "T", progress: {} }] })); });
     const page = await ctx.newPage();
     await page.goto(URL + "#/szlak"); await page.waitForTimeout(1500);

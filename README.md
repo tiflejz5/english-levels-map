@@ -123,14 +123,15 @@ Zapisujemy wyłącznie listę dni aktywności profilu. Serię liczy `ELM.learn.s
 
 1. Dopisz pytania do `pytania.json` (docelowo 10 na poziom w proporcji 5/3/2).
 2. Uruchom `node tools/zbuduj-niezbednik.js`. Skrypt sprawdza schemat, także `skill` i `passage`: błędne pytania pomija i wypisuje „UWAGA”, nieznane `itemId` usuwa (pytanie zostaje bez linku), ostrzega o braku `skill`, o długości tekstu i o poziomie z mniej niż 8 pytaniami albo bez którejś umiejętności, a na koniec wypisuje tabelę poziom × umiejętność. Potem tworzy `niezbednik/test-poziomu-dane.js`. Pełne sprawdzenie proporcji: `python3 docs/rozbudowa-v6/scripts/validate_v6.py . --only test`.
-3. Zwiększ `?v=…` w `index.html`.
+3. Uruchom `npm run wersja`.
 
 ## Szlak i tryb gościa (paczka v7)
 
 - **Szlak** (`#/szlak`, `js/szlak.js`, logika `js/szlak-logic.js`, stan `js/szlak-store.js`): jedna droga przez krainy A1 → C2, 118 przystanków i 24 powtórki z `szlak/szlak.json`, odnogi egzaminów, arkusz przystanku (Przeczytaj, Sprawdź się, Zaliczone / Pomiń). Przystanek zalicza quiz ≥ 3/4, komplet „Umiem” albo (bez quizu) zestaw ≥ 80%. Quiz nigdy sam nie zaznacza „Umiem”. Krainy przed punktem startu (test poziomu albo wybór ręczny) są „pominięte”. Postęp krainy na mapie „Dziś” to zaliczone przystanki, na stronie poziomu zostaje checklista „Umiem”.
 - **Dane:** `szlak/szlak.json` i `szlak/quizy/<poziom>/*.json` (quizy A1–A2; B1–C2 w kolejnych paczkach: nowy plik i pole `quiz` przy przystanku, bez zmian w kodzie). `node tools/zbuduj-szlak.js` generuje `szlak/szlak-dane.js` i `szlak/quizy-<poziom>.js` (ładowane na żądanie). Walidacja: `npm run validate` uruchamia `scripts/validate_szlak.py` (pokrycie checklisty, strony, quizy).
 - **Tryb gościa:** treści publiczne działają bez profilu. Akcje zapisujące (`ELM.app.withProfile`) otwierają okno „Utwórz profil…” i po utworzeniu profilu same się wykonują. Strony osobiste (Dziś, Fiszki i błędy, Dziennik, Statystyki, Notatki, test poziomu, Szlak) bez profilu pokazują kartę powitalną pod tym samym adresem.
-- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`, wymaga `playwright-core` i przeglądarki; bez nich się pomija).
+- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
+- **Pomiar szybkości:** `npm run wydajnosc` (telefon 390 px, wolne 4G, procesor 4x wolniejszy). `-- --zapisz=nazwa` dopisuje wynik do `docs/wydajnosc.json`. Inne obciążenie komputera zmienia LCP o 0,2–0,4 s, więc porównuj pomiary z jednej chwili.
 
 ## Testy końcowe poziomów A1–C2
 
@@ -176,7 +177,7 @@ Specyfikacja: `docs/rozbudowa-v6/spec/16-sciagi-i-zycie-i-egzamin.md` (sekcja 1)
 
 - **Adres i karta:** `#/a2/sciaga` (analogicznie dla pozostałych poziomów). Na stronie poziomu, pod listą i podsumowaniem, jest karta „Ściąga A2 – jedna strona do druku” z przyciskami **Otwórz** i **Drukuj** (Drukuj otwiera ściągę i od razu uruchamia okno druku). Na ekranie to zwykła strona treści z przyciskiem „Drukuj” nad treścią.
 - **Treść:** `niezbednik/sciagi/<a1|a2|b1|b2|c1|c2>.md` (frontmatter: `id: sciaga-a2`, `level`, `title`, `summary`). Stałe nagłówki, bo steruje nimi układ druku: `## Czasy i formy` (na C1–C2 `## Struktury`) – tabela wzorów, maks. 8 wierszy; `## Gramatyka` – 4–8 punktów; `## Zwroty` – 10–16 par EN–PL; `## Słowa-sygnały` – tabela, maks. 10 wierszy; `## Uwaga na` – 5 błędów (✗ → ✓). Treść wynika wyłącznie z podstron tego poziomu; link `[[id]]` do podstrony na ekranie jest chipem, w druku znika. Walidacja: `python3 docs/rozbudowa-v6/scripts/validate_v6.py . --only sciagi`.
-- **Build:** `node tools/zbuduj-niezbednik.js` dołącza ściągi do `niezbednik/niezbednik-dane.js` (pole `sciagi`, obok `summaries`), a `node tools/zbuduj-szukaj.js` indeksuje je w wyszukiwarce jako „Ściąga A2”.
+- **Build:** `node tools/zbuduj-niezbednik.js` dołącza ściągi do `niezbednik/tresci/<poziom>.js` (tytuły do `niezbednik-dane.js`), a `node tools/zbuduj-szukaj.js` indeksuje je w wyszukiwarce jako „Ściąga A2”.
 - **Druk wszystkich stron treści** (`css/print.css`, ładowany tylko do druku, oraz `js/print.js`): ukryty interfejs (panel, górny pasek, wyszukiwarka, przyciski, „Umiem”, notatki, „Sprawdź się”, toasty i okna), biały papier i czarny tekst – na czas druku `js/print.js` przełącza jasny motyw (także gdy w aplikacji jest ciemny), `@page` A4 z marginesem 12 mm, tabele i nagłówki bez rozrywania, linki bez adresów, odpowiedzi ukryte pod „Pokaż odpowiedzi” drukują się na końcu strony pod nagłówkiem „Odpowiedzi” mniejszym krojem.
 - **Układ ściągi w druku:** dwie kolumny (odstęp 6 mm), nagłówek na całą szerokość z kodem poziomu (Fraunces), tabele bez przewijania, tekst 9,5–10 pt. Wymóg odbioru: **1 strona A4** na każdą ściągę; gdy treść się nie mieści, skracaj ją, nie zmniejszaj kroju poniżej 9,5 pt.
 - **Kontrola jednej strony:** `node tools/sciagi-pdf.js` (narzędzie deweloperskie, **nie** część `npm run build`) drukuje każdą ściągę do PDF (domyślnie `tmp/sciagi-pdf/`, poza repozytorium), liczy strony i sprawdza najmniejszy krój. Wymaga Playwrighta (`npm i -D playwright-core` albo `npx playwright install chromium`) i przeglądarki Chromium, Edge lub Chrome; opcje: poziomy (`node tools/sciagi-pdf.js a2 b1`), `--out <folder>`, `--browser msedge|chrome`. Kod wyjścia 1, gdy któraś ściąga ma więcej niż 1 stronę.
@@ -189,7 +190,7 @@ Specyfikacja: `docs/rozbudowa-v6/spec/16-sciagi-i-zycie-i-egzamin.md` (sekcja 2)
 - **Kody egzaminów zależą od poziomu podstrony:** A1–A2: E8, MP · B1: E8, MP, MR, B2 · B2: MP, MR, B2, C1 · C1: MR, B2, C1 · C2: C1. Zadania są oryginalne („w stylu”), nie z arkuszy CKE ani Cambridge; typ zadania pasuje do egzaminu z kolumny 3.
 - **Wygląd** (`js/callouts.js`, reguła `real-exam` przed regułą „przykład”; `css/style.css`): callout z ikoną strzałek, w obu motywach (kontrast sprawdzony w `tools/kontrast.js`). Kody w trzeciej kolumnie zamieniane są na chipy w kolorze egzaminu z rejestru (`dane/egzaminy-rejestr.js`), z tekstem (skrót i pełna nazwa dla czytników) i linkiem do strony egzaminu. Poniżej 640 px tabela zamienia się w karty (wiersz = karta: „Z życia” nad „W stylu egzaminu”, chipy na dole), bez przewijania w poziomie. W druku (`css/print.css`) sekcja zostaje zwykłą tabelą.
 - **Walidacja:** `node tools/waliduj-zycie.js` (część `npm run validate` i `npm run build`; te same reguły co część `zycie` w `docs/rozbudowa-v6/scripts/validate_v6.py`): dokładnie jedna sekcja na podstronę, miejsce w pliku, 3–4 wiersze po 3 kolumny, kursywa i nawias w kolumnie 1, `→ **odpowiedź**` w kolumnie 2, kody dozwolone dla poziomu. Ostrzega o tej samej odpowiedzi w jednej tabeli i o braku typu zadania na początku kolumny 2. Pełne sprawdzenie: `python3 docs/rozbudowa-v6/scripts/validate_v6.py . --only zycie`.
-- **Dodawanie lub zmiana:** edytuj sekcję w pliku `niezbednik/<poziom>/<podstrona>.md` (nie zmieniaj innych sekcji), potem `node tools/zbuduj-niezbednik.js` i zwiększ `?v=…` w `index.html`.
+- **Dodawanie lub zmiana:** edytuj sekcję w pliku `niezbednik/<poziom>/<podstrona>.md` (nie zmieniaj innych sekcji), potem `node tools/zbuduj-niezbednik.js` i uruchom `npm run wersja`.
 
 ## Pisanie: wzorcowe wypracowania z komentarzami (rozbudowa v6, etap 8)
 
@@ -201,7 +202,7 @@ Specyfikacja: `docs/rozbudowa-v6/spec/17-pisanie-wzorce-i-zwroty.md` (sekcje 1, 
 - **Widok:** na komputerze (≥ 1024 px) tekst w kolumnie ok. 66 znaków, komentarze w prawym marginesie na wysokości kotwic (przy kolizji przesuwają się w dół, cienka linia łączy je z kotwicą); na węższych ekranach kotwica ma numer, a dotknięcie rozwija komentarz pod akapitem (drugi raz zwija). Pasek filtrów typów (np. tylko „Łącznik”), „Ukryj komentarze”, legenda, pod tekstem „Dlaczego to działa” i tabela kryteriów z liczbą komentarzy. Klawiatura: Tab po kotwicach, Enter lub spacja pokazuje komentarz, Escape zwija; `aria-describedby` łączy kotwicę z komentarzem. Zaznaczanie tekstu otwiera menu Moich słów (`data-fc-selectable`). Druk: tekst z numerami i komentarze jako przypisy pod tekstem (`css/print.css`). Kod: `js/pisanie.js` (lista, dane) i `js/pisanie-wzorzec.js` (widok).
 - **Linki:** w trenerze pisania (E8, matury, B2, C1) zadanie z `modelNotes` ma przycisk „Wzorzec z komentarzami” (obok dotychczasowego pokazywania wzorca), a na stronach „Wypowiedź pisemna” i „Writing” egzaminów kod dodaje sekcję „Wzorce z komentarzami” (bez edycji plików `.md`).
 - **Walidacja:** `node tools/waliduj-wzorce.js` (część `npm run validate` i `npm run build`; te same reguły co część `wzorce` w `docs/rozbudowa-v6/scripts/validate_v6.py`): kotwica występuje w `model` dokładnie raz, ma 3–15 słów i nie nakłada się na inne; `type` i `criterion` z list; `note` do 220 znaków; liczba komentarzy w zakresie egzaminu; wszystkie typy w tekście; wzorce C1 mają 220–260 słów, a plik co najmniej 5. Pełne sprawdzenie: `python3 docs/rozbudowa-v6/scripts/validate_v6.py . --only wzorce`.
-- **Dodawanie wzorca lub komentarzy:** dopisz `model` (dla C1) i `modelNotes` w `pisanie.json` danego egzaminu, uruchom `npm run build` i zwiększ `?v=…` w `index.html`.
+- **Dodawanie wzorca lub komentarzy:** dopisz `model` (dla C1) i `modelNotes` w `pisanie.json` danego egzaminu, uruchom `npm run build` i uruchom `npm run wersja`.
 
 ## Pisanie: bank zwrotów (rozbudowa v6, etap 9)
 
@@ -213,7 +214,7 @@ Specyfikacja: `docs/rozbudowa-v6/spec/17-pisanie-wzorce-i-zwroty.md` (sekcja 2).
 - **Ulubione:** klucz `elm_phrases_v1` (tabela kluczy niżej), per profil, w eksporcie, imporcie, resecie i przy usunięciu profilu (`ELM.profileData.starredPhrases()`, `togglePhraseStar(id)`; limit 500).
 - **Trener pisania:** w trenerach wszystkich egzaminów (E8, matury, B2, C1) przycisk **Zwroty** otwiera panel (na komputerze z boku, na telefonie jako arkusz od dołu) ze zwrotami pasującymi do gatunku zadania i poziomu egzaminu (E8 i matura podstawowa: B1; matura rozszerzona i B2: B1–B2; C1: wszystkie). **Wstaw** wkłada zwrot w miejscu kursora (zastępuje zaznaczenie), fokus wraca do pola, a Ctrl+Z cofa wstawienie (`insertText`, awaryjnie `setRangeText`). Escape zamyka panel. Kod: `js/pisanie-zwroty.js`, `js/writing-trainer.js` (`cfg.examId`).
 - **Walidacja:** `node tools/waliduj-zwroty.js` (część `npm run validate` i `npm run build`; te same reguły co część `zwroty` w `docs/rozbudowa-v6/scripts/validate_v6.py`): min. 14 grup, 8–14 zwrotów w grupie, 140–180 razem, unikalne id i `en`, poprawne listy gatunków, poziomów i rejestrów.
-- **Dodawanie zwrotów:** dopisz je w `zwroty.json` (kolejny numer `<grupa>-NN`; nie zmieniaj istniejących id – to klucze ulubionych), uruchom `npm run build` i zwiększ `?v=…` w `index.html`.
+- **Dodawanie zwrotów:** dopisz je w `zwroty.json` (kolejny numer `<grupa>-NN`; nie zmieniaj istniejących id – to klucze ulubionych), uruchom `npm run build` i uruchom `npm run wersja`.
 
 ## Trener mówienia: matura ustna, B2 i trening E8 (rozbudowa v6, etap 10)
 
@@ -227,7 +228,7 @@ Specyfikacja: `docs/rozbudowa-v6/spec/18-trener-mowienia.md`. Jeden silnik (`js/
 - **Cały egzamin (matura i B2):** losuje po jednej karcie z każdej części, prowadzi przez nie po kolei z timerami i nagrywaniem, na końcu pokazuje odsłuch nagrań i samoocenę (zapis sesji z `full: true`).
 - **Samoocena:** kryteria z pliku (matura: realizacja zadania, zakres, poprawność, wymowa i płynność; E8: pełne zdania, powód lub przykład, płynność; B2 bez zmian), 1–5, historia sesji per profil.
 - **Walidacja:** `node tools/waliduj-mowienie.js` (część `npm run validate` i `npm run build`; te same reguły co część `mowienie` w `docs/rozbudowa-v6/scripts/validate_v6.py`): unikalne id, liczby elementów, długości opisów, minimalne pule, id w B2.
-- **Dodawanie kart:** dopisz karty w `mowienie.json` (unikalne `id`, nie zmieniaj istniejących – są kluczami w `seen`), uruchom `npm run build`, zwiększ `?v=…` w `index.html`.
+- **Dodawanie kart:** dopisz karty w `mowienie.json` (unikalne `id`, nie zmieniaj istniejących – są kluczami w `seen`), uruchom `npm run build`, uruchom `npm run wersja`.
 
 ## Paczka v6: spis adresów, kluczy i plików danych
 
@@ -251,14 +252,14 @@ Zbiorcza ściąga po kontroli końcowej (szczegóły: sekcje etapów powyżej i 
 | `elm_phrases_v1` | ulubione zwroty z banku zwrotów |
 | `elm_speaking_v1` (pola opcjonalne `seen`, `full`) | historia sesji mówienia, widziane karty (losowanie bez powtórek) |
 
-**Skrypty ładowane na żądanie** (`ELM.loadModule`, z tym samym `?v=` co skrypty startowe; nie ma ich w `index.html`): `js/pisanie-wzorzec.js`, `js/pisanie-zwroty.js` (po wejściu do widoku albo otwarciu panelu „Zwroty”), `js/recorder.js` i `js/speaking-trainer.js` (po wejściu do trenera mówienia), `niezbednik/test-poziomu-dane.js`. Nowy moduł widoku dopisuj tak samo, a nie do `index.html`.
+**Skrypty ładowane na żądanie** (`ELM.loadModule`, z tym samym `?v=` co skrypty startowe; nie ma ich w `index.html`): `js/pisanie-wzorzec.js`, `js/pisanie-zwroty.js` (po wejściu do widoku albo otwarciu panelu „Zwroty”), `js/recorder.js` i `js/speaking-trainer.js` (po wejściu do trenera mówienia), `niezbednik/test-poziomu-dane.js`. Wszystkie moduły widoków są w grupach w `js/trasy.js`.
 
 Fiszki „Moje słowa” leżą w stanie fiszek (`js/fiszki-store.js`) i są w eksporcie razem z nim. Nagrania z mikrofonu **nie są** nigdzie zapisywane.
 
 | Plik danych (źródło) | Generowany plik / ładowanie |
 |---|---|
 | `niezbednik/test-poziomu/pytania.json`, `niezbednik/testy-poziomow/<poziom>.json` | `test-poziomu-dane.js` i `testy-poziomow/<poziom>.js` (oba na żądanie po wejściu na test) |
-| `niezbednik/sciagi/<poziom>.md` | wbudowane w `niezbednik-dane.js` |
+| `niezbednik/sciagi/<poziom>.md` | wbudowane w `niezbednik/tresci/<poziom>.js` |
 | `dane/fiszki/*.json` | `dane/fiszki/talie/*.js` (na żądanie, po wejściu do talii) |
 | `niezbednik/*/trening/pisanie.json` (`modelNotes`) | `niezbednik/<egzamin>-dane.js` (na żądanie po wejściu do egzaminu) |
 | `dane/pisanie/zwroty.json` | `dane/pisanie/zwroty-dane.js` (na żądanie po wejściu do banku lub panelu) |
@@ -457,7 +458,7 @@ Specyfikacje: [docs/rozbudowa-v2/](docs/rozbudowa-v2/00-CZYTAJ-TO.md).
 1. Wrzuć plik `cwiczenia/tematy/<id>.json` (format: spec 01, sekcja 2; id zadań unikalne w całym banku).
 2. Dopisz `<id>` do listy tematu w `dane/cwiczenia-tematy.json`.
 3. Uruchom `npm run build`. Walidator (`npm run validate`, `tools/waliduj-cwiczenia.js`) zatrzyma budowanie przy błędzie w danych.
-4. Zwiększ `?v=…` w `index.html`.
+4. Uruchom `npm run wersja`.
 
 Python z paczki (`scripts/validate_exercises.py`) sprawdza to samo i można go uruchomić osobno: `python scripts/validate_exercises.py .`.
 
@@ -466,8 +467,11 @@ Python z paczki (`scripts/validate_exercises.py`) sprawdza to samo i można go u
 ```
 english-levels-map/
 ├─ index.html            szkielet strony, skrypt motywu w <head>, kolejność ładowania skryptów
+├─ sw.js, manifest.webmanifest   działanie bez internetu i aplikacja na ekranie głównym
 ├─ css/style.css         wygląd; design tokens (jasny / ciemny) na początku pliku
 ├─ js/
+│  ├─ trasy.js           mapa: adres → widok → pliki; wczytywanie na żądanie
+│  ├─ pwa.js             rejestracja sw.js i komunikat o nowej wersji
 │  ├─ utils.js           tworzenie DOM bez innerHTML, **pogrubienie**, id, daty
 │  ├─ theme.js           przycisk motywu, zapis elm_theme_v1, reakcja na zmianę systemu
 │  ├─ learning.js        czysta logika (bez DOM): today(), powtórki, seria, algorytm testu
@@ -538,7 +542,8 @@ niezbednik/certyfikat-c1/
 ├─ cwiczenia/*.json     19 zestawów Use of English (Part 1–4)
 ├─ trening/pisanie.json, trening/speaking.json   dane trenerów
 └─ powiazania.json      ramki „Na egzaminie C1” na podstronach poziomów
-niezbednik/certyfikat-c1-dane.js   GENEROWANY (ELM.C1), ten sam skrypt co niezbednik-dane.js
+niezbednik/certyfikat-c1-dane.js   GENEROWANY (ELM.C1: manifest i powiązania, przy starcie), ten sam skrypt co niezbednik-dane.js
+niezbednik/certyfikat-c1-tresc.js  GENEROWANY: strony, zestawy i trenery (na żądanie)
 ```
 
 | Adres | Widok | Kod |
@@ -554,7 +559,7 @@ niezbednik/certyfikat-c1-dane.js   GENEROWANY (ELM.C1), ten sam skrypt co niezbe
 - **Ocenianie Part 4** jak w Cambridge: 3–6 słów (skróty `n't`, `'s`, `'re`, `'ve`, `'d`, `'ll`, `'m` liczą się jako dwa słowa), słowo kluczowe bez zmian i po 1 pkt za każdą część z `parts` (druga część musi stać po pierwszej). Odpowiedzi są normalizowane: wielkie litery, `’` → `'`, bez interpunkcji poza apostrofem, pojedyncze spacje.
 - **Zapis w przeglądarce** (klucz `elm_c1_v1`, w `try/catch`, więc bez dostępu działa do zamknięcia karty): data egzaminu, najlepszy wynik każdego zestawu, szkice Writing i zaznaczenia list zadań. Te dane są wspólne dla wszystkich profili, trafiają do eksportu i importu (część `c1` kopii), ale nie są kasowane przez „Resetuj dane”.
 - **Bez materiałów Cambridge:** oryginalne arkusze, PDF-y i nagrania nie trafiają do repozytorium (blokuje je `.gitignore`). Strony linkują do oficjalnych materiałów.
-- **Zmiana treści:** edytuj pliki w `niezbednik/certyfikat-c1/`, uruchom `node tools/zbuduj-niezbednik.js` i zwiększ `?v=…` w `index.html`.
+- **Zmiana treści:** edytuj pliki w `niezbednik/certyfikat-c1/`, uruchom `node tools/zbuduj-niezbednik.js` i uruchom `npm run wersja`.
 
 ## Podstrony „Niezbędnika” (folder `niezbednik/`)
 
@@ -564,8 +569,9 @@ niezbednik/
 ├─ a1/ … c2/*.md         podstrony punktów (frontmatter: id, level, category, order, title, summary)
 ├─ podsumowania/<poziom>.md   podsumowanie wyświetlane pod listą poziomu
 ├─ strona-glowna.md      treść strony głównej
-└─ niezbednik-dane.js    GENEROWANY: wszystkie powyższe .md w jednym pliku JS
-tools/zbuduj-niezbednik.js   skrypt, który tworzy niezbednik-dane.js
+├─ niezbednik-dane.js    GENEROWANY, przy starcie: indeks, podsumowania, strona główna
+└─ tresci/<poziom>.js    GENEROWANE, na żądanie: podstrony i ściąga poziomu
+tools/zbuduj-niezbednik.js   skrypt, który tworzy niezbednik-dane.js i tresci/
 ```
 
 - **Adresy** (routing przez `#`, bo strona działa z dysku `file://` i na GitHub Pages bez serwera):
@@ -584,11 +590,13 @@ tools/zbuduj-niezbednik.js   skrypt, który tworzy niezbednik-dane.js
 
 1. Zmień pliki w `niezbednik/<poziom>/` i upewnij się, że są wpisane w `niezbednik/index.json`.
 2. Uruchom `node tools/zbuduj-niezbednik.js`.
-3. Zwiększ numer `?v=…` w `index.html`, zrób commit i push.
+3. Uruchom `npm run wersja`, zrób commit i push.
 
 ## Jak rozbudować
 
-**Po każdej zmianie plików JS/CSS** zwiększ numer `?v=…` przy wszystkich `<script>` i `<link>` w `index.html`. GitHub Pages pozwala przeglądarkom trzymać pliki w pamięci podręcznej do 10 minut, a bez nowego numeru mogłyby załadować mieszankę starych i nowych plików.
+**Przed każdą publikacją zmian** (JS, CSS, treści, `index.html`) uruchom `npm run wersja`. Skrypt podbija jeden wspólny numer w `index.html` (`?v=…`) i w `sw.js`. Bez tego osoby, które już były na stronie, dalej widzą starą wersję zapisaną na urządzeniu. `npm test` sprawdza, czy numer jest wszędzie ten sam.
+
+**Nowy moduł widoku** dopisz w `js/trasy.js` (grupa plików, trasa i plan), a nie w `index.html`.
 
 **Zmiana listy umiejętności dla wszystkich:** edycja treści w aplikacji została usunięta, więc listę zmienia się w kodzie: w `js/base-content.js` popraw obiekt po `window.ELM.BASE_CONTENT =`. Nowa baza wczyta się w przeglądarkach, które nie mają własnych zapisanych treści. Pozostali dostaną ją po „Resetuj dane” (albo po imporcie pliku z nową treścią). Usunięcie `<script src="js/base-content.js">` z `index.html` przywraca start od pustego szkieletu.
 
