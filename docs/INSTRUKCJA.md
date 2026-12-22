@@ -57,7 +57,71 @@ W pasku bocznym, pod poziomami, jest zakładka **Certyfikat C1** do przygotowani
 
 Na podstronach poziomów, które często wracają na egzaminie, pojawia się ramka **Na egzaminie C1** z linkami do ćwiczeń.
 
-## 3. Kopie zapasowe (menu profilu → Dane)
+## 3. Zadania dla uczniów
+
+Zadajesz pracę z materiałów aplikacji i zbierasz wyniki bez zakładania kont. Całe zadanie jest zapisane w linku, a wynik w kodzie, który uczeń wysyła Ci w wiadomości.
+
+> **Nie wystawiaj ocen na podstawie tych wyników.** Aplikacja nie ma serwera, więc uczeń może podrobić kod albo podać cudzy. Wyniki pokazują, nad czym warto popracować na lekcji.
+
+### Jak utworzyć zadanie
+Twórz zadania na opublikowanej stronie w internecie (rozdział 7). Link utworzony na stronie uruchomionej lokalnie pod adresem `localhost` otworzy się tylko na Twoim komputerze.
+
+1. Kliknij przycisk profilu w prawym górnym rogu i wybierz **Dla nauczyciela**. Profil nie jest do tego potrzebny.
+2. Wpisz **tytuł**. Jest częścią linku, więc nie podawaj w nim danych uczniów.
+3. Jeśli chcesz, ustaw **termin** i **próg zaliczenia** w procentach. Próg dotyczy każdego zestawu, quizu i talii osobno, a liczy się najlepszy wynik ucznia.
+4. Znajdź materiały wyszukiwarką albo filtrami i kliknij je, żeby dodać. Zadanie może mieć do 20 elementów: lekcje, zestawy, Use of English, quizy i talie fiszek.
+5. Strzałkami ustaw kolejność.
+6. Kliknij **Skopiuj link** i wyślij go klasie albo pokaż **kod QR** (kliknięcie go powiększa).
+
+**Zobacz jako uczeń** otwiera podgląd. Postęp w podglądzie nie zapisuje się w Twoim profilu.
+
+Zachowaj link, jeśli chcesz wrócić do zadania. Aplikacja nie przechowuje listy Twoich zadań. Żeby coś zmienić, wklej link w części **Zmień zadanie, które już masz**. Po zmianie powstaje nowy link, a wyniki ze starego trafią do osobnej tabeli.
+
+### Co widzi uczeń
+- Po otwarciu linku: listę kroków, termin, próg i swój postęp.
+- Z profilem postęp się zapisuje, a zadanie pojawia się na stronie **Dziś**. Wszystkie zadania są w menu profilu → **Zadania od nauczyciela**.
+- Bez profilu też można pracować, ale postęp znika po zamknięciu albo odświeżeniu strony. Przycisk **Zapisz w profilu** go zachowuje.
+- Lekcję uczeń sam oznacza jako przeczytaną. Pozostałe kroki sprawdza aplikacja.
+- Talia ma do 20 kart w jednej próbie. Kolejne próby zaczynają od kart, których jeszcze nie było.
+
+### Jak uczeń oddaje zadanie
+1. Na dole strony zadania wpisuje **pseudonim**. Ustalcie go wcześniej, na przykład numer z dziennika albo wymyślone słowo, bez imienia i nazwiska.
+2. Klika **Skopiuj wynik dla nauczyciela**.
+3. Wkleja skopiowany tekst w wiadomości do Ciebie. Musi wysłać go w całości, razem z kodem zaczynającym się od `W1.`
+
+Można oddać niedokończone zadanie i oddawać je ponownie po kolejnych próbach.
+
+### Jak zebrać wyniki
+1. Wejdź w **Dla nauczyciela → Wyniki klasy**.
+2. Wklej wiadomości od uczniów, najlepiej wszystkie naraz (do 200 kodów). Aplikacja sama znajdzie kody w tekście.
+3. Kliknij **Pokaż wyniki**. Zobaczysz:
+   - tabelę klasy: zrobione kroki, średni wynik, liczbę prób, dzień ostatniej pracy i wynik każdego kroku,
+   - tematy z największą liczbą błędów,
+   - najtrudniejsze pytania.
+4. **Pobierz CSV** zapisuje tabelę do pliku, który otworzysz w Excelu lub Arkuszach Google.
+
+Wyniki znikają po zamknięciu strony. Kody z różnych zadań trafiają do osobnych tabel. Gdy ten sam pseudonim pojawia się dwa razy, tabela pokazuje oba wyniki i to zaznacza.
+
+### Tryb lekcji (rzutnik)
+Przycisk **Tryb lekcji** pokazuje zadanie na cały ekran, dużym tekstem, po jednym pytaniu lub fragmencie lekcji. Nic nie zapisuje się w profilu.
+
+| Klawisz | Co robi |
+|---|---|
+| **Spacja**, **Enter** albo **Page Down** | odsłania odpowiedź, a potem przechodzi dalej (działa też większość pilotów do prezentacji) |
+| **→** | dalej bez odsłaniania |
+| **←** albo **Page Up** | wstecz |
+| **+** i **−** | większy i mniejszy tekst |
+| **F** | pełny ekran |
+| **Esc** | zamyka pełny ekran, a naciśnięty ponownie kończy lekcję |
+
+Klikając tytuł na pierwszym slajdzie, przejdziesz od razu do wybranej części.
+
+### Gdy coś nie działa
+- **„Kod jest uszkodzony albo skopiowany tylko w części”:** uczeń nie skopiował całości. Poproś o ponowne skopiowanie wyniku.
+- **„Ten element nie istnieje w tej wersji aplikacji”:** materiał usunięto albo uczeń ma starą wersję strony. Niech ją odświeży. Taki krok nie liczy się do postępu.
+- **„Ten kod pochodzi z innej wersji aplikacji”:** odśwież stronę i spróbuj ponownie.
+
+## 4. Kopie zapasowe (menu profilu → Dane)
 
 > **Dane zapisują się tylko w tej przeglądarce na tym urządzeniu.** Wyczyszczenie danych przeglądarki, inna przeglądarka albo inny komputer oznaczają brak profili i postępu. Dlatego **rób eksport co jakiś czas**.
 
@@ -69,7 +133,7 @@ Na podstronach poziomów, które często wracają na egzaminie, pojawia się ram
 
 Przechowuj pliki kopii w bezpiecznym miejscu, np. na dysku w chmurze albo na pendrivie.
 
-## 4. Przenoszenie danych na inny komputer lub do innej przeglądarki
+## 5. Przenoszenie danych na inny komputer lub do innej przeglądarki
 
 1. Na starym komputerze: menu profilu → **Dane → Eksportuj dane**.
 2. Skopiuj plik `.json` na nowy komputer.
@@ -77,12 +141,12 @@ Przechowuj pliki kopii w bezpiecznym miejscu, np. na dysku w chmurze albo na pen
 
 Profile i postęp są zapisane w przeglądarce, w której je zaznaczasz. Jeśli uczniowie korzystają z własnych komputerów, każdy ma u siebie osobny zestaw profili.
 
-## 5. Gdy coś pójdzie nie tak
+## 6. Gdy coś pójdzie nie tak
 
 - Jeśli zapisane dane są uszkodzone, strona pokaże komunikat z przyciskiem importu kopii. Wybierz ostatni plik eksportu.
 - Jeśli pojawi się ostrzeżenie, że pamięć przeglądarki jest niedostępna (np. w trybie prywatnym), zmiany nie będą zapisywane. Otwórz stronę w zwykłym oknie przeglądarki.
 
-## 6. Publikacja na GitHub Pages
+## 7. Publikacja na GitHub Pages
 
 Dzięki temu strona będzie dostępna pod adresem internetowym, np. `https://twoja-nazwa.github.io/english-levels-map/`.
 

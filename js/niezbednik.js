@@ -205,6 +205,8 @@ window.ELM = window.ELM || {};
     view.appendChild(ELM.pliki.slot(["silnik", "profil"], function () { return ELM.exercises.topicSection(found.item.id); })); // „profil”: błędy z zadań dostają od razu kartę
     const szBar = ELM.pliki.slot("profil", function () { return ELM.szlak.barFor(String(found.item.file).replace(/\.md$/, "")); }); // „Przystanek N z M” (Szlak)
     if (szBar) view.appendChild(szBar);
+    const taskBar = ELM.zadania ? ELM.zadania.pageBar(found.item.id) : null; // lekcja otwarta z zadania od nauczyciela
+    if (taskBar) view.appendChild(taskBar);
     view.appendChild(topicNav(found));
     document.title = (doc.meta.title || found.item.label) + " · English Levels Map";
     if (ELM.profileData) ELM.profileData.setLastPage(location.hash, found.level + " · " + (doc.meta.title || found.item.label));
