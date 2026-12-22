@@ -1,0 +1,31 @@
+{
+  "0-poczatek": {
+    "start (#/)": {
+      "lcp": 5972,
+      "fcp": 1924,
+      "cls": 0.002,
+      "zadania": 72,
+      "kb": 849,
+      "zadaniaRazem": 76,
+      "kbRazem": 924
+    },
+    "#/dzis z profilem": {
+      "lcp": 6144,
+      "fcp": 1884,
+      "cls": 0.002,
+      "zadania": 76,
+      "kb": 947,
+      "zadaniaRazem": 79,
+      "kbRazem": 964
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 5828,
+      "fcp": 1856,
+      "cls": 0.002,
+      "zadania": 73,
+      "kb": 852,
+      "zadaniaRazem": 77,
+      "kbRazem": 928
+    }
+  }
+}
