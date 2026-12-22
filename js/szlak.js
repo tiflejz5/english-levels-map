@@ -441,7 +441,7 @@ window.ELM = window.ELM || {};
     const cat = isReview ? null : stopCat(n.stop);
     const label = (isReview ? "Powtórka: " : "") + n.stop.title + ". " + (isReview ? "" : positionText(n) + ". ") + STATUS_TEXT[st] + (n.via === "start" ? " testem poziomu" : "") + ".";
     const icon = st === "done" ? "check" : isReview ? "rotate-ccw" : (st === "skipped" ? "arrow-right" : CAT_ICON[cat]);
-    return el("li", { class: "sz-node is-" + st + (isReview ? " is-review" : ""), style: "left:" + geo.x.toFixed(1) + "%;top:" + geo.y + "px", "data-stop": n.id }, [
+    return el("li", { class: "sz-node is-" + st + (isReview ? " is-review" : ""), style: "left:" + geo.x.toFixed(1) + "%;top:" + geo.y + "px", "data-stop": n.id, "data-page": n.stop.page ? pageHref(n.stop) : null }, [
       el("button", { type: "button", class: "sz-btn", "aria-label": label, "aria-haspopup": isReview ? "dialog" : null, onclick: function () { goStop(n.id); } }, [
         el("span", { class: "sz-circle", "aria-hidden": "true" }, ELM.icon(icon, { size: st === "done" ? 24 : 22 })),
         el("span", { class: "sz-title", "aria-hidden": "true", text: isReview ? "Powtórka" : n.stop.title })
@@ -534,6 +534,8 @@ window.ELM = window.ELM || {};
     return el("section", { class: cls, "aria-labelledby": "sz-l-" + level }, inner);
   }
 
+  let lastCurrent; // bieżący przystanek przy poprzednim rysowaniu (w tej wizycie)
+
   /** Pierwsze uruchomienie (nowy profil bez wybranego punktu startu i bez testu). */
   function firstRun() {
     return el("section", { class: "card sz-first", "aria-labelledby": "sz-first-title" }, [
@@ -589,15 +591,18 @@ window.ELM = window.ELM || {};
     ELM.SZLAK.levels.forEach(function (lv) { view.appendChild(levelSection(tr, lv, curLevel)); });
 
     if (opts.keepScroll) U.setScroll(scroll);
-    else {
+    else if (ELM.motion && ELM.motion.direction() === "back" && lastCurrent === (cur && cur.id)) {
+      // powrót z tematu: Szlak zostaje tam, gdzie był (js/motion.js, placeView)
+    } else {
+      view.dataset.ownScroll = "1";
       const here = cur ? view.querySelector('[data-stop="' + cur.id + '"]') : null;
       if (here) {
-        const reduce = ELM.reducedMotion && ELM.reducedMotion();
         const details = here.closest("details");
         if (details) details.open = true;
-        requestAnimationFrame(function () { here.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); });
+        here.scrollIntoView({ block: "center", behavior: "auto" });
       } else U.setScroll(0);
     }
+    lastCurrent = cur && cur.id;
     if (route.open) {
       history.replaceState(null, "", HASH); // adres wraca do #/szlak, odświeżenie nie otwiera arkusza ponownie
       goStop(route.open);

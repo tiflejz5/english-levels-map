@@ -306,30 +306,35 @@ window.ELM = window.ELM || {};
   function onRoute() {
     if (!state.content) return;
     flushSave();
-    const previous = state.view;
-    const previousHash = state.lastHash;
-    if (previous === "level") state.listScroll = U.getScroll();
+    if (state.view === "level") state.listScroll = U.getScroll(); // od razu: rysowanie może poczekać klatkę na przejście
     setNavOpen(false);
     if (ELM.sidebar) ELM.sidebar.afterNavigate();
-    if (ELM.motion) ELM.motion.cleanup(); // animacje poprzedniej strony (GSAP) sprzątamy
-    applyRoute();
-    syncSection();
-    document.documentElement.classList.remove("focus-mode"); // tryb skupienia trenera kończy się przy zmianie strony
-    state.lastHash = location.hash;
-    if (state.view === "journal" && previousHash !== location.hash) ELM.journal.onEnter(state.toolRoute);
-    if (state.view === "leveltest" && previousHash !== location.hash) ELM.levelTest.onEnter();
-    if (state.view === "exercises" && previousHash !== location.hash) ELM.exercises.onEnter(state.toolRoute);
-    saveUI();
-    if (state.view !== "page") document.title = "English Levels Map (A1–C2)";
-    if (state.view === "level" && previous === "page") {
-      renderAll({ scrollTop: state.listScroll }); // powrót z podstrony: to samo miejsce listy
-    } else {
-      renderAll({ resetScroll: true });
+    if (ELM.motion && ELM.motion.navigate) ELM.motion.navigate(enter, playViewEnter);
+    else { enter(); playViewEnter(); }
+
+    /** Odczytuje najnowszy adres i rysuje widok (wywołuje js/motion.js, zwykle wewnątrz przejścia). */
+    function enter() {
+      const previous = state.view;
+      const previousHash = state.lastHash;
+      if (ELM.motion) ELM.motion.cleanup(); // animacje poprzedniej strony (GSAP) sprzątamy
+      applyRoute();
+      syncSection();
+      document.documentElement.classList.remove("focus-mode"); // tryb skupienia trenera kończy się przy zmianie strony
+      state.lastHash = location.hash;
+      if (state.view === "journal" && previousHash !== location.hash) ELM.journal.onEnter(state.toolRoute);
+      if (state.view === "leveltest" && previousHash !== location.hash) ELM.levelTest.onEnter();
+      if (state.view === "exercises" && previousHash !== location.hash) ELM.exercises.onEnter(state.toolRoute);
+      saveUI();
+      if (state.view !== "page") document.title = "English Levels Map (A1–C2)";
+      if (state.view === "level" && previous === "page") {
+        renderAll({ scrollTop: state.listScroll }); // powrót z podstrony: to samo miejsce listy
+      } else {
+        renderAll({ resetScroll: true });
+      }
     }
-    playViewEnter();
   }
 
-  /** Krótka animacja wejścia treści po zmianie strony (CSS: .view-enter). */
+  /** Krótka animacja wejścia treści, gdy przeglądarka nie zna View Transitions (CSS: .view-enter). */
   function playViewEnter() {
     const view = document.getElementById("view");
     if (!view) return;

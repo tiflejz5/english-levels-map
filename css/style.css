@@ -4499,3 +4499,30 @@ html.focus-mode .site-footer { display: none; }
 }
 @media (max-width: 379px) { .topbar-brand .logo-word { display: none; } }
 @media print { .tabbar { display: none !important; } }
+
+/* ===================== v10 WYGLĄD: przejścia między widokami (js/motion.js, DESIGN.md 4.1) ===================== */
+/* Rusza się tylko treść (root); paski, panel i toast mają własne nazwy, więc stoją w miejscu nad nią.
+   pointer-events: none — kliknięcia w trakcie przejścia trafiają w nową stronę. */
+html[data-vt] .topbar { view-transition-name: elm-topbar; }
+html[data-vt] .tabbar { view-transition-name: elm-tabbar; }
+html[data-vt] .sb-panel { view-transition-name: elm-panel; }
+html[data-vt] .toast-region { view-transition-name: elm-toast; }
+html[data-vt] .is-vt-title { width: fit-content; max-width: 100%; background: none; }
+#view h1[tabindex="-1"]:focus { outline: none; }
+html[data-vt]::view-transition { background: var(--bg); pointer-events: none; }
+html[data-vt]::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: var(--ease-out); }
+html[data-vt]::view-transition-old(root) { animation: vt-out 120ms var(--ease-out) both; mix-blend-mode: normal; }
+html[data-vt]::view-transition-new(root) { animation: vt-in 260ms var(--ease-out) both; mix-blend-mode: normal; }
+html[data-vt="forward"] { --vt-x: 28px; }
+html[data-vt="back"] { --vt-x: -28px; }
+html[data-vt="tab"] { --vt-y: 8px; }
+@keyframes vt-out { to { opacity: 0; transform: translate(calc(var(--vt-x, 0px) * -0.5), 0); } }
+@keyframes vt-in { from { opacity: 0; transform: translate(var(--vt-x, 0px), var(--vt-y, 0px)); } }
+html[data-vt]::view-transition-group(elm-topbar), html[data-vt]::view-transition-group(elm-tabbar),
+html[data-vt]::view-transition-group(elm-panel), html[data-vt]::view-transition-group(elm-toast) { animation: none; }
+html[data-vt]::view-transition-old(elm-topbar), html[data-vt]::view-transition-old(elm-tabbar),
+html[data-vt]::view-transition-old(elm-panel), html[data-vt]::view-transition-old(elm-toast) { display: none; }
+html[data-vt]::view-transition-new(elm-topbar), html[data-vt]::view-transition-new(elm-tabbar),
+html[data-vt]::view-transition-new(elm-panel), html[data-vt]::view-transition-new(elm-toast) { animation: none; }
+/* Tytuł tematu: podpis przystanku albo wiersz listy przechodzi w nagłówek lekcji (bez rozciągania liter) */
+html[data-vt]::view-transition-old(elm-title), html[data-vt]::view-transition-new(elm-title) { width: auto; height: 100%; object-fit: contain; object-position: left top; animation-duration: 200ms; }
