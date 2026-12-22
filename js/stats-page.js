@@ -189,9 +189,12 @@ window.ELM = window.ELM || {};
         }))
       ])))
     ]);
+    // Na wąskim ekranie wykres się przewija: na starcie widać najnowsze tygodnie, nie najstarsze
+    const wrap = el("div", { class: "st-chart-wrap" }, chart);
+    requestAnimationFrame(function () { wrap.scrollLeft = wrap.scrollWidth; });
     return tile("Trend z 12 tygodni", "st-trend", [
-      el("p", { class: "tool-note", text: "Trafność w kolejnych tygodniach. Pod kolumną liczba prób (n) – jaśniejsza kolumna to mniej niż 5 prób, więc wynik jest tylko orientacyjny." }),
-      el("div", { class: "st-chart-wrap" }, chart),
+      el("p", { class: "tool-note", text: "Trafność w kolejnych tygodniach. Pod kolumną liczba prób (n). Jaśniejsza kolumna to mniej niż 5 prób, więc wynik jest tylko orientacyjny." }),
+      wrap,
       table
     ], "st-wide");
   }

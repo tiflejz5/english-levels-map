@@ -509,6 +509,13 @@ window.ELM = window.ELM || {};
     ]);
   }
 
+  let toFill = []; // zwinięte krainy bez przystanków, uzupełniane w wolnych chwilach
+  function once(fn) { let done = false; return function () { if (!done) { done = true; fn(); } }; }
+  function fillLater() {
+    const list = toFill, idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
+    const next = function () { if (list !== toFill || !list.length) return; list.shift()(); idle(next); };
+    if (list.length) idle(next);
+  }
   function levelSection(tr, lv, curLevel) {
     const level = lv.level;
     const p = SL().levelProgress(tr, level);
@@ -540,17 +547,23 @@ window.ELM = window.ELM || {};
       return { unit: u, nodes: nodes, offset: from, from: from ? joint(from) : null, to: joint(to) };
     });
     parts[parts.length - 1].to = 50;
-    const ground = el("div", { class: "sz-ground kraina-grunt" }, parts.map(function (x) { return unitBlock(tr, x.unit, x.nodes, x.offset, name, x.from, x.to); }).concat([
+    const ground = el("div", { class: "sz-ground kraina-grunt" });
+    // Zwinięta kraina dostaje przystanki dopiero w wolnej chwili albo przy otwarciu: start Szlaku rysuje tylko to, co widać
+    const fill = once(function () {
+      groundParts().forEach(function (n) { ground.appendChild(n); });
+      ELM.sceny.podloze(ground, level);
+    });
+    const groundParts = function () { return parts.map(function (x) { return unitBlock(tr, x.unit, x.nodes, x.offset, name, x.from, x.to); }).concat([
       el("a", { class: "sz-end", href: lv.finalTest }, [
         el("span", { class: "sz-end-mark", "aria-hidden": "true" }),
         el("span", { class: "sz-title", text: "Koniec krainy: test " + level })
       ]),
       branchList(level, lv),
       el("p", { class: "sz-ground-links" }, el("a", { href: ELM.app.levelHash(level) }, "Lista umiejętności " + level))
-    ]));
-    ELM.sceny.podloze(ground, level);
+    ]).filter(Boolean); };
     const cls = "sz-level lvl-" + level + (skipped ? " is-skipped" : "") + (isCur ? " is-current" : "");
     const box = el("details", { class: cls, "aria-labelledby": "sz-l-" + level, "data-level": level }, [head, ground]);
+    if (open || isCur) fill(); else { toFill.push(fill); box.addEventListener("toggle", fill); }
     box.open = open;
     return box;
   }
@@ -719,6 +732,7 @@ window.ELM = window.ELM || {};
     const curLevel = cur ? cur.level : null;
     const profile = ELM.app.getActiveProfile().id, before = seen[profile], moved = before !== (cur && cur.id);
     const beforeNode = moved && before ? nodeById(tr, before) : null;
+    toFill = [];
     drawFrom = beforeNode && beforeNode.status === "done" ? before : null;
     view.appendChild(el("div", { class: "sz-layout" }, [
       el("div", { class: "sz-lands" }, ELM.SZLAK.levels.map(function (lv) { return levelSection(tr, lv, curLevel); })),
@@ -734,8 +748,10 @@ window.ELM = window.ELM || {};
       // powrót z tematu: Szlak zostaje tam, gdzie był (js/motion.js, placeView)
     } else {
       view.dataset.ownScroll = "1";
-      placeStart(here);
+      // Pierwsza wizyta zaczyna się od pytania „Od czego zaczynamy?”, więc ekran zostaje na górze
+      if (view.querySelector(".sz-first")) U.setScroll(0); else placeStart(here);
     }
+    fillLater();
     watchHeads(view);
     drawFrom = null;
     seen[profile] = cur && cur.id;
