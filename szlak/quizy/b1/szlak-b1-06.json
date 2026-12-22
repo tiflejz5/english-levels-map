@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-06",
+  "topic": "b1-czasy-wybor-formy-przyszlej",
+  "level": "B1",
+  "title": "Przystanek: Wybór formy przyszłej",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-06-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "A: This suitcase is really heavy!\nB: Wait, I ___ you with it.",
+      "options": [
+        "will to help",
+        "am help",
+        "help",
+        "will help"
+      ],
+      "correct": 3,
+      "explanation": "Decyzja w chwili mówienia: will + forma podstawowa bez to. Polskie „pomogę” to nie Present Simple."
+    },
+    {
+      "id": "szlak-b1-06-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I can't come to practice on Thursday. We ___ dinner with my aunt. She's booked a table.",
+      "options": [
+        "had",
+        "will having",
+        "are having",
+        "are have"
+      ],
+      "correct": 2,
+      "explanation": "Umówiony plan (stolik już zarezerwowany): Present Continuous, czyli are + -ing."
+    },
+    {
+      "id": "szlak-b1-06-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I'll send you the photos as soon as I ___ home.",
+      "options": [
+        "get",
+        "will get",
+        "am getting",
+        "am going to get"
+      ],
+      "correct": 0,
+      "explanation": "Po as soon as, when i after mówimy o przyszłości w Present Simple, bez will."
+    },
+    {
+      "id": "szlak-b1-06-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Look at that little boy on the wall! He ___!",
+      "options": [
+        "will to fall",
+        "is going fall",
+        "goes to fall",
+        "is going to fall"
+      ],
+      "correct": 3,
+      "explanation": "Widać, co się zaraz stanie, więc be going to + forma podstawowa."
+    }
+  ]
+}

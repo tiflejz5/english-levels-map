@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-16",
+  "topic": "b1-gramatyka-strona-bierna",
+  "level": "B1",
+  "title": "Przystanek: Strona bierna i środowisko",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-16-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "This bridge ___ in 1965.",
+      "options": [
+        "has built",
+        "was built",
+        "is built",
+        "built"
+      ],
+      "correct": 1,
+      "explanation": "Most został zbudowany: was + 3. forma (built)."
+    },
+    {
+      "id": "szlak-b1-16-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Smartphones ___ by millions of people every day.",
+      "options": [
+        "are used",
+        "are using",
+        "use",
+        "is used"
+      ],
+      "correct": 0,
+      "explanation": "Strona bierna w Present Simple: are + 3. forma. Smartphones to liczba mnoga."
+    },
+    {
+      "id": "szlak-b1-16-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "The school trip ___ because of the storm. We're all really disappointed.",
+      "options": [
+        "has cancelled",
+        "has been cancel",
+        "is been cancelled",
+        "has been cancelled"
+      ],
+      "correct": 3,
+      "explanation": "Strona bierna w Present Perfect: has been + 3. forma. Wycieczka sama niczego nie odwołała."
+    },
+    {
+      "id": "szlak-b1-16-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Don't throw that bottle away. Glass can ___.",
+      "options": [
+        "to be recycled",
+        "recycled",
+        "recycle",
+        "be recycled"
+      ],
+      "correct": 3,
+      "explanation": "Po can w stronie biernej: be + 3. forma, bez to. Szkło jest przetwarzane, samo nie przetwarza."
+    }
+  ]
+}

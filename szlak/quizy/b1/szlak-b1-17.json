@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-17",
+  "topic": "b1-gramatyka-mowa-zalezna",
+  "level": "B1",
+  "title": "Przystanek: Mowa zależna",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-17-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Julia ___ me that she was moving house.",
+      "options": [
+        "told",
+        "spoke",
+        "talked",
+        "said"
+      ],
+      "correct": 0,
+      "explanation": "Tell + osoba: told me. Po say nie stawiamy od razu osoby (said to me)."
+    },
+    {
+      "id": "szlak-b1-17-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "“I can't find my shoes.”\nBen said that he ___ find his shoes.",
+      "options": [
+        "couldn't",
+        "wouldn't",
+        "didn't can",
+        "couldn't to"
+      ],
+      "correct": 0,
+      "explanation": "W mowie zależnej can't zmienia się w couldn't + forma podstawowa bez to."
+    },
+    {
+      "id": "szlak-b1-17-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Our coach told us ___ late for the match.",
+      "options": [
+        "to don't be",
+        "not to be",
+        "not be",
+        "don't be"
+      ],
+      "correct": 1,
+      "explanation": "Zakaz lub prośba w mowie zależnej: told + osoba + not to + forma podstawowa."
+    },
+    {
+      "id": "szlak-b1-17-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "“I'll call you tomorrow.”\nZosia said that she ___ me the next day.",
+      "options": [
+        "would called",
+        "will call",
+        "calls",
+        "would call"
+      ],
+      "correct": 3,
+      "explanation": "Will cofa się do would, a tomorrow zmienia się w the next day."
+    }
+  ]
+}

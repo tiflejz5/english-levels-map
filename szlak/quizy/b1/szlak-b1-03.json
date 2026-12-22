@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-03",
+  "topic": "b1-czasy-past-perfect",
+  "level": "B1",
+  "title": "Przystanek: Past Perfect",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-03-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "When we got to the airport, we realised that we ___ our passports at home.",
+      "options": [
+        "had left",
+        "have left",
+        "leave",
+        "had leave"
+      ],
+      "correct": 0,
+      "explanation": "Paszporty zostały w domu wcześniej, niż to zauważyliśmy: had + 3. forma (left)."
+    },
+    {
+      "id": "szlak-b1-03-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Ola was excited on the boat trip because she ___ a whale before.",
+      "options": [
+        "has never seen",
+        "had never saw",
+        "never sees",
+        "had never seen"
+      ],
+      "correct": 3,
+      "explanation": "Doświadczenie do pewnego momentu w przeszłości: had never + 3. forma (seen). Saw to 2. forma."
+    },
+    {
+      "id": "szlak-b1-03-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "The teacher was angry last Monday because half the class ___ their homework.",
+      "options": [
+        "haven't did",
+        "not had done",
+        "hadn't did",
+        "hadn't done"
+      ],
+      "correct": 3,
+      "explanation": "Przeczenie w Past Perfect: hadn't + 3. forma (done). Not zawsze łączy się z had."
+    },
+    {
+      "id": "szlak-b1-03-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Last night I got home, ___ my coat and went straight to bed.",
+      "options": [
+        "had took off",
+        "took off",
+        "was taking off",
+        "have taken off"
+      ],
+      "correct": 1,
+      "explanation": "Zdarzenia idą po kolei (got, took off, went), więc wystarczy Past Simple."
+    }
+  ]
+}

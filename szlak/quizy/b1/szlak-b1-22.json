@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-22",
+  "topic": "b1-slownictwo",
+  "level": "B1",
+  "title": "Przystanek: Kolokacje i phrasal verbs",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-22-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Can you ___ me a favour and feed my cat this weekend?",
+      "options": [
+        "give",
+        "make",
+        "do",
+        "take"
+      ],
+      "correct": 2,
+      "explanation": "Wyświadczyć przysługę = do someone a favour."
+    },
+    {
+      "id": "szlak-b1-22-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I'm really looking forward ___ you at the festival.",
+      "options": [
+        "to seeing",
+        "seeing",
+        "to see",
+        "for seeing"
+      ],
+      "correct": 0,
+      "explanation": "Look forward to + -ing, bo to jest tu przyimkiem."
+    },
+    {
+      "id": "szlak-b1-22-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Sam ___ the job because the money was bad.",
+      "options": [
+        "turned off",
+        "turned up",
+        "turned down",
+        "turned on"
+      ],
+      "correct": 2,
+      "explanation": "Turn down an offer / a job = odrzucić. Turn off i turn on to wyłączyć i włączyć."
+    },
+    {
+      "id": "szlak-b1-22-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Please ___ attention. This part is really important.",
+      "options": [
+        "pay",
+        "put",
+        "make",
+        "do"
+      ],
+      "correct": 0,
+      "explanation": "Uważać, zwracać uwagę = pay attention."
+    }
+  ]
+}

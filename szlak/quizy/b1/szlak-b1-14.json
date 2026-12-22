@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-14",
+  "topic": "b1-slownictwo",
+  "level": "B1",
+  "title": "Przystanek: Łączniki",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-14-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "___ it was raining, we went for a long walk.",
+      "options": [
+        "But",
+        "Despite",
+        "Although",
+        "However"
+      ],
+      "correct": 2,
+      "explanation": "Although + całe zdanie = chociaż. Po despite stoi rzeczownik albo -ing: despite the rain."
+    },
+    {
+      "id": "szlak-b1-14-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "The flat is small. ___, it has a beautiful view.",
+      "options": [
+        "Despite",
+        "Because of",
+        "However",
+        "Although"
+      ],
+      "correct": 2,
+      "explanation": "However (jednak) zaczyna nowe zdanie i ma po sobie przecinek."
+    },
+    {
+      "id": "szlak-b1-14-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "The match was cancelled ___ heavy snow.",
+      "options": [
+        "because",
+        "because of",
+        "so",
+        "although"
+      ],
+      "correct": 1,
+      "explanation": "Because of + rzeczownik. Samo because łączy się z całym zdaniem: because it was snowing."
+    },
+    {
+      "id": "szlak-b1-14-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "You should do more sport. ___, it's good for your heart. Secondly, it helps you sleep.",
+      "options": [
+        "First of all",
+        "At first",
+        "In the end",
+        "At the first"
+      ],
+      "correct": 0,
+      "explanation": "„Po pierwsze” = First of all. At first znaczy „na początku, początkowo”."
+    }
+  ]
+}

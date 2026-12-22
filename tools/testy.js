@@ -1385,7 +1385,7 @@ console.log("\nSzlak: logika (spec v7 13)");
     umiem.e_a1_g06 = false;
     assert.strictEqual(SL.statusOf(stopOf("a1-02"), st, env).status, "open", "odznaczenie cofa zaliczenie");
   });
-  test("szlak stopStatus: zestaw ≥ 80% zalicza tylko przystanek bez quizu; skip = pominięty, nie zaliczony", function () {
+  test("szlak stopStatus: zestaw ≥ 80% zalicza przystanek bez quizu i z quizem; skip = pominięty, nie zaliczony", function () {
     reset();
     const st = SL.emptyState();
     setPct["a1-set-1"] = 79;
@@ -1393,7 +1393,11 @@ console.log("\nSzlak: logika (spec v7 13)");
     setPct["a1-set-1"] = 80;
     assert.deepStrictEqual(SL.statusOf(stopOf("a1-03"), st, env), { status: "done", via: "set" });
     const withQuiz = { id: "x", type: "lesson", items: ["e_x"], quiz: "q", set: "a1-set-1" };
-    assert.strictEqual(SL.statusOf(withQuiz, st, env).status, "open", "przystanek z quizem nie zalicza się zestawem");
+    assert.deepStrictEqual(SL.statusOf(withQuiz, st, env), { status: "done", via: "set" }, "dodanie quizu nie cofa zaliczenia zestawem");
+    st.stops.x = { done: false, via: "quiz", best: 1, at: "2026-11-12" };
+    assert.strictEqual(SL.statusOf(withQuiz, st, env).status, "done", "nieudany quiz nie cofa zaliczenia zestawem");
+    setPct["a1-set-1"] = 79;
+    assert.strictEqual(SL.statusOf(withQuiz, st, env).status, "open", "zestaw poniżej progu i quiz niezdany");
     st.stops["a1-02"] = { done: false, via: "skip", at: "2026-11-12" };
     assert.deepStrictEqual(SL.statusOf(stopOf("a1-02"), st, env), { status: "skipped", via: "skip" });
     umiem.e_a1_g05 = true; umiem.e_a1_g06 = true;

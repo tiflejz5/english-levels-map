@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-04",
+  "topic": "b1-funkcje-opowiadanie-historii",
+  "level": "B1",
+  "title": "Przystanek: Opowiadanie historii",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-04-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "We were walking in the forest when suddenly a deer ___ out in front of us.",
+      "options": [
+        "was running",
+        "run",
+        "ran",
+        "has run"
+      ],
+      "correct": 2,
+      "explanation": "Nagłe wydarzenie na tle dłuższej czynności: Past Simple. Run to czasownik nieregularny: run – ran – run."
+    },
+    {
+      "id": "szlak-b1-04-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "We missed two buses and lost the map, but ___ we got to the concert on time.",
+      "options": [
+        "in the end",
+        "to the end",
+        "on the end",
+        "at the end"
+      ],
+      "correct": 0,
+      "explanation": "„Ostatecznie, w końcu” to in the end. At the end (of…) znaczy „na końcu czegoś”."
+    },
+    {
+      "id": "szlak-b1-04-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "___ we were climbing the hill, it started to snow.",
+      "options": [
+        "Until",
+        "While",
+        "During",
+        "Meanwhile"
+      ],
+      "correct": 1,
+      "explanation": "While + zdanie (podczas gdy). Po during stoi rzeczownik: during the walk."
+    },
+    {
+      "id": "szlak-b1-04-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I dropped my phone in the lake. ___, my cousin got it out and it still worked.",
+      "options": [
+        "Unluckily",
+        "Lucky",
+        "Luckily",
+        "Unfortunately"
+      ],
+      "correct": 2,
+      "explanation": "„Na szczęście” to Luckily (przysłówek). Lucky to przymiotnik: a lucky day."
+    }
+  ]
+}

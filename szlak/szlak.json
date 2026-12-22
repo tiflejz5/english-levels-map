@@ -650,7 +650,8 @@
                 "e_b1_g01"
               ],
               "page": "b1/czasy-present-perfect-vs-past-simple",
-              "set": "b1-czasy-present-perfect-vs-past-simple-1"
+              "set": "b1-czasy-present-perfect-vs-past-simple-1",
+              "quiz": "szlak-b1-01"
             },
             {
               "id": "b1-02",
@@ -659,7 +660,8 @@
               "items": [
                 "e_b1_g02"
               ],
-              "page": "b1/czasy-present-perfect-continuous"
+              "page": "b1/czasy-present-perfect-continuous",
+              "quiz": "szlak-b1-02"
             },
             {
               "id": "b1-03",
@@ -668,7 +670,8 @@
               "items": [
                 "e_b1_g03"
               ],
-              "page": "b1/czasy-past-perfect"
+              "page": "b1/czasy-past-perfect",
+              "quiz": "szlak-b1-03"
             },
             {
               "id": "b1-04",
@@ -677,7 +680,8 @@
               "items": [
                 "e_b1_f03"
               ],
-              "page": "b1/funkcje-opowiadanie-historii"
+              "page": "b1/funkcje-opowiadanie-historii",
+              "quiz": "szlak-b1-04"
             },
             {
               "id": "b1-05",
@@ -688,7 +692,8 @@
                 "e_b1_v06"
               ],
               "page": "b1/czasy-used-to",
-              "set": "b1-czasy-used-to-1"
+              "set": "b1-czasy-used-to-1",
+              "quiz": "szlak-b1-05"
             },
             {
               "id": "b1-u1-powtorka",
@@ -717,7 +722,8 @@
                 "e_b1_g04"
               ],
               "page": "b1/czasy-wybor-formy-przyszlej",
-              "set": "b1-czasy-wybor-formy-przyszlej-1"
+              "set": "b1-czasy-wybor-formy-przyszlej-1",
+              "quiz": "szlak-b1-06"
             },
             {
               "id": "b1-07",
@@ -727,7 +733,8 @@
                 "e_b1_f04",
                 "e_b1_v02"
               ],
-              "page": "b1/funkcje-plany-marzenia"
+              "page": "b1/funkcje-plany-marzenia",
+              "quiz": "szlak-b1-07"
             },
             {
               "id": "b1-08",
@@ -737,7 +744,8 @@
                 "e_b1_g06"
               ],
               "page": "b1/gramatyka-conditionals-0-1-2",
-              "set": "b1-gramatyka-conditionals-0-1-2-1"
+              "set": "b1-gramatyka-conditionals-0-1-2-1",
+              "quiz": "szlak-b1-08"
             },
             {
               "id": "b1-09",
@@ -746,7 +754,8 @@
               "items": [
                 "e_b1_f05"
               ],
-              "page": "b1/funkcje-rady"
+              "page": "b1/funkcje-rady",
+              "quiz": "szlak-b1-09"
             },
             {
               "id": "b1-10",
@@ -755,7 +764,8 @@
               "items": [
                 "e_b1_g10"
               ],
-              "page": "b1/gramatyka-modalne-przypuszczenia"
+              "page": "b1/gramatyka-modalne-przypuszczenia",
+              "quiz": "szlak-b1-10"
             },
             {
               "id": "b1-u2-powtorka",
@@ -784,7 +794,8 @@
                 "e_b1_f01",
                 "e_b1_v03"
               ],
-              "page": "b1/funkcje-opinia"
+              "page": "b1/funkcje-opinia",
+              "quiz": "szlak-b1-11"
             },
             {
               "id": "b1-12",
@@ -793,7 +804,8 @@
               "items": [
                 "e_b1_f02"
               ],
-              "page": "b1/funkcje-zgoda-niezgoda"
+              "page": "b1/funkcje-zgoda-niezgoda",
+              "quiz": "szlak-b1-12"
             },
             {
               "id": "b1-13",
@@ -802,7 +814,8 @@
               "items": [
                 "e_b1_g12"
               ],
-              "page": "b1/gramatyka-too-enough-so-such"
+              "page": "b1/gramatyka-too-enough-so-such",
+              "quiz": "szlak-b1-13"
             },
             {
               "id": "b1-14",
@@ -812,7 +825,8 @@
                 "e_b1_v10"
               ],
               "page": "b1/slownictwo",
-              "set": "b1-slownictwo-1"
+              "set": "b1-slownictwo-1",
+              "quiz": "szlak-b1-14"
             },
             {
               "id": "b1-15",
@@ -822,7 +836,8 @@
                 "e_b1_g09",
                 "e_b1_v04"
               ],
-              "page": "b1/gramatyka-zdania-wzgledne"
+              "page": "b1/gramatyka-zdania-wzgledne",
+              "quiz": "szlak-b1-15"
             },
             {
               "id": "b1-u3-powtorka",
@@ -852,7 +867,8 @@
                 "e_b1_v05"
               ],
               "page": "b1/gramatyka-strona-bierna",
-              "set": "b1-gramatyka-strona-bierna-1"
+              "set": "b1-gramatyka-strona-bierna-1",
+              "quiz": "szlak-b1-16"
             },
             {
               "id": "b1-17",
@@ -861,7 +877,8 @@
               "items": [
                 "e_b1_g08"
               ],
-              "page": "b1/gramatyka-mowa-zalezna"
+              "page": "b1/gramatyka-mowa-zalezna",
+              "quiz": "szlak-b1-17"
             },
             {
               "id": "b1-18",
@@ -870,7 +887,8 @@
               "items": [
                 "e_b1_g11"
               ],
-              "page": "b1/gramatyka-pytania-posrednie"
+              "page": "b1/gramatyka-pytania-posrednie",
+              "quiz": "szlak-b1-18"
             },
             {
               "id": "b1-19",
@@ -879,7 +897,8 @@
               "items": [
                 "e_b1_f06"
               ],
-              "page": "b1/funkcje-skargi"
+              "page": "b1/funkcje-skargi",
+              "quiz": "szlak-b1-19"
             },
             {
               "id": "b1-20",
@@ -888,7 +907,8 @@
               "items": [
                 "e_b1_f07"
               ],
-              "page": "b1/funkcje-strategie-ratunkowe"
+              "page": "b1/funkcje-strategie-ratunkowe",
+              "quiz": "szlak-b1-20"
             },
             {
               "id": "b1-21",
@@ -898,7 +918,8 @@
                 "e_b1_f08",
                 "e_b1_v07"
               ],
-              "page": "b1/funkcje-podtrzymywanie-rozmowy"
+              "page": "b1/funkcje-podtrzymywanie-rozmowy",
+              "quiz": "szlak-b1-21"
             },
             {
               "id": "b1-22",
@@ -910,7 +931,8 @@
                 "e_b1_v01"
               ],
               "page": "b1/slownictwo",
-              "set": "b1-slownictwo-1"
+              "set": "b1-slownictwo-1",
+              "quiz": "szlak-b1-22"
             },
             {
               "id": "b1-u4-powtorka",

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-11",
+  "topic": "b1-funkcje-opinia",
+  "level": "B1",
+  "title": "Przystanek: Opinia i media",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-11-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "___, this film is much better than the book.",
+      "options": [
+        "By me",
+        "According to me",
+        "On my opinion",
+        "In my opinion"
+      ],
+      "correct": 3,
+      "explanation": "„Moim zdaniem” = In my opinion. According to używamy tylko o innych: according to the teacher."
+    },
+    {
+      "id": "szlak-b1-11-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I ___ a good idea to give phones to small children.",
+      "options": [
+        "don't think it's",
+        "not think it's",
+        "think that not is",
+        "don't think is"
+      ],
+      "correct": 0,
+      "explanation": "Przeczymy think: I don't think it's… Potrzebny jest też podmiot it."
+    },
+    {
+      "id": "szlak-b1-11-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "The main ___ I don't watch the news is that it makes me sad.",
+      "options": [
+        "reason",
+        "cause",
+        "because",
+        "argument"
+      ],
+      "correct": 0,
+      "explanation": "Powód, dla którego coś robimy = reason. Cause to przyczyna zdarzenia, np. the cause of the fire."
+    },
+    {
+      "id": "szlak-b1-11-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I only read the ___ of the article because the text was too long.",
+      "options": [
+        "password",
+        "headline",
+        "screen",
+        "channel"
+      ],
+      "correct": 1,
+      "explanation": "Headline = nagłówek artykułu. Channel to kanał, np. telewizyjny."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-05",
+  "topic": "b1-czasy-used-to",
+  "level": "B1",
+  "title": "Przystanek: Used to i relacje",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-05-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "My dad ___ a motorbike, but he sold it when I was born.",
+      "options": [
+        "used to have",
+        "use to have",
+        "is used to have",
+        "was used to have"
+      ],
+      "correct": 0,
+      "explanation": "„Kiedyś miał, teraz już nie”: used to + forma podstawowa, bez is i was."
+    },
+    {
+      "id": "szlak-b1-05-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "___ near the sea when you were little?",
+      "options": [
+        "Did you use to living",
+        "Did you use to live",
+        "Do you use to live",
+        "Were you used to live"
+      ],
+      "correct": 1,
+      "explanation": "Pytanie o dawny stan: Did + podmiot + use to + forma podstawowa."
+    },
+    {
+      "id": "szlak-b1-05-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I get on really well ___ my stepsister. We never argue.",
+      "options": [
+        "by",
+        "with",
+        "to",
+        "for"
+      ],
+      "correct": 1,
+      "explanation": "Get on well with someone = dobrze się z kimś dogadywać."
+    },
+    {
+      "id": "szlak-b1-05-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Nina and her best friend ___ last month because of a stupid joke. They haven't spoken since then.",
+      "options": [
+        "made up",
+        "made friends",
+        "fell out",
+        "got on"
+      ],
+      "correct": 2,
+      "explanation": "Fall out = pokłócić się. Make up znaczy coś odwrotnego: pogodzić się."
+    }
+  ]
+}
