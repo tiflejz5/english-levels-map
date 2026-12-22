@@ -750,3 +750,8 @@ Ograniczenie: audyt automatyczny nie zastępuje testu z czytnikiem ekranu (NVDA 
   - Filtry (`.chip-btn`) 36 px zamiast 44 px.
   - Lekcja: „Notatki” i „Umiem” 40 px i `--radius-sm`; znacznik w spisie treści leży na linii spisu.
   - Pisanie: „Bank zwrotów” jako jeden akapit; równiejsze odstępy wokół „Twoje egzaminy” i karty „Seria”.
+- **v10 poprawki (feature/v10-poprawki).**
+  - Lekcja od 1200 px: `.page-with-toc` ma `--w-wide`, tekst 608 px zamiast 440 px (spis treści bez zmian, 240 px).
+  - Start bez skoku układu: `.view:empty + .site-footer` jest niewidoczna, puste `#tools-nav` i `#level-list` mają zarezerwowaną wysokość 6 pozycji, a widoki z samym „Wczytuję…” mają `min-height: 100vh`. Nowy widok, który wczytuje dane do własnego kontenera, trzeba dopisać do tej reguły w `css/style.css`. Bez JavaScriptu stopkę pokazuje `<noscript>` w `index.html`.
+  - Sesja fiszek: poniżej 560 px powrót i „Zakończ” w jednym wierszu, pasek postępu pod nimi; przy `pointer: coarse` bez skrótów (`.fc-keys`, `.fc-grade-key`, `.fc-key-hint`).
+  - Talie startowe według poziomu profilu (`starterDecks`, `applyStarterDecks` w `js/fiszki-logic.js`), część `c1` w pliku eksportu; `?v=149`.
