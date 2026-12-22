@@ -14,7 +14,7 @@
  */
 "use strict";
 
-const VERSION = "151";
+const VERSION = "152";
 const PREFIX = "elm-pliki-";
 const CACHE = PREFIX + VERSION;
 const DEV = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(self.location.hostname);
