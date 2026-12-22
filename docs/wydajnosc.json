@@ -172,5 +172,34 @@
       "zadaniaRazem": 63,
       "kbRazem": 516
     }
+  },
+  "5-pwa": {
+    "start (#/)": {
+      "lcp": 1568,
+      "fcp": 1568,
+      "cls": 0,
+      "zadania": 33,
+      "kb": 232,
+      "zadaniaRazem": 63,
+      "kbRazem": 515
+    },
+    "#/dzis z profilem": {
+      "lcp": 2868,
+      "fcp": 1508,
+      "cls": 0,
+      "zadania": 53,
+      "kb": 399,
+      "zadaniaRazem": 67,
+      "kbRazem": 556
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 2780,
+      "fcp": 1348,
+      "cls": 0.001,
+      "zadania": 56,
+      "kb": 480,
+      "zadaniaRazem": 64,
+      "kbRazem": 518
+    }
   }
 }

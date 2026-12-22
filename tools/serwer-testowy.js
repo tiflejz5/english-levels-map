@@ -17,7 +17,7 @@ const path = require("path");
 const zlib = require("zlib");
 
 const ROOT = path.join(__dirname, "..");
-const MIME = {
+const MIME = { ".webmanifest": "application/manifest+json",
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json",
   ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2",
   ".md": "text/markdown; charset=utf-8", ".webmanifest": "application/manifest+json"
@@ -65,7 +65,7 @@ function selfSigned() {
 /**
  * Uruchamia serwer. opts.base — podfolder ("/english-levels-map/"), opts.override(rel) — podmiana treści pliku
  * (Buffer / tekst; np. nowa wersja sw.js w teście aktualizacji), opts.h2 — HTTP/2,
- * opts.delay(rel) — opóźnienie odpowiedzi w ms. Zwraca { url, close, h2 }.
+ * opts.delay(rel) — opóźnienie odpowiedzi w ms, opts.offline() — zrywa połączenia. Zwraca { url, close, h2 }.
  */
 function start(opts) {
   opts = opts || {};
@@ -75,6 +75,7 @@ function start(opts) {
   const cert = opts.h2 ? selfSigned() : null;
   const sessions = new Set();
   const handler = function (req, res) {
+    if (opts.offline && opts.offline()) { req.destroy(); return; }
     const url = decodeURIComponent(req.url.split("?")[0]);
     if (url.indexOf(base) !== 0) { res.writeHead(404); res.end("nie ma"); return; }
     const rel = url.slice(base.length) || "index.html";

@@ -421,7 +421,10 @@ window.ELM = window.ELM || {};
       ELM.pliki.ahead(["dzis", "profil"]).then(function () {
         const level = (ELM.today && ELM.today.currentLevelId()) || state.ui.levelId;
         return ELM.pliki.ahead("tresc-" + level.toLowerCase());
-      }).then(function () { return ELM.pliki.ahead(["silnik", "podstrona"]); });
+      }).then(function () { return ELM.pliki.ahead(["silnik", "podstrona"]); }).then(function () {
+        // Na końcu, bo zapis plików na później nie może spowalniać pierwszej wizyty
+        if (/^https?:$/.test(location.protocol)) ELM.pliki.need("pwa").then(function () { ELM.pwa.start(); }, function (e) { console.warn(e.message); });
+      });
     });
   }
 

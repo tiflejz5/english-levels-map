@@ -55,6 +55,7 @@ window.ELM = window.ELM || {};
     szukaj: ["js/search.js", "js/search-logic.js"],
     skroty: ["js/shortcuts.js"],
     swieto: ["js/celebrate.js"],
+    pwa: ["js/pwa.js"],
     "tresc-c1-certyfikat": ["niezbednik/certyfikat-c1-tresc.js"]
   };
   ["a1", "a2", "b1", "b2", "c1", "c2"].forEach(function (l) { GRUPY["tresc-" + l] = ["niezbednik/tresci/" + l + ".js"]; });
