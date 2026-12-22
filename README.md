@@ -15,6 +15,8 @@ Czysty HTML + CSS + JavaScript. Bez frameworków i bez kroku budowania; npm słu
 - **Fiszki i błędy** (`#/powtorki`): jedna kolejka powtórek (fiszki z talii, „Moje błędy” z Dziennika i słabe punkty z ćwiczeń), jedna plakietka w pasku, zakładki Na dziś / Talie / Moje błędy / Moje słowa i wspólna sesja `#/powtorki/sesja`. Błędy z ćwiczeń Certyfikatu C1 i z testu poziomu można dodać jednym przyciskiem.
 - **Menu profilu** (prawy górny róg): lista profili z przełączaniem, zmiana nazwy (✎), usuwanie z potwierdzeniem (✕), „+ Dodaj profil” oraz sekcja **Dane** (Eksportuj / Importuj / Resetuj).
 - **Motyw jasny i ciemny** (przycisk obok menu profilu).
+- **Telefon:** stały dolny pasek (Dziś, Szlak, Powtórki, Ćwiczenia, Więcej). W sesji zadań i fiszek ustępuje miejsca głównemu przyciskowi. Fiszkę można ocenić przesunięciem palca: w prawo „Dobrze”, w lewo „Znowu”.
+- **Bez internetu:** po pierwszej wizycie strona i otwierane wcześniej treści działają offline (`sw.js`).
 - Działa na telefonie, tablecie i komputerze (sprawdzane przy 360, 390, 768, 1024 i 1280 px).
 
 ## Uruchomienie
@@ -32,7 +34,7 @@ Kontrola kontrastu: `node tools/kontrast.js` sprawdza motyw jasny, ciemny i oba 
 **Kierunek wizualny w skrócie** (szczegóły w [DESIGN.md](DESIGN.md)):
 - **Mapa podróży.** Poziomy to krainy w swoich kolorach, a postęp to szlak A1 → C2. Treść jest w typografii redakcyjnej: Fraunces w nagłówkach, Inter w tekście.
 - **Tokeny.** Wszystkie kolory, rozmiary, promienie i czasy są zmiennymi CSS na początku `css/style.css`. Poza nimi nie ma kolorów wpisanych na sztywno. Zakładka C1 ma własne tokeny (`html[data-section="certyfikat"]`): kość słoniowa z granatem i złotem za dnia, północny granat ze złotem w nocy.
-- **Ruch.** Proste rzeczy robi CSS. GSAP ładuje się na żądanie (tylko „Dziś”, wynik testu i gratulacje). Przy `prefers-reduced-motion` nie ma ruchu, a widok od razu pokazuje stan końcowy.
+- **Ruch.** Proste rzeczy robi CSS. Zmiana strony to przejście z kierunkiem (View Transitions, `js/motion.js`), które rusza dopiero po wczytaniu plików nowego widoku. GSAP ładuje się na żądanie („Dziś”, wyniki, Szlak po zaliczeniu przystanku, Lab czasów, gratulacje). Przy `prefers-reduced-motion` nie ma ruchu, a widok od razu pokazuje stan końcowy.
 - **Dostępność.** WCAG AA w obu motywach, widoczny fokus, cele ≥ 44 px, kolor nigdy nie jest jedynym nośnikiem informacji, a nazwy dostępne zgadzają się z widocznym tekstem.
 - **Biblioteki i licencje.** Fraunces i Inter (SIL OFL 1.1), Lucide (ISC), GSAP z wtyczkami DrawSVG i MotionPath (standardowa licencja GreenSock, bezpłatna). Wszystkie są kopiowane do `assets/`, bez CDN.
 - **Callouty w treściach.** Sekcje takie jak „Najczęstsza pułapka”, „Na egzaminie C1”, „Kluczowe myśli”, „Co dalej” czy „Przykłady” są wyróżniane na podstawie tekstu nagłówka, a pliki `.md` zostają bez zmian. Nowy typ to wpis w `CALLOUT_RULES` w `js/callouts.js` i klasa `.callout-<typ>` w CSS (instrukcja w DESIGN.md, sekcja 3.7).
@@ -130,7 +132,7 @@ Zapisujemy wyłącznie listę dni aktywności profilu. Serię liczy `ELM.learn.s
 - **Szlak** (`#/szlak`, `js/szlak.js`, logika `js/szlak-logic.js`, stan `js/szlak-store.js`): jedna droga przez krainy A1 → C2, 118 przystanków i 24 powtórki z `szlak/szlak.json`, odnogi egzaminów, arkusz przystanku (Przeczytaj, Sprawdź się, Zaliczone / Pomiń). Przystanek zalicza quiz ≥ 3/4, komplet „Umiem” albo (bez quizu) zestaw ≥ 80%. Quiz nigdy sam nie zaznacza „Umiem”. Krainy przed punktem startu (test poziomu albo wybór ręczny) są „pominięte”. Postęp krainy na mapie „Dziś” to zaliczone przystanki, na stronie poziomu zostaje checklista „Umiem”.
 - **Dane:** `szlak/szlak.json` i `szlak/quizy/<poziom>/*.json` (quizy A1–A2; B1–C2 w kolejnych paczkach: nowy plik i pole `quiz` przy przystanku, bez zmian w kodzie). `node tools/zbuduj-szlak.js` generuje `szlak/szlak-dane.js` i `szlak/quizy-<poziom>.js` (ładowane na żądanie). Walidacja: `npm run validate` uruchamia `scripts/validate_szlak.py` (pokrycie checklisty, strony, quizy).
 - **Tryb gościa:** treści publiczne działają bez profilu. Akcje zapisujące (`ELM.app.withProfile`) otwierają okno „Utwórz profil…” i po utworzeniu profilu same się wykonują. Strony osobiste (Dziś, Fiszki i błędy, Dziennik, Statystyki, Notatki, test poziomu, Szlak) bez profilu pokazują kartę powitalną pod tym samym adresem.
-- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
+- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-plany.js`: plany wyłączone i podgląd demo; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
 - **Pomiar szybkości:** `npm run wydajnosc` (telefon 390 px, wolne 4G, procesor 4x wolniejszy). `-- --zapisz=nazwa` dopisuje wynik do `docs/wydajnosc.json`. Inne obciążenie komputera zmienia LCP o 0,2–0,4 s, więc porównuj pomiary z jednej chwili.
 
 ## Testy końcowe poziomów A1–C2
@@ -488,7 +490,10 @@ english-levels-map/
 │  ├─ profiles.js        menu profilu (prawy górny róg) i ekran powitalny
 │  ├─ markdown.js        mały renderer Markdown (tabele GFM, listy, cytaty, **/*, chipy [[id]])
 │  ├─ callouts.js        wyróżnione sekcje (callouty) po tekście nagłówków, przewijane tabele
-│  ├─ ui.js, motion.js   ikony, pierścienie postępu; GSAP na żądanie z prefers-reduced-motion
+│  ├─ ui.js              ikony, pierścienie postępu
+│  ├─ motion.js          przejścia między widokami; GSAP na żądanie z prefers-reduced-motion
+│  ├─ sesja.js           oprawa sesji zadań i fiszek (przycisk pod kciukiem, obrót i przesuwanie karty)
+│  ├─ plan-*.js          plany (wyłączone: PLANS_ENABLED = false); wygląd w css/plan.css
 │  ├─ sidebar.js         lewy panel (pasek / rozwinięcie / szuflada, przypinanie)
 │  ├─ celebrate.js       gratulacje kamieni milowych
 │  ├─ exercise-logic.js  silnik zadań bez DOM: ocena, tasowanie, losowanie mixów
@@ -533,7 +538,7 @@ Skrypty są zwykłymi `<script src>` ładowanymi po kolei. Każdy plik dopisuje 
 
 ## Zakładka „Certyfikat C1” (folder `niezbednik/certyfikat-c1/`)
 
-Przygotowanie do egzaminu Cambridge C1 Advanced (wersja komputerowa). Menu w pasku bocznym (pod poziomami) jest budowane wyłącznie z `manifest.json`. Na telefonie i tablecie pasek boczny chowa się w szufladę otwieraną przyciskiem „☰ Menu”.
+Przygotowanie do egzaminu Cambridge C1 Advanced (wersja komputerowa). Menu w pasku bocznym (pod poziomami) jest budowane wyłącznie z `manifest.json`. Na telefonie pasek boczny jest szufladą otwieraną przyciskiem „Więcej” w dolnym pasku.
 
 ```
 niezbednik/certyfikat-c1/
@@ -596,7 +601,9 @@ tools/zbuduj-niezbednik.js   skrypt, który tworzy niezbednik-dane.js i tresci/
 
 **Przed każdą publikacją zmian** (JS, CSS, treści, `index.html`) uruchom `npm run wersja`. Skrypt podbija jeden wspólny numer w `index.html` (`?v=…`) i w `sw.js`. Bez tego osoby, które już były na stronie, dalej widzą starą wersję zapisaną na urządzeniu. `npm test` sprawdza, czy numer jest wszędzie ten sam.
 
-**Nowy moduł widoku** dopisz w `js/trasy.js` (grupa plików, trasa i plan), a nie w `index.html`.
+**Nowy moduł widoku** dopisz w `js/trasy.js` (grupa plików, trasa i plan), a nie w `index.html`. Z tej samej mapy korzysta `sw.js`, więc plik będzie też działał bez internetu.
+
+**Plany (wyłączone).** Kod planów jest w repozytorium, ale nikt go nie pobiera i nic nie jest zablokowane. Podgląd: lokalny serwer i `http://localhost:8765/?plany=demo#/plany` (tylko localhost, osobny zapis `elm_plan_demo_v1`). Przełącznik ma dwa miejsca o tej samej wartości, `PLANS_ENABLED` w `js/plan-logic.js` i `PLANY` w `js/trasy.js`; `npm test` pilnuje, żeby były zgodne i wyłączone.
 
 **Zmiana listy umiejętności dla wszystkich:** edycja treści w aplikacji została usunięta, więc listę zmienia się w kodzie: w `js/base-content.js` popraw obiekt po `window.ELM.BASE_CONTENT =`. Nowa baza wczyta się w przeglądarkach, które nie mają własnych zapisanych treści. Pozostali dostaną ją po „Resetuj dane” (albo po imporcie pliku z nową treścią). Usunięcie `<script src="js/base-content.js">` z `index.html` przywraca start od pustego szkieletu.
 
@@ -619,7 +626,7 @@ Treść użytkownika trafia do strony wyłącznie przez `textContent` lub `value
 
 ## Decyzje projektowe
 
-- **Układ:** od 900 px szerokości lewy panel jest stale widoczny. Poniżej (tablet, telefon) chowa się w szufladę „☰ Menu”, przewija się cała strona, a tabele przewijają się w poziomie wewnątrz swojej ramki. Strona nie przewija się w poziomie przy żadnej szerokości od 360 px.
+- **Układ:** od 768 px szerokości lewy panel jest stale widoczny. Poniżej (telefon) jest szufladą otwieraną przez „Więcej” w dolnym pasku, przewija się cała strona, a tabele przewijają się w poziomie wewnątrz swojej ramki. Strona nie przewija się w poziomie przy żadnej szerokości od 360 px.
 - **Bez trybu edycji:** edycja treści w aplikacji została usunięta, a lista jest czystym materiałem do nauki. Treści zapisane wcześniej w przeglądarce (`elm_content_v1`) nadal się wyświetlają i trafiają do eksportu.
 - **Postęp liczy tylko niepuste punkty essentials,** a puste punkty nie są pokazywane.
 - **Usuwanie zawsze wymaga potwierdzenia.** Reset danych wymaga dwóch potwierdzeń.

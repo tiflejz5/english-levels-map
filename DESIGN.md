@@ -812,3 +812,4 @@ Ograniczenie: audyt automatyczny nie zastępuje testu z czytnikiem ekranu (NVDA 
   - Strony startowe egzaminów: dominuje okładka, tytuł pod nią ma `--fs-xl` bez ozdobników egzaminu.
   - Naprawa: zmiana zakładki nie przenosi już przewinięcia z poprzedniej strony.
   - `js/motion.js` jest w powłoce (`index.html`), a `js/sesja.js` w grupach sesji w `js/trasy.js` i doczytuje się po starcie.
+- **v10 plany (wyłączone).** Strony „Plany” i „Mój plan” oraz karta „To część planu Plus” (`js/plan-ui.js`, `css/plan.css`). Przy `PLANS_ENABLED = false` nic z tego się nie wczytuje; podgląd: `?plany=demo` na localhost.
