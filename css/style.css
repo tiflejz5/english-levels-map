@@ -4548,8 +4548,7 @@ html.is-session .main { overflow-x: clip; }
 .ses-bar > span { display: block; height: 100%; background: var(--accent-bg); transform-origin: left center; }
 /* Błędna odpowiedź: spokojnie. Czerwień zostaje na obramowaniu i znaku, tło komunikatu jest neutralne. */
 .ex-option.is-wrong, .lt-option.is-wrong { background: var(--surface); }
-.ex-status.lt-feedback.is-bad, .lt-card .lt-feedback.is-bad { background: var(--surface-2); border-left: 4px solid var(--danger-border); }
-.ex-status.lt-feedback.is-ok, .lt-card .lt-feedback.is-ok { border-left: 4px solid var(--success); }
+.ex-status.lt-feedback.is-bad, .lt-card .lt-feedback.is-bad { background: var(--surface-2); }
 
 @media (max-width: 767px) {
   /* Główny przycisk w zasięgu kciuka: na miejscu dolnego paska, nad klawiaturą, gdy jest otwarta */
@@ -4583,7 +4582,7 @@ html.is-session .main { overflow-x: clip; }
   html.is-session .toast-region { left: auto; right: 20px; transform: none; width: min(400px, calc(100vw - 32px)); }
 }
 
-/* ===================== v10 WYGLĄD: Szlak (js/szlak.js, DESIGN.md 3.16) ===================== */
+/* ===================== v10 WYGLĄD: Szlak (js/szlak.js, DESIGN.md 3.19) ===================== */
 .sz-level { margin-top: 12px; }
 .sz-level.is-current { margin-top: 24px; margin-bottom: 24px; }
 .sz-level-head { position: relative; cursor: pointer; list-style: none; flex-wrap: nowrap; transition: border-color var(--transition); }
