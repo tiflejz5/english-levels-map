@@ -222,6 +222,7 @@ window.ELM = window.ELM || {};
     const cat = app().getActiveCategory();
 
     view.className = "view lvl-" + level.id;
+    document.title = [level.id, levelName(level), "English Levels Map"].filter(Boolean).join(" · ");
     delete view.dataset.file;
     view.replaceChildren();
 

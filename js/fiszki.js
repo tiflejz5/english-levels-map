@@ -619,6 +619,11 @@ window.ELM = window.ELM || {};
     }, function () { session.taskFallback[id] = true; paintSession(); });
   }
 
+  /** Ikona, nazwa i litera skrótu; literę na ekranie dotykowym ukrywa CSS (.fc-key-hint). */
+  function withKey(icon, label, key) {
+    return [ELM.icon(icon, { size: 18 }), el("span", null, [label, el("span", { class: "fc-key-hint", text: " (" + key + ")" })])];
+  }
+
   function paintSession() {
     const root = session && session.root;
     if (!root) return;
@@ -698,10 +703,10 @@ window.ELM = window.ELM || {};
 
     const own = /^u-/.test(card.id);
     root.appendChild(el("div", { class: "fc-tools" }, [
-      el("button", { type: "button", class: "btn btn-link btn-small", disabled: !session.undo.length, onclick: undoLast }, ELM.ui.withIcon("undo-2", "Cofnij (Z)")),
-      own ? el("a", { class: "btn btn-link btn-small", href: HASH + "/talia/" + card.deck + "/karta/" + card.id }, ELM.ui.withIcon("pencil", "Edytuj (E)")) : null,
-      el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () { setAside("suspend"); } }, ELM.ui.withIcon("pause", "Zawieś (W)")),
-      el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () { setAside("bury"); } }, ELM.ui.withIcon("clock", "Odłóż do jutra (B)"))
+      el("button", { type: "button", class: "btn btn-link btn-small", disabled: !session.undo.length, onclick: undoLast }, withKey("undo-2", "Cofnij", "Z")),
+      own ? el("a", { class: "btn btn-link btn-small", href: HASH + "/talia/" + card.deck + "/karta/" + card.id }, withKey("pencil", "Edytuj", "E")) : null,
+      el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () { setAside("suspend"); } }, withKey("pause", "Zawieś", "W")),
+      el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () { setAside("bury"); } }, withKey("clock", "Odłóż do jutra", "B"))
     ]));
     root.appendChild(el("p", { class: "tool-note fc-keys", text: "Skróty: Spacja – pokaż / Dobrze, 1–4 – oceny, S – odsłuch, Z – cofnij, W – zawieś, B – odłóż" + (own ? ", E – edytuj" : "") + ", ? – lista." }));
     root.appendChild(liveNode);
