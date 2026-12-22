@@ -201,16 +201,7 @@ window.ELM = window.ELM || {};
   // STARE ADRESY → #/powtorki/… (location.replace w js/app.js)
   // =====================================================================
 
-  function redirectFor(hash) {
-    const h = String(hash || "");
-    if (/^#\/bledy\/powtorki\/?$/.test(h)) return "#/powtorki/sesja?tylko=bledy";
-    if (/^#\/bledy\/?$/.test(h)) return "#/powtorki/moje-bledy";
-    if (/^#\/fiszki\/moje-slowa\/?$/.test(h)) return "#/powtorki/moje-slowa";
-    if (/^#\/fiszki\/sesja\/?$/.test(h)) return "#/powtorki/sesja?tylko=talie";
-    let m = /^#\/fiszki(?:\/(.*))?$/.exec(h);
-    if (m) return "#/powtorki/talie" + (m[1] ? "/" + m[1] : "");
-    return null;
-  }
+  const redirectFor = ELM.trasy.przekieruj; // js/trasy.js
 
   // =====================================================================
   // DANE ŻYWE (profil aktywny)
@@ -230,6 +221,7 @@ window.ELM = window.ELM || {};
    */
   function ensureMigrated() {
     if (!active()) return 0;
+    ELM.fiszkiStore.syncStarterDecks(); // talie startowe według poziomu, zanim cokolwiek policzymy
     const pid = ELM.app.getActiveProfile().id;
     const st = F().st();
     let changed = 0;

@@ -262,6 +262,8 @@ window.ELM = window.ELM || {};
       });
     }
 
+    if (ELM.planUI) ELM.planUI.menuItem(parts, close); // „Mój plan” (dziś wyłączone: js/plan-logic.js)
+
     // Sekcja „Dane”
     parts.push(el("div", { class: "menu-sep", role: "separator" }));
     parts.push(el("p", { class: "menu-title", text: "Dane" }));
@@ -456,11 +458,17 @@ window.ELM = window.ELM || {};
         app().countDone(profile.progress) + "), dziennikiem błędów, serią nauki i wynikiem testu poziomu. Tej operacji nie można cofnąć.",
       confirmLabel: "Usuń profil"
     }).then(function (ok) {
+      if (!ok) return false;
+      // Fiszki i Szlak profilu kasują magazyny z grupy „profil” (js/trasy.js); bez nich dane by zostały
+      return ELM.pliki.need("profil").then(function () { return true; }, function () {
+        return ELM.dialogs.alert({ title: "Nie usunięto profilu", message: "Nie udało się wczytać plików strony. Sprawdź połączenie z internetem i spróbuj ponownie." }).then(function () { return false; });
+      });
+    }).then(function (ok) {
       if (ok) {
         list.splice(index, 1);
         if (ELM.profileData) ELM.profileData.removeProfile(profileId);
-        if (ELM.fiszkiStore) ELM.fiszkiStore.removeProfile(profileId);
-        if (ELM.szlakStore) ELM.szlakStore.removeProfile(profileId);
+        ELM.fiszkiStore.removeProfile(profileId);
+        ELM.szlakStore.removeProfile(profileId);
         if (data().activeId === profileId) {
           // Po usunięciu ostatniego profilu: brak aktywnego → ekran powitalny
           data().activeId = list.length ? list[Math.min(index, list.length - 1)].id : null;
@@ -551,7 +559,7 @@ window.ELM = window.ELM || {};
         thenTest = false;
         app().addProfile(v.name);
         if (goTest) location.hash = ELM.levelTest.HASH;
-        else if (ELM.szlak && /^#\/dzis\/?$/.test(location.hash)) location.hash = ELM.szlak.HASH; // pierwsze uruchomienie: wybór „test poziomu albo od A1” na Szlaku
+        else if (/^#\/dzis\/?$/.test(location.hash)) location.hash = "#/szlak"; // pierwsze uruchomienie: wybór „test poziomu albo od A1” na Szlaku
       }
     }, [
       el("label", { class: "field-label", for: "welcome-name", text: "Nazwa profilu" }),

@@ -65,7 +65,7 @@ async function main() {
   const browser = await pw.chromium.launch({ executablePath: exe, headless: true });
 
   async function session(w, h, withProfile) {
-    const ctx = await browser.newContext({ viewport: { width: w || 1280, height: h || 800 } });
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: w || 1280, height: h || 800 } });
     await ctx.addInitScript(function (profile) {
       if (localStorage.getItem("e2e_seeded")) return;
       localStorage.setItem("e2e_seeded", "1");
@@ -180,7 +180,7 @@ async function main() {
   });
 
   console.log("\nSzlak (spec v7 13) i P2 punkt startu");
-  await test("Szlak: 6 krain, odcinki, 142 węzły w <ol>, bieżący przystanek wyróżniony; Enter otwiera arkusz, Esc zamyka i oddaje fokus", async function () {
+  await test("Szlak: 6 krain, odcinki, 142 węzły w <ol>, bieżący przystanek wyróżniony; Enter na powtórce otwiera arkusz, Esc zamyka i oddaje fokus; Enter na przystanku otwiera temat", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     ok(await s.page.locator(".sz-level").count() === 6, "krainy: " + await s.page.locator(".sz-level").count());
@@ -188,20 +188,32 @@ async function main() {
     ok(await s.page.locator("ol.sz-stops").count() >= 22, "lista ol");
     ok(await s.page.locator(".sz-node.is-current").count() === 1, "jeden bieżący przystanek");
     ok(/bieżący/.test(await s.page.locator(".sz-node.is-current button").getAttribute("aria-label")), "stan nie tylko kolorem");
-    await s.page.focus(".sz-node.is-current button");
+    // Arkusz zostaje przy powtórkach (węzły bez strony tematu)
+    const review = s.page.locator('.sz-node button[aria-haspopup="dialog"]').first();
+    const reviewId = await review.evaluate(function (b) { return b.closest(".sz-node").getAttribute("data-stop"); });
+    await review.focus();
     await s.page.keyboard.press("Enter");
     await s.page.waitForSelector("dialog[open]");
     await s.page.keyboard.press("Escape");
     await s.page.waitForTimeout(300);
-    ok(await s.page.evaluate(function () { return !!document.activeElement.closest(".sz-node.is-current"); }), "fokus nie wrócił na węzeł");
+    ok(await s.page.locator("dialog[open]").count() === 0, "Esc nie zamknął arkusza");
+    ok(await s.page.evaluate(function (id) { const n = document.activeElement.closest(".sz-node"); return !!n && n.getAttribute("data-stop") === id; }, reviewId), "fokus nie wrócił na węzeł");
+    // Przystanek z lekcją: od razu strona tematu, bez arkusza
+    await s.page.focus(".sz-node.is-current button");
+    await s.page.keyboard.press("Enter");
+    await s.page.waitForSelector(".sz-bar");
+    ok(!/^#\/szlak/.test(await s.page.evaluate(function () { return location.hash; })), "Enter nie przeniósł do tematu");
+    ok(await s.page.locator("dialog[open]").count() === 0, "otworzył się arkusz zamiast tematu");
     ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
     await s.ctx.close();
   });
-  await test("quiz ≥ 3/4 zalicza przystanek i proponuje „Umiem”, ale go nie zaznacza", async function () {
+  await test("przystanek → strona tematu → „Sprawdź się (4 pytania)”: quiz ≥ 3/4 zalicza przystanek i proponuje „Umiem”, ale go nie zaznacza", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     await s.page.click(".sz-node.is-current button");
-    await s.page.click("button:has-text('Quiz (4 pytania)')");
+    await s.page.waitForSelector(".sz-bar");
+    ok(!/^#\/szlak/.test(await s.page.evaluate(function () { return location.hash; })), "przystanek nie otworzył strony tematu");
+    await s.page.click(".sz-bar button:has-text('Sprawdź się (4 pytania)')");
     for (let i = 0; i < 4; i++) {
       await s.page.waitForSelector(".ex-card .ex-option");
       const idx = await s.page.evaluate(function () {
@@ -257,7 +269,7 @@ async function main() {
     const d = await s.page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; });
     ok(d[0] <= d[1], "poziomy scroll " + d.join(">"));
     await s.ctx.close();
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     await ctx.addInitScript(function () { localStorage.setItem("elm_profiles_v1", JSON.stringify({ version: 2, activeId: "p_e2e", profiles: [{ id: "p_e2e", name: "T", progress: {} }] })); });
     const page = await ctx.newPage();
     await page.goto(URL + "#/szlak"); await page.waitForTimeout(1500);

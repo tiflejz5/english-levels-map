@@ -23,12 +23,7 @@ window.ELM = window.ELM || {};
   const HASH = { privacy: "#/prywatnosc", copyright: "#/prawa-autorskie" };
   const GITHUB_PRIVACY = "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement";
 
-  function parseRoute(hash) {
-    const h = String(hash || "").replace(/\/+$/, "");
-    if (h === HASH.privacy) return { kind: "privacy" };
-    if (h === HASH.copyright) return { kind: "copyright" };
-    return null;
-  }
+  const parseRoute = ELM.trasy.prawne; // js/trasy.js
 
   // Fragmenty akapitu: zwykły tekst albo { mail: true } / { url }
   const MAIL = { mail: true };

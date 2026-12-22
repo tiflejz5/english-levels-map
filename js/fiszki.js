@@ -239,7 +239,7 @@ window.ELM = window.ELM || {};
       view.appendChild(el("section", { class: "empty-state fc-empty" }, [
         el("p", { class: "empty-state-text", text: "Jak działają fiszki?" }),
         el("p", { class: "empty-state-hint", text: "Widzisz przód karty i próbujesz przypomnieć sobie odpowiedź, zanim ją odsłonisz. Potem sam oceniasz, jak poszło. Im lepiej pamiętasz kartę, tym rzadziej wraca – a trudne karty pojawiają się częściej." }),
-        el("button", { type: "button", class: "btn btn-primary", onclick: function () { toggleDeck(index()[0].id, true); render(); } }, "Włącz pierwszą talię")
+        el("button", { type: "button", class: "btn btn-primary", onclick: function () { toggleDeck(L().starterDecks(S().profileLevel())[0], true); render(); } }, "Włącz pierwszą talię")
       ]));
     }
 
@@ -316,6 +316,7 @@ window.ELM = window.ELM || {};
     const i = list.indexOf(id);
     if (on && i === -1) list.push(id);
     if (!on && i !== -1) list.splice(i, 1);
+    st().settings.decksTouched = true; // własny wybór talii: talie startowe już się same nie zmieniają
     saveState();
   }
 
@@ -618,6 +619,11 @@ window.ELM = window.ELM || {};
     }, function () { session.taskFallback[id] = true; paintSession(); });
   }
 
+  /** Ikona, nazwa i litera skrótu; literę na ekranie dotykowym ukrywa CSS (.fc-key-hint). */
+  function withKey(icon, label, key) {
+    return [ELM.icon(icon, { size: 18 }), el("span", null, [label, el("span", { class: "fc-key-hint", text: " (" + key + ")" })])];
+  }
+
   function paintSession() {
     const root = session && session.root;
     if (!root) return;
@@ -697,10 +703,10 @@ window.ELM = window.ELM || {};
 
     const own = /^u-/.test(card.id);
     root.appendChild(el("div", { class: "fc-tools" }, [
-      el("button", { type: "button", class: "btn btn-link btn-small", disabled: !session.undo.length, onclick: undoLast }, ELM.ui.withIcon("undo-2", "Cofnij (Z)")),
-      own ? el("a", { class: "btn btn-link btn-small", href: HASH + "/talia/" + card.deck + "/karta/" + card.id }, ELM.ui.withIcon("pencil", "Edytuj (E)")) : null,
-      el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () { setAside("suspend"); } }, ELM.ui.withIcon("pause", "Zawieś (W)")),
-      el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () { setAside("bury"); } }, ELM.ui.withIcon("clock", "Odłóż do jutra (B)"))
+      el("button", { type: "button", class: "btn btn-link btn-small", disabled: !session.undo.length, onclick: undoLast }, withKey("undo-2", "Cofnij", "Z")),
+      own ? el("a", { class: "btn btn-link btn-small", href: HASH + "/talia/" + card.deck + "/karta/" + card.id }, withKey("pencil", "Edytuj", "E")) : null,
+      el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () { setAside("suspend"); } }, withKey("pause", "Zawieś", "W")),
+      el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () { setAside("bury"); } }, withKey("clock", "Odłóż do jutra", "B"))
     ]));
     root.appendChild(el("p", { class: "tool-note fc-keys", text: "Skróty: Spacja – pokaż / Dobrze, 1–4 – oceny, S – odsłuch, Z – cofnij, W – zawieś, B – odłóż" + (own ? ", E – edytuj" : "") + ", ? – lista." }));
     root.appendChild(liveNode);
@@ -837,23 +843,7 @@ window.ELM = window.ELM || {};
   // TRASY I RYSOWANIE
   // =====================================================================
 
-  function parseRoute(hash) {
-    const m = /^#\/powtorki\/(talie|sesja|moje-slowa)(?:\/([^?]*))?(?:\?.*)?$/.exec(hash || "");
-    if (!m) return null;
-    if (m[1] === "sesja") return { kind: "session" };
-    if (m[1] === "moje-slowa") return { kind: "words" };
-    const p = (m[2] || "").replace(/\/+$/, "").split("/").filter(Boolean).map(decodeURIComponent);
-    if (!p.length) return { kind: "home" };
-    if (p[0] === "import") return { kind: "import" };
-    if (p[0] === "tematy") return { kind: "themes", level: /^(a1|a2|b1)$/.test(p[1] || "") ? p[1].toUpperCase() : "" };
-    if (p[0] === "talia" && p[1] === WORDS_ID && !p[2]) return { kind: "words" };
-    if (p[0] === "talia" && p[1]) {
-      if (p[2] === "nowa") return { kind: "edit", deck: p[1], card: null };
-      if (p[2] === "karta" && p[3]) return { kind: "edit", deck: p[1], card: p[3] };
-      return { kind: "deck", deck: p[1] };
-    }
-    return { kind: "home" };
-  }
+  const parseRoute = ELM.trasy.fiszki; // js/trasy.js
 
   let lastRoute = null;
 

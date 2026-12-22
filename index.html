@@ -2,13 +2,26 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Motyw jasny i ciemny (kolory w css/style.css, przełącznik w js/theme.js) -->
   <meta name="author" content="Adam Bogacz">
   <meta name="copyright" content="© 2026 Adam Bogacz">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#faf6ee">
   <title>English Levels Map (A1–C2)</title>
+  <meta name="description" content="Mapa angielskiego od A1 do C2 po polsku: co umieć na każdym poziomie, wyjaśnienia z przykładami, ćwiczenia, fiszki i przygotowanie do E8, matury i certyfikatów.">
+  <!-- Podgląd linku (Open Graph). Adresy muszą być pełne; po przeniesieniu strony zmień je tutaj. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="English Levels Map">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:title" content="English Levels Map – angielski od A1 do C2">
+  <meta property="og:description" content="Mapa angielskiego od A1 do C2 po polsku: co umieć na każdym poziomie, wyjaśnienia z przykładami, ćwiczenia, fiszki i przygotowanie do E8, matury i certyfikatów.">
+  <meta property="og:url" content="https://tiflejz5.github.io/english-levels-map/">
+  <meta property="og:image" content="https://tiflejz5.github.io/english-levels-map/assets/podglad.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="English Levels Map: kompas w kolorach sześciu poziomów">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- Ustawia motyw i stan lewego panelu ZANIM strona się narysuje.
        elm_theme_v1: "auto" (jak w systemie), "light" albo "dark".
        elm_sidebar_v1: { version: 1, pinned: true|false } (js/sidebar.js). -->
@@ -29,23 +42,41 @@
       root.setAttribute("data-sidebar", pinned ? "pinned" : "rail");
     })();
   </script>
-  <!-- Fonty self-hosted (assets/fonts): preload tylko krytycznych plików i tylko przez http(s) —
-       z file:// preload „crossorigin” jest blokowany (błędy w konsoli), a fonty i tak wczytuje CSS -->
+  <!-- Mapa: adres → widok → pliki. Pierwszy, bo od razu zaczyna pobierać pliki otwieranego adresu. -->
+  <script src="js/trasy.js?v=151"></script>
+  <!-- Aplikacja na ekranie głównym i bez internetu (manifest.webmanifest, sw.js); z dysku manifest dałby tylko błąd w konsoli -->
   <script>
     if (/^https?:$/.test(location.protocol)) {
-      ["inter-latin", "inter-latin-ext", "fraunces-latin"].forEach(function (f) {
-        var l = document.createElement("link");
-        l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = "anonymous";
-        l.href = "assets/fonts/" + f + ".woff2";
-        document.head.appendChild(l);
-      });
+      var m = document.createElement("link");
+      m.rel = "manifest"; m.href = "manifest.webmanifest";
+      document.head.appendChild(m);
     }
   </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-180.png" type="image/png" sizes="180x180">
   <link rel="apple-touch-icon" href="assets/favicon-180.png">
-  <link rel="stylesheet" href="css/style.css?v=148">
-  <link rel="stylesheet" href="css/print.css?v=148" media="print">
+  <link rel="stylesheet" href="css/style.css?v=151">
+  <link rel="stylesheet" href="css/print.css?v=151" media="print">
+  <!-- Fonty (assets/fonts, ok. 100 KB) nie konkurują z kodem pierwszego widoku: przy pierwszej wizycie strona rysuje się
+       fontem systemowym o dopasowanych wymiarach, a właściwe fonty wczytują się zaraz potem (klasę zdejmuje js/app.js).
+       Gdy strona jest już zapisana na urządzeniu (sw.js) albo otwarta z dysku, od razu właściwe fonty. -->
+  <style>
+    @font-face { font-family: "Inter zast"; font-weight: 100 550; src: local("Arial"), local("Roboto"), local("Helvetica"); size-adjust: 107%; ascent-override: 90.5%; descent-override: 22.5%; line-gap-override: 0%; }
+    @font-face { font-family: "Inter zast"; font-weight: 551 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Helvetica Bold"); size-adjust: 101.6%; ascent-override: 95.3%; descent-override: 23.7%; line-gap-override: 0%; }
+    @font-face { font-family: "Fraunces zast"; font-weight: 100 900; src: local("Georgia Bold"), local("Georgia-Bold"), local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 90%; ascent-override: 108.7%; descent-override: 28.3%; line-gap-override: 0%; }
+    html:root.fonty-po-starcie { --font: "Inter zast", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --font-display: "Fraunces zast", Georgia, serif; }
+  </style>
+  <script>
+    (function () {
+      var sw = navigator.serviceWorker;
+      if (!/^https?:$/.test(location.protocol) || (sw && sw.controller)) return;
+      var root = document.documentElement;
+      root.classList.add("fonty-po-starcie");
+      setTimeout(function () { root.classList.remove("fonty-po-starcie"); }, 8000); // zabezpieczenie, gdyby aplikacja nie wystartowała
+    })();
+  </script>
+  <!-- Bez JavaScriptu #view zostaje pusty: stopka z polityką prywatności i kontaktem ma być widoczna -->
+  <noscript><style>.view:empty + .site-footer { visibility: visible; }</style></noscript>
 </head>
 <body>
   <noscript>
@@ -55,7 +86,7 @@
   <div class="app" id="app">
     <!-- LEWY PANEL (js/sidebar.js, DESIGN.md sekcja 3.1):
          wąski pasek (72 px) rozwijany nad treścią po najechaniu / fokusie / dotknięciu,
-         przypinany pinezką; poniżej 768 px szuflada otwierana przyciskiem „Menu”. -->
+         przypinany pinezką; poniżej 768 px szuflada otwierana przyciskiem „Więcej” w dolnym pasku. -->
     <aside class="sidebar" id="sidebar" aria-label="Nawigacja">
       <div class="sb-panel" id="sb-panel">
         <div class="sb-head">
@@ -92,10 +123,12 @@
 
     <!-- PRAWA CZĘŚĆ: treść wybranego poziomu -->
     <main class="main" id="main" tabindex="-1">
-      <!-- Górny pasek: przycisk menu (tylko telefon) i menu profilu z sekcją „Dane” (prawy górny róg, js/profiles.js) -->
+      <!-- Górny pasek: logo (tylko telefon) i menu profilu z sekcją „Dane” (prawy górny róg, js/profiles.js) -->
       <div class="topbar" id="topbar">
-        <button type="button" class="btn btn-secondary btn-small menu-btn" id="menu-btn" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span>Menu</button>
+        <!-- Telefon: logo zamiast dawnego przycisku „Menu” (szufladę otwiera „Więcej” w dolnym pasku) -->
+        <a class="brand topbar-brand" href="#/" aria-label="English Levels Map – strona główna" data-logo></a>
         <div class="topbar-actions">
+          <button type="button" class="icon-btn search-btn" id="search-btn" aria-label="Szukaj (skrót: /)" data-tooltip="Szukaj ( / )" aria-expanded="false" aria-controls="search-panel"><span data-icon="search" data-size="20"></span></button>
           <!-- Motyw: Automatycznie → Jasny → Ciemny (js/theme.js) -->
           <button type="button" class="icon-btn theme-btn" id="theme-btn" aria-label="Motyw"></button>
           <div class="profile-slot" id="profile-slot"></div>
@@ -115,102 +148,61 @@
           <p class="site-footer-note">Projekt niezależny, niezwiązany z Cambridge University Press &amp; Assessment, CKE ani British Council.</p>
         </div>
       </footer>
+      <!-- Wstęp strony głównej od razu, zanim wczyta się kod (potem js/niezbednik.js rysuje to samo z niezbednik/strona-glowna.md;
+           zgodność tekstów sprawdza npm test). Pod innym adresem miejsce zostaje puste. -->
+      <template id="home-intro"><article class="md home" data-home-intro style="min-height:100vh"><h1>English Levels Map</h1><p>Mapa sześciu poziomów angielskiego – od pierwszych zdań na A1 po pełną swobodę na C2. Przy każdym poziomie znajdziesz listę kluczowych umiejętności, a po kliknięciu w punkt – pełne wyjaśnienie z przykładami i ćwiczeniem.</p></article></template>
+      <script>
+        if (/^#?\/?$/.test(location.hash)) {
+          document.getElementById("view").className = "view home-view";
+          document.getElementById("view").appendChild(document.getElementById("home-intro").content.cloneNode(true));
+        }
+      </script>
     </main>
   </div>
+  <!-- Dolny pasek (tylko < 768 px, DESIGN.md 3.17): cztery najczęstsze miejsca i szuflada z resztą.
+       Bieżącą pozycję i plakietkę powtórek ustawia js/render.js, chowanie w sesji i przy klawiaturze js/sesja.js. -->
+  <nav class="tabbar" id="tabbar" aria-label="Główna nawigacja">
+    <a class="tab" href="#/dzis" data-tab="dzis"><span class="tab-icon" aria-hidden="true"><span data-icon="sunrise" data-size="22"></span></span><span class="tab-label">Dziś</span></a>
+    <a class="tab" href="#/szlak" data-tab="szlak"><span class="tab-icon" aria-hidden="true"><span data-icon="route" data-size="22"></span></span><span class="tab-label">Szlak</span></a>
+    <a class="tab" href="#/powtorki" data-tab="powtorki"><span class="tab-icon" aria-hidden="true"><span data-icon="layers" data-size="22"></span></span><span class="tab-label">Powtórki</span></a>
+    <a class="tab" href="#/cwiczenia" data-tab="cwiczenia"><span class="tab-icon" aria-hidden="true"><span data-icon="dumbbell" data-size="22"></span></span><span class="tab-label">Ćwiczenia</span></a>
+    <button type="button" class="tab" id="menu-btn" aria-controls="sidebar" aria-expanded="false"><span class="tab-icon" aria-hidden="true"><span data-icon="menu" data-size="22"></span></span><span class="tab-label">Więcej</span></button>
+  </nav>
   <!-- Tło za otwartym menu na telefonie (kliknięcie zamyka menu) -->
   <div class="nav-overlay" id="nav-overlay" hidden></div>
 
-  <!-- Skrypty ładowane po kolei (bez modułów ES, żeby działało z file://).
-       ?v=148 to numer wersji: po zmianie plików JS/CSS zwiększ go wszędzie,
-       żeby przeglądarki nie użyły starych kopii z pamięci podręcznej. -->
-  <script defer src="js/utils.js?v=148"></script>
-  <!-- Ikony Lucide (generowane: npm run zasoby) i wspólne elementy wizualne -->
-  <script defer src="assets/ikony.js?v=148"></script>
-  <script defer src="assets/krainy.js?v=148"></script>
-  <script defer src="assets/stany-puste.js?v=148"></script>
-  <script defer src="js/ui.js?v=148"></script>
-  <script defer src="js/motion.js?v=148"></script>
-  <!-- Czysta logika nauki: powtórki, seria, test poziomu (testy: node tools/testy.js) -->
-  <script defer src="js/learning.js?v=148"></script>
-  <script defer src="js/theme.js?v=148"></script>
-  <script defer src="js/print.js?v=148"></script>
-  <script defer src="js/default-data.js?v=148"></script>
-  <!-- Bazowa lista umiejętności; usuń tę linię, aby startować od pustego szkieletu -->
-  <script defer src="js/base-content.js?v=148"></script>
-  <script defer src="js/store.js?v=148"></script>
-  <script defer src="js/dialogs.js?v=148"></script>
-  <script defer src="js/render.js?v=148"></script>
-  <script defer src="js/profiles.js?v=148"></script>
-  <script defer src="js/markdown.js?v=148"></script>
-  <!-- Wyróżnione sekcje (callouty) i tabele w treściach -->
-  <script defer src="js/callouts.js?v=148"></script>
-  <script defer src="js/toc.js?v=148"></script>
-  <script defer src="js/shortcuts.js?v=148"></script>
-  <script defer src="js/niezbednik.js?v=148"></script>
-  <!-- Podstrony niezbędnika (generowane: node tools/zbuduj-niezbednik.js) -->
-  <script defer src="niezbednik/niezbednik-dane.js?v=148"></script>
-  <!-- Zakładka „Certyfikat C1” (dane generowane tym samym skryptem) -->
-  <script defer src="niezbednik/certyfikat-c1-dane.js?v=148"></script>
-  <script defer src="js/c1-core.js?v=148"></script>
-  <script defer src="js/c1-exercises.js?v=148"></script>
-  <!-- Wspólny silnik trenera pisania (C1, Egzamin ósmoklasisty) -->
-  <script defer src="js/writing-trainer.js?v=148"></script>
-  <script defer src="js/c1-writing.js?v=148"></script>
-  <!-- Trener Speaking egzaminów z rejestru (B2 First): timery, samoocena, historia sesji -->
-  <script defer src="js/c1-speaking.js?v=148"></script>
-  <!-- Egzaminy z rejestru: rejestr (mały, przy starcie), logika i moduł; treści egzaminu ładowane na żądanie -->
-  <script defer src="dane/egzaminy-rejestr.js?v=148"></script>
-  <script defer src="js/exam-logic.js?v=148"></script>
-  <script defer src="js/exam-core.js?v=148"></script>
-  <script defer src="js/exam-ui.js?v=148"></script>
-  <!-- Dane nauki osobno dla każdego profilu i dziennik błędów -->
-  <!-- Czysta logika dziennika podejść i statystyk (przed profile-data.js, które z niej korzysta) -->
-  <script defer src="js/learning-stats.js?v=148"></script>
-  <script defer src="js/profile-data.js?v=148"></script>
-  <!-- Fiszki: harmonogram i czysta logika (testy: node tools/testy.js), zapis elm.<profil>.fiszki -->
-  <script defer src="js/fiszki-harmonogram.js?v=148"></script>
-  <script defer src="js/fiszki-logic.js?v=148"></script>
-  <script defer src="js/fiszki-store.js?v=148"></script>
-  <script defer src="js/szlak-logic.js?v=148"></script>
-  <script defer src="js/szlak-store.js?v=148"></script>
-  <script defer src="szlak/szlak-dane.js?v=148"></script>
-  <!-- Indeks talii (mały; same talie ładowane na żądanie z dane/fiszki/talie/) i zakładka /fiszki -->
-  <script defer src="dane/fiszki/fiszki-indeks.js?v=148"></script>
-  <script defer src="js/fiszki.js?v=148"></script>
-  <script defer src="js/fiszki-browse.js?v=148"></script>
-  <script defer src="js/fiszki-words.js?v=148"></script>
-  <!-- Fiszki i błędy: jedna kolejka (reviews.js, czysta logika) i widok #/powtorki (powtorki.js) -->
-  <script defer src="js/reviews.js?v=148"></script>
-  <script defer src="js/mistake-task.js?v=148"></script>
-  <script defer src="js/powtorki.js?v=148"></script>
-  <!-- Pisanie: wzorcowe wypracowania z komentarzami (dane z trenerów pisania ładowane na żądanie) -->
-  <script defer src="js/pisanie.js?v=148"></script>
-  <script defer src="js/szlak.js?v=148"></script>
-  <!-- Strony informacyjne: Polityka prywatności, Prawa autorskie -->
-  <script defer src="js/legal.js?v=148"></script>
-  <script defer src="js/journal.js?v=148"></script>
-  <!-- Silnik zadań (logika bez DOM + widok); dane ćwiczeń ładowane na żądanie z cwiczenia/ -->
-  <script defer src="js/exercise-logic.js?v=148"></script>
-  <script defer src="js/final-logic.js?v=148"></script>
-  <script defer src="js/exercise-engine.js?v=148"></script>
-  <script defer src="js/exercise-hub.js?v=148"></script>
-  <script defer src="js/level-final.js?v=148"></script>
-  <!-- Laboratorium czasów (dane/lab-dane.js ładowane na żądanie) -->
-  <script defer src="js/tense-lab.js?v=148"></script>
-  <!-- Statystyki (dziennik podejść, js/learning-stats.js) -->
-  <script defer src="js/stats-page.js?v=148"></script>
-  <!-- Wyszukiwarka (indeks dane/szukaj-indeks.js ładowany przy pierwszym otwarciu) -->
-  <script defer src="js/search-logic.js?v=148"></script>
-  <script defer src="js/search.js?v=148"></script>
-  <!-- Własne notatki (panel na stronach z treścią, #/notatki) -->
-  <script defer src="js/notes.js?v=148"></script>
-  <script defer src="js/today.js?v=148"></script>
-  <!-- Szybki test poziomu (pytania generowane: node tools/zbuduj-niezbednik.js) -->
-  <script defer src="js/level-test.js?v=148"></script>
-  <script defer src="js/data-menu.js?v=148"></script>
-  <script defer src="js/sidebar.js?v=148"></script>
-  <!-- Celebracje kamieni milowych (GSAP na żądanie) -->
-  <script defer src="js/celebrate.js?v=148"></script>
-  <script defer src="js/app.js?v=148"></script>
+  <!-- POWŁOKA: tylko to, czego potrzebuje każdy adres. Skrypty ładowane po kolei (bez modułów ES, żeby działało
+       z file://). Moduły widoków (Dziś, fiszki, ćwiczenia, Szlak, egzaminy…) i treści wczytuje na żądanie
+       js/trasy.js — nowy moduł widoku dopisz tam (GRUPY i PLAN), nie tutaj.
+       ?v=… to numer wersji wspólny dla wszystkich plików; js/app.js musi być ostatni. -->
+  <script defer fetchpriority="high" src="js/utils.js?v=151"></script>
+  <script defer fetchpriority="high" src="assets/ikony.js?v=151"></script>
+  <script defer fetchpriority="high" src="assets/krainy.js?v=151"></script>
+  <script defer fetchpriority="high" src="assets/stany-puste.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/ui.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/motion.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/learning.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/theme.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/default-data.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/base-content.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/store.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/dialogs.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/render.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/profiles.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/markdown.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/callouts.js?v=151"></script>
+  <script defer fetchpriority="high" src="niezbednik/niezbednik-dane.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/niezbednik.js?v=151"></script>
+  <script defer fetchpriority="high" src="niezbednik/certyfikat-c1-dane.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/c1-core.js?v=151"></script>
+  <script defer fetchpriority="high" src="dane/egzaminy-rejestr.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/exam-logic.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/exam-core.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/exam-ui.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/learning-stats.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/profile-data.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/data-menu.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/sidebar.js?v=151"></script>
+  <script defer fetchpriority="high" src="js/app.js?v=151"></script>
 </body>
 </html>

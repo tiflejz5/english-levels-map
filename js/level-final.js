@@ -25,12 +25,6 @@ window.ELM = window.ELM || {};
   const MINUTES = 15;
   const READY_PERCENT = 70; // od tylu % „Umiem” na poziomie podpowiadamy test końcowy
 
-  const VERSION = (function () {
-    const s = document.querySelector('script[src*="js/level-final.js"]');
-    const m = s && /[?&]v=(\d+)/.exec(s.getAttribute("src"));
-    return m ? m[1] : "1";
-  })();
-
   function pd() { return ELM.profileData; }
   function F() { return ELM.finalLogic; }
   function levelHash(level) { return ELM.app.levelHash(level); }
@@ -100,8 +94,7 @@ window.ELM = window.ELM || {};
   /** Pula poziomu (Promise → zestaw albo null, gdy pliku nie ma). */
   function load(level) {
     if (ELM.LEVEL_TESTS && ELM.LEVEL_TESTS[level]) return Promise.resolve(ELM.LEVEL_TESTS[level]);
-    const src = "niezbednik/testy-poziomow/" + level.toLowerCase() + ".js?v=" + VERSION;
-    return ELM.loadScript(src).then(function () {
+    return ELM.loadModule("niezbednik/testy-poziomow/" + level.toLowerCase() + ".js").then(function () {
       return (ELM.LEVEL_TESTS && ELM.LEVEL_TESTS[level]) || null;
     }, function () { return null; });
   }

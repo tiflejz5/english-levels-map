@@ -441,12 +441,50 @@ window.ELM = window.ELM || {};
     const cat = isReview ? null : stopCat(n.stop);
     const label = (isReview ? "Powtórka: " : "") + n.stop.title + ". " + (isReview ? "" : positionText(n) + ". ") + STATUS_TEXT[st] + (n.via === "start" ? " testem poziomu" : "") + ".";
     const icon = st === "done" ? "check" : isReview ? "rotate-ccw" : (st === "skipped" ? "arrow-right" : CAT_ICON[cat]);
-    return el("li", { class: "sz-node is-" + st + (isReview ? " is-review" : ""), style: "left:" + geo.x.toFixed(1) + "%;top:" + geo.y + "px", "data-stop": n.id }, [
+    return el("li", { class: "sz-node is-" + st + (isReview ? " is-review" : ""), style: "left:" + geo.x.toFixed(1) + "%;top:" + geo.y + "px", "data-stop": n.id, "data-page": n.stop.page ? pageHref(n.stop) : null }, [
       el("button", { type: "button", class: "sz-btn", "aria-label": label, "aria-haspopup": isReview ? "dialog" : null, onclick: function () { goStop(n.id); } }, [
         el("span", { class: "sz-circle", "aria-hidden": "true" }, ELM.icon(icon, { size: st === "done" ? 24 : 22 })),
         el("span", { class: "sz-title", "aria-hidden": "true", text: isReview ? "Powtórka" : n.stop.title })
       ])
     ]);
+  }
+
+  /** Krzywa przez środki węzłów od a do b; sx = szerokość 1% toru (1 w viewBox 0–100, px w nakładce animacji). */
+  function curve(geo, a, b, sx) {
+    const x = function (g) { return (g.x * sx).toFixed(1); };
+    let d = "M" + x(geo[a]) + " " + geo[a].y;
+    for (let i = a + 1; i <= b; i++) {
+      const p = geo[i - 1], q = geo[i], my = (p.y + q.y) / 2;
+      d += " C" + x(p) + " " + my + " " + x(q) + " " + my + " " + x(q) + " " + q.y;
+    }
+    return d;
+  }
+
+  let drawFrom = null;   // przystanek zaliczony od poprzedniego rysowania Szlaku (stąd dorysowuje się ścieżka)
+  let freshPath = null;
+
+  /** Po zaliczeniu przystanku: linia dorysowuje się do następnego (GSAP DrawSVG), potem „przyjmuje” go nowy bieżący węzeł. */
+  function drawFresh(here) {
+    const f = freshPath, circle = here && here.querySelector(".sz-circle");
+    freshPath = null;
+    if (!here || !ELM.motion) return;
+    ELM.motion.run(f ? ["DrawSVGPlugin"] : [], function (gsap, reduce) {
+      if (!gsap || reduce || !here.isConnected || !here.offsetWidth) return;
+      const tl = gsap.timeline({ delay: 0.25 });
+      if (f) {
+        // Tor jest rozciągany (viewBox 0–100), a długość linii liczy się w pikselach: rysujemy na nakładce w skali 1:1
+        const lane = f.svg.parentNode, w = lane.clientWidth, ns = "http://www.w3.org/2000/svg";
+        const over = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), last = f.svg.querySelector(".is-new");
+        over.setAttribute("class", "sz-wire"); over.setAttribute("viewBox", "0 0 " + w + " " + f.height); over.setAttribute("aria-hidden", "true");
+        p.setAttribute("class", "sz-walk"); p.setAttribute("d", f.d(w));
+        over.appendChild(p);
+        lane.insertBefore(over, f.svg.nextSibling);
+        if (last) last.style.opacity = "0";
+        const end = function () { over.remove(); if (last) last.style.opacity = ""; };
+        tl.fromTo(p, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.9, ease: "power2.inOut" }).add(end);
+      }
+      tl.from(circle, { scale: 0.7, duration: 0.45, ease: "back.out(2.2)", clearProps: "transform" });
+    });
   }
 
   function unitBlock(tr, unit, nodes) {
@@ -457,18 +495,31 @@ window.ELM = window.ELM || {};
       const k = node.global !== null ? node.global : (nodes[i - 1] ? nodes[i - 1].global : 0) + 0.5;
       return { x: 50 + 25 * Math.sin(k * 0.95 + node.levelIndex), y: Math.round(i * ROW + ROW / 2) };
     });
-    // krzywa przez środki węzłów
-    let d = "M" + geo[0].x.toFixed(1) + " " + geo[0].y;
+    // Przebyty kawałek (oba końce zaliczone albo bieżący przystanek) jest ciągły, reszta kropkowana. Powtórka nie przerywa drogi.
+    const past = nodes.map(function (x) { return x.current || x.status === "done"; });
+    const walked = past.map(function (p, i) { return p || (nodes[i].type === "review" && !!past[i - 1] && !!past[i + 1]); });
+    const at = function (id) { return id ? nodes.findIndex(function (x) { return x.id === id; }) : -1; };
+    const from = at(drawFrom), to = nodes.findIndex(function (x) { return x.current; });
+    const fresh = from !== -1 && to > from; // kawałek od właśnie zaliczonego przystanku do bieżącego dorysuje animacja
+    let walk = "", added = "";
     for (let i = 1; i < geo.length; i++) {
-      const a = geo[i - 1], b = geo[i], my = (a.y + b.y) / 2;
-      d += " C" + a.x.toFixed(1) + " " + my + " " + b.x.toFixed(1) + " " + my + " " + b.x.toFixed(1) + " " + b.y;
+      if (!walked[i - 1] || !walked[i]) continue;
+      if (fresh && i > from && i <= to) added += curve(geo, i - 1, i, 1); else walk += curve(geo, i - 1, i, 1);
     }
     const svgNS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(svgNS, "svg");
     svg.setAttribute("class", "sz-wire"); svg.setAttribute("viewBox", "0 0 100 " + H); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
-    const path = document.createElementNS(svgNS, "path");
-    path.setAttribute("d", d);
-    svg.appendChild(path);
+    const addPath = function (d, cls) {
+      if (!d) return;
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", d);
+      if (cls) path.setAttribute("class", cls);
+      svg.appendChild(path);
+    };
+    addPath(curve(geo, 0, n - 1, 1));
+    addPath(walk, "sz-walk");
+    addPath(added, "sz-walk is-new");
+    if (fresh) freshPath = { svg: svg, d: function (width) { return curve(geo, from, to, width / 100); }, height: H };
     return el("section", { class: "sz-unit", "aria-labelledby": "sz-u-" + unit.id }, [
       el("div", { class: "sz-unit-head" }, [
         el("h3", { class: "sz-unit-title", id: "sz-u-" + unit.id, text: "Odcinek " + prog.index + " · " + unit.title }),
@@ -506,7 +557,7 @@ window.ELM = window.ELM || {};
     const isCur = curLevel === level;
     const nodesOf = function (unitId) { return tr.nodes.filter(function (x) { return x.unitId === unitId; }); };
     const units = lv.units.map(function (u) { return unitBlock(tr, u, nodesOf(u.id)); });
-    const head = el("header", { class: "sz-level-head" }, [
+    const head = el("summary", { class: "sz-level-head", onclick: function () { rememberLand(level, !box.open); } }, [
       el("span", { class: "sz-level-icon", "aria-hidden": "true" }, ELM.ui.landIcon(level, { size: 30 })),
       el("div", { class: "sz-level-text" }, [
         el("h2", { class: "sz-level-title", id: "sz-l-" + level, text: ELM.ui.landLabel(level) }),
@@ -517,22 +568,74 @@ window.ELM = window.ELM || {};
           passed ? el("span", { class: "chip", text: passed }) : null
         ])
       ]),
-      el("div", { class: "sz-level-links" }, [
-        el("a", { class: "btn btn-link btn-small", href: ELM.app.levelHash(level) }, "Lista umiejętności"),
-        el("a", { class: "btn btn-secondary btn-small", href: lv.finalTest }, "Test końcowy " + level)
-      ])
+      el("span", { class: "sz-level-bar", "aria-hidden": "true" }, el("span", { style: "transform:scaleX(" + p.percent / 100 + ")" })),
+      el("span", { class: "sz-level-chevron", "aria-hidden": "true" }, ELM.icon("chevron-down", { size: 22 }))
     ]);
-    const inner = [head].concat(units);
+    const inner = [head, el("div", { class: "sz-level-links" }, [
+      el("a", { class: "btn btn-link btn-small", href: ELM.app.levelHash(level) }, "Lista umiejętności"),
+      el("a", { class: "btn btn-secondary btn-small", href: lv.finalTest }, "Test końcowy " + level)
+    ])].concat(units);
     const br = branchList(level, lv);
     if (br) inner.push(br);
     const cls = "sz-level lvl-" + level + (skipped ? " is-skipped" : "") + (isCur ? " is-current" : "");
-    if (skipped) {
-      return el("details", { class: cls, "aria-labelledby": "sz-l-" + level }, [
-        el("summary", { class: "sz-level-summary" }, [el("span", { "aria-hidden": "true" }, ELM.ui.landIcon(level, { size: 24 })), el("span", { text: ELM.ui.landLabel(level) + " · pominięte testem poziomu (" + p.done + "/" + p.total + ")" })])
-      ].concat(inner));
-    }
-    return el("section", { class: cls, "aria-labelledby": "sz-l-" + level }, inner);
+    const box = el("details", { class: cls, "aria-labelledby": "sz-l-" + level, "data-level": level }, inner);
+    const known = lands()[level];
+    box.open = typeof known === "boolean" ? known : isCur || (!curLevel && level === startInfo().level);
+    return box;
   }
+
+  // Otwarte i zwinięte krainy: domyślnie tylko bieżąca; wybór ucznia pamiętany do końca wizyty (sessionStorage, osobno dla profili)
+  let landsMemory = {};
+  function landsKey() { const p = ELM.app.getActiveProfile(); return "elm_szlak_krainy." + (p && p.id || ""); }
+  function lands() {
+    try { return JSON.parse(sessionStorage.getItem(landsKey())) || landsMemory[landsKey()] || {}; } catch (e) { return landsMemory[landsKey()] || {}; }
+  }
+  function rememberLand(level, open) {
+    const all = Object.assign({}, lands());
+    all[level] = open;
+    landsMemory[landsKey()] = all;
+    try { sessionStorage.setItem(landsKey(), JSON.stringify(all)); } catch (e) { /* bez zapisu: wystarczy pamięć karty */ }
+  }
+
+  // =====================================================================
+  // POŁOŻENIE NA STRONIE: start i „Wróć do mojego przystanku”
+  // =====================================================================
+
+  function topEdge() { const t = document.getElementById("topbar"); return Math.max(0, t ? t.getBoundingClientRect().bottom : 0); }
+  function bottomEdge() { const t = document.getElementById("tabbar"); return window.innerHeight - (t ? t.offsetHeight : 0); }
+
+  /** Start: bieżący przystanek na ekranie, a karta „Bieżący przystanek” cała albo wcale (nigdy ucięta pod górnym paskiem). */
+  function placeStart(view, here) {
+    U.setScroll(0);
+    if (!here || !here.offsetWidth) return;
+    const top = topEdge() + 12, floor = bottomEdge() - 12;
+    if (here.getBoundingClientRect().bottom <= floor) return; // wszystko widać od góry strony
+    const card = view.querySelector(".sz-now-card").getBoundingClientRect();
+    const withCard = card.top - top;
+    if (here.getBoundingClientRect().bottom - withCard <= floor) { U.setScroll(withCard); return; }
+    here.scrollIntoView({ block: "center", behavior: "auto" });
+    const now = view.querySelector(".sz-now-card").getBoundingClientRect();
+    if (now.bottom > top - 12 && now.top < top) U.setScroll(U.getScroll() + now.bottom - top + 12);
+  }
+
+  let watcher = null;
+
+  /** Przycisk na dole ekranu, gdy bieżącego przystanku nie widać (także w zwiniętej krainie). */
+  function returnButton(here, level) {
+    if (watcher) { watcher.disconnect(); watcher = null; }
+    if (!here || !window.IntersectionObserver) return null;
+    const btn = el("button", { type: "button", class: "btn btn-primary sz-return", hidden: true, onclick: function () {
+      const land = here.closest("details");
+      if (land && !land.open) { land.open = true; rememberLand(level, true); }
+      here.scrollIntoView({ block: "center", behavior: ELM.reducedMotion && ELM.reducedMotion() ? "auto" : "smooth" });
+      here.querySelector("button").focus({ preventScroll: true });
+    } }, ELM.ui.withIcon("map-pin", "Wróć do mojego przystanku"));
+    watcher = new IntersectionObserver(function (list) { btn.hidden = list[list.length - 1].isIntersecting; }, { rootMargin: "-64px 0px -64px 0px" });
+    watcher.observe(here);
+    return el("div", { class: "sz-return-row" }, btn);
+  }
+
+  const seen = {}; // bieżący przystanek przy poprzednim rysowaniu Szlaku (profil → id, w tej wizycie)
 
   /** Pierwsze uruchomienie (nowy profil bez wybranego punktu startu i bez testu). */
   function firstRun() {
@@ -586,18 +689,26 @@ window.ELM = window.ELM || {};
     view.appendChild(el("p", { class: "tool-note sz-start-note" }, "Punkt startu: " + ELM.ui.landLabel(start.level) + " (" + startText + ")."));
 
     const curLevel = cur ? cur.level : null;
+    const profile = ELM.app.getActiveProfile().id, before = seen[profile], moved = before !== (cur && cur.id);
+    const beforeNode = moved && before ? nodeById(tr, before) : null;
+    drawFrom = beforeNode && beforeNode.status === "done" ? before : null;
+    freshPath = null;
     ELM.SZLAK.levels.forEach(function (lv) { view.appendChild(levelSection(tr, lv, curLevel)); });
 
+    const here = cur ? view.querySelector('[data-stop="' + cur.id + '"]') : null;
+    const back = returnButton(here, curLevel);
+    if (back) view.appendChild(back);
+
     if (opts.keepScroll) U.setScroll(scroll);
-    else {
-      const here = cur ? view.querySelector('[data-stop="' + cur.id + '"]') : null;
-      if (here) {
-        const reduce = ELM.reducedMotion && ELM.reducedMotion();
-        const details = here.closest("details");
-        if (details) details.open = true;
-        requestAnimationFrame(function () { here.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); });
-      } else U.setScroll(0);
+    else if (ELM.motion && ELM.motion.direction() === "back" && !moved) {
+      // powrót z tematu: Szlak zostaje tam, gdzie był (js/motion.js, placeView)
+    } else {
+      view.dataset.ownScroll = "1";
+      placeStart(view, here);
     }
+    if (drawFrom) drawFresh(here);
+    drawFrom = null;
+    seen[profile] = cur && cur.id;
     if (route.open) {
       history.replaceState(null, "", HASH); // adres wraca do #/szlak, odświeżenie nie otwiera arkusza ponownie
       goStop(route.open);

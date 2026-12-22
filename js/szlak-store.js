@@ -63,7 +63,9 @@ window.ELM = window.ELM || {};
     const d = data();
     if (!force && source === "test" && d.start && d.start.source === "manual") return false;
     d.start = { level: level, source: source === "manual" || source === "test" ? source : "default", at: stamp() };
-    return save();
+    const saved = save();
+    if (ELM.fiszkiStore) ELM.fiszkiStore.syncStarterDecks(); // nowy poziom profilu → pasujące talie startowe
+    return saved;
   }
 
   /** Wynik quizu przystanku (liczba dobrych odpowiedzi); zapamiętujemy najlepszy. Zaliczenie ≥ 3/4 (via „quiz”). */

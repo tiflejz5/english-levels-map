@@ -73,7 +73,7 @@ window.ELM = window.ELM || {};
       "aria-label": o.ariaLabel || null,
       onclick: o.onclick || null
     }, [
-      el("span", { class: "sb-icon", "aria-hidden": "true" }, o.icon),
+      el("span", { class: "sb-icon", "aria-hidden": "true" }, o.short ? [o.icon, el("span", { class: "sb-short", text: o.short })] : o.icon),
       el("span", { class: "sb-label" }, o.label),
       o.badge ? el("span", { class: "sb-badge num", "aria-hidden": "true", text: o.badge }) : null
     ]);
@@ -95,12 +95,13 @@ window.ELM = window.ELM || {};
     const items = [
       { href: "#/szlak", label: "Szlak", icon: "route", active: st.view === "szlak" },
       { href: "#/dzis", label: "Dziś", icon: "sunrise", active: st.view === "today" },
-      { href: "#/powtorki", label: "Fiszki i błędy", icon: "layers", active: st.view === "powtorki" || st.view === "fiszki" || st.view === "journal",
+      { href: "#/powtorki", label: "Fiszki i błędy", short: "Powtórki", icon: "layers", active: st.view === "powtorki" || st.view === "fiszki" || st.view === "journal",
         badge: reviews ? String(reviews) : null, badgeLabel: reviews ? reviews + " do powtórki" : null },
       { href: "#/cwiczenia", label: "Ćwiczenia", icon: "dumbbell", active: st.view === "exercises" && !finalTestLevel() },
       { href: "#/laboratorium-czasow", label: "Lab czasów", icon: "flask-conical", active: st.view === "lab" },
       { href: "#/pisanie", label: "Pisanie", icon: "pencil", active: st.view === "pisanie" }
     ];
+    renderTabbar(items);
     box.replaceChildren(el("ul", { class: "sb-list" }, items.map(function (it) {
       return el("li", null, sbItem({
         href: it.href,
@@ -108,10 +109,29 @@ window.ELM = window.ELM || {};
         cls: "is-tool",
         icon: ELM.icon(it.icon, { size: 22 }),
         label: el("span", { class: "sb-label-title", text: it.label }),
+        short: it.short || it.label, // podpis pod ikoną w wąskim pasku
         badge: it.badge,
-        ariaLabel: it.badgeLabel ? it.label + ", " + it.badgeLabel : null
+        // Nazwa dla czytnika zawiera oba widoczne podpisy (krótki w pasku, pełny w rozwiniętym panelu)
+        ariaLabel: it.short || it.badgeLabel ? (it.short ? it.short + ": " + it.label.toLowerCase() : it.label) + (it.badgeLabel ? ", " + it.badgeLabel : "") : null
       }));
     })));
+  }
+
+  /** Dolny pasek na telefonie (znaczniki w index.html): bieżąca pozycja i plakietka powtórek. */
+  function renderTabbar(items) {
+    const bar = document.getElementById("tabbar");
+    if (!bar) return;
+    items.forEach(function (it) {
+      const tab = bar.querySelector('[data-tab="' + it.href.slice(2) + '"]');
+      if (!tab) return;
+      tab.classList.toggle("is-active", it.active);
+      if (it.active) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+      const old = tab.querySelector(".tab-badge");
+      if (old) old.remove();
+      if (it.badge) tab.querySelector(".tab-icon").appendChild(el("span", { class: "tab-badge num", text: it.badge.length > 2 ? "99+" : it.badge }));
+      if (it.badgeLabel) tab.setAttribute("aria-label", tab.querySelector(".tab-label").textContent + ", " + it.badgeLabel);
+      else tab.removeAttribute("aria-label");
+    });
   }
 
   /** Nazwa poziomu z pierwszej linii opisu („**Początkujący**” → „Początkujący”). */
@@ -198,6 +218,7 @@ window.ELM = window.ELM || {};
     // Tryb gościa (spec v7 14, P1): treści publiczne działają bez profilu, a akcje zapisujące proszą o profil
     // (ELM.profiles.requireProfile). Strony osobiste bez profilu pokazują kartę powitalną pod tym samym adresem.
     if (!app().hasProfiles() && PERSONAL_VIEWS.indexOf(ELM.state.view) !== -1) return ELM.profiles.renderWelcome({ personal: true });
+    if (ELM.planUI && ELM.planUI.gate()) return; // plany (dziś wyłączone: js/plan-logic.js)
     // Strona główna, zakładka „Certyfikat C1” albo podstrona zamiast listy
     if (ELM.state.view === "home") return ELM.niezbednik.renderHome();
     if (ELM.state.view === "c1") return ELM.c1.render(ELM.state.c1Route);
@@ -222,6 +243,7 @@ window.ELM = window.ELM || {};
     const cat = app().getActiveCategory();
 
     view.className = "view lvl-" + level.id;
+    document.title = [level.id, levelName(level), "English Levels Map"].filter(Boolean).join(" · ");
     delete view.dataset.file;
     view.replaceChildren();
 

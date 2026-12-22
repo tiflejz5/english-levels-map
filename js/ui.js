@@ -304,35 +304,14 @@ window.ELM = window.ELM || {};
   //   Zwykły <script> zamiast import(), bo moduły nie działają z file://.
   // =====================================================================
 
-  const loading = {};
-
-  function loadScript(src) {
-    if (loading[src]) return loading[src];
-    loading[src] = new Promise(function (resolve, reject) {
-      const s = document.createElement("script");
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = function () { delete loading[src]; reject(new Error("Nie udało się wczytać " + src)); };
-      document.head.appendChild(s);
-    });
-    return loading[src];
-  }
-
-  /** Moduł JS (albo plik danych) ładowany na żądanie, z tym samym ?v=… co skrypty startowe (index.html). Zwraca Promise. */
-  function loadModule(file) {
-    const tag = document.querySelector('script[src*="js/ui.js"]');
-    const m = tag && /[?&]v=([\w.-]+)/.exec(tag.getAttribute("src") || "");
-    return loadScript(file + (m ? "?v=" + m[1] : ""));
-  }
-
   /**
    * GSAP + opcjonalne wtyczki, np. ELM.loadGsap(["DrawSVGPlugin", "MotionPathPlugin"]).
    * Wtyczki są rejestrowane raz. Zwraca Promise<gsap>.
    */
   function loadGsap(plugins) {
-    return loadScript("assets/vendor/gsap.min.js").then(function () {
+    return ELM.loadScript("assets/vendor/gsap.min.js").then(function () {
       return Promise.all((plugins || []).map(function (name) {
-        return loadScript("assets/vendor/" + name + ".min.js").then(function () {
+        return ELM.loadScript("assets/vendor/" + name + ".min.js").then(function () {
           if (window[name]) window.gsap.registerPlugin(window[name]);
         });
       }));
@@ -405,8 +384,6 @@ window.ELM = window.ELM || {};
   ELM.icon = icon;
   ELM.logo = logo;
   ELM.loadGsap = loadGsap;
-  ELM.loadModule = loadModule;
-  ELM.loadScript = loadScript; // dane ładowane na żądanie (np. ćwiczenia, Laboratorium czasów)
   ELM.reducedMotion = reducedMotion;
   /**
    * Tryb gościa: uwaga „oglądasz bez profilu” z przyciskiem „Utwórz profil”. Zwraca null, gdy profil jest.

@@ -31,7 +31,7 @@ window.ELM = window.ELM || {};
   function learn() { return ELM.learn; }
   function S() { return ELM.stats; }
 
-  function parseRoute(hash) { return /^#\/statystyki\/?$/.test(hash || "") ? { kind: "stats" } : null; }
+  const parseRoute = ELM.trasy.statystyki; // js/trasy.js
 
   function plural(n, one, few, many) { return ELM.c1 ? ELM.c1.plural(n, one, few, many) : many; }
   function tries(n) { return n + " " + plural(n, "próba", "próby", "prób"); }
@@ -287,6 +287,7 @@ window.ELM = window.ELM || {};
     grid.appendChild(journalTile(today));
     if (ELM.fiszki) { const f = ELM.fiszki.statsTile(); if (f) grid.appendChild(f); } // sekcja „Fiszki” (spec 10, 5.5)
     if (ELM.szlak) { const z = ELM.szlak.statsTile(); if (z) grid.appendChild(z); } // sekcja „Szlak” (spec v7 13, 4.2)
+    if (ELM.planUI) ELM.planUI.trimStats(grid); // plany (dziś wyłączone: js/plan-logic.js)
     view.appendChild(grid);
     U.setScroll(0);
   }
