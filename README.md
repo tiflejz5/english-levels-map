@@ -24,7 +24,7 @@ Czysty HTML + CSS + JavaScript. Bez frameworków i bez kroku budowania; npm słu
 
 Kliknij dwukrotnie `index.html`. Strona działa bezpośrednio z dysku (`file://`) i na GitHub Pages (https://tiflejz5.github.io/english-levels-map/). Nie trzeba niczego instalować.
 
-**Wygląd i zasoby:** zasady wizualne (tokeny, krainy A1–C2, typografia, ruch, dostępność, mikrotreści) opisuje [DESIGN.md](DESIGN.md). Fonty (Fraunces, Inter), ikony (Lucide) i GSAP pochodzą z npm, ale strona ich nie pobiera z sieci — kopie leżą w `assets/`. Po `npm install` lub aktualizacji paczek uruchom:
+**Wygląd i zasoby:** zasady wizualne (tokeny, krainy A1–C2, typografia, ruch, dostępność, mikrotreści) opisuje [DESIGN.md](DESIGN.md). Fonty (National Park, Atkinson Hyperlegible Next), ikony (Lucide) i GSAP pochodzą z npm, ale strona ich nie pobiera z sieci — kopie leżą w `assets/`. Po `npm install` lub aktualizacji paczek uruchom:
 
 ```bash
 npm run zasoby
@@ -33,11 +33,11 @@ npm run zasoby
 Kontrola kontrastu: `node tools/kontrast.js` sprawdza motyw jasny, ciemny i oba warianty sekcji Certyfikat C1.
 
 **Kierunek wizualny w skrócie** (szczegóły w [DESIGN.md](DESIGN.md)):
-- **Mapa podróży.** Poziomy to krainy w swoich kolorach, a postęp to szlak A1 → C2. Treść jest w typografii redakcyjnej: Fraunces w nagłówkach, Inter w tekście.
+- **Kraina.** Poziomy to sześć krain z własną sceną i kolorami, a postęp to jeden szlak od A1 do C2. National Park w nagłówkach, Atkinson Hyperlegible Next w tekście.
 - **Tokeny.** Wszystkie kolory, rozmiary, promienie i czasy są zmiennymi CSS na początku `css/style.css`. Poza nimi nie ma kolorów wpisanych na sztywno. Zakładka C1 ma własne tokeny (`html[data-section="certyfikat"]`): kość słoniowa z granatem i złotem za dnia, północny granat ze złotem w nocy.
-- **Ruch.** Proste rzeczy robi CSS. Zmiana strony to przejście z kierunkiem (View Transitions, `js/motion.js`), które rusza dopiero po wczytaniu plików nowego widoku. GSAP ładuje się na żądanie („Dziś”, wyniki, Szlak po zaliczeniu przystanku, Lab czasów, gratulacje). Przy `prefers-reduced-motion` nie ma ruchu, a widok od razu pokazuje stan końcowy.
+- **Ruch.** Proste rzeczy robi CSS. Zmiana strony to przejście z kierunkiem (View Transitions, `js/motion.js`), które rusza dopiero po wczytaniu plików nowego widoku. GSAP ładuje się na żądanie (wyniki, Lab czasów, gratulacje). Przy `prefers-reduced-motion` nie ma ruchu, a widok od razu pokazuje stan końcowy.
 - **Dostępność.** WCAG AA w obu motywach, widoczny fokus, cele ≥ 44 px, kolor nigdy nie jest jedynym nośnikiem informacji, a nazwy dostępne zgadzają się z widocznym tekstem.
-- **Biblioteki i licencje.** Fraunces i Inter (SIL OFL 1.1), Lucide (ISC), GSAP z wtyczkami DrawSVG i MotionPath (standardowa licencja GreenSock, bezpłatna). Wszystkie są kopiowane do `assets/`, bez CDN.
+- **Biblioteki i licencje.** National Park i Atkinson Hyperlegible Next (SIL OFL 1.1), Lucide (ISC), GSAP z wtyczką DrawSVG (standardowa licencja GreenSock, bezpłatna). Wszystkie są kopiowane do `assets/`, bez CDN.
 - **Callouty w treściach.** Sekcje takie jak „Najczęstsza pułapka”, „Na egzaminie C1”, „Kluczowe myśli”, „Co dalej” czy „Przykłady” są wyróżniane na podstawie tekstu nagłówka, a pliki `.md` zostają bez zmian. Nowy typ to wpis w `CALLOUT_RULES` w `js/callouts.js` i klasa `.callout-<typ>` w CSS (instrukcja w DESIGN.md, sekcja 3.7).
 
 Do przebudowania danych podstron (po zmianie plików `.md`/`.json` w `niezbednik/`) potrzebny jest Node.js:
@@ -206,7 +206,7 @@ Specyfikacja: `docs/rozbudowa-v6/spec/16-sciagi-i-zycie-i-egzamin.md` (sekcja 1)
 - **Treść:** `niezbednik/sciagi/<a1|a2|b1|b2|c1|c2>.md` (frontmatter: `id: sciaga-a2`, `level`, `title`, `summary`). Stałe nagłówki, bo steruje nimi układ druku: `## Czasy i formy` (na C1–C2 `## Struktury`) – tabela wzorów, maks. 8 wierszy; `## Gramatyka` – 4–8 punktów; `## Zwroty` – 10–16 par EN–PL; `## Słowa-sygnały` – tabela, maks. 10 wierszy; `## Uwaga na` – 5 błędów (✗ → ✓). Treść wynika wyłącznie z podstron tego poziomu; link `[[id]]` do podstrony na ekranie jest chipem, w druku znika. Walidacja: `python3 docs/rozbudowa-v6/scripts/validate_v6.py . --only sciagi`.
 - **Build:** `node tools/zbuduj-niezbednik.js` dołącza ściągi do `niezbednik/tresci/<poziom>.js` (tytuły do `niezbednik-dane.js`), a `node tools/zbuduj-szukaj.js` indeksuje je w wyszukiwarce jako „Ściąga A2”.
 - **Druk wszystkich stron treści** (`css/print.css`, ładowany tylko do druku, oraz `js/print.js`): ukryty interfejs (panel, górny pasek, wyszukiwarka, przyciski, „Umiem”, notatki, „Sprawdź się”, toasty i okna), biały papier i czarny tekst – na czas druku `js/print.js` przełącza jasny motyw (także gdy w aplikacji jest ciemny), `@page` A4 z marginesem 12 mm, tabele i nagłówki bez rozrywania, linki bez adresów, odpowiedzi ukryte pod „Pokaż odpowiedzi” drukują się na końcu strony pod nagłówkiem „Odpowiedzi” mniejszym krojem.
-- **Układ ściągi w druku:** dwie kolumny (odstęp 6 mm), nagłówek na całą szerokość z kodem poziomu (Fraunces), tabele bez przewijania, tekst 9,5–10 pt. Wymóg odbioru: **1 strona A4** na każdą ściągę; gdy treść się nie mieści, skracaj ją, nie zmniejszaj kroju poniżej 9,5 pt.
+- **Układ ściągi w druku:** dwie kolumny (odstęp 6 mm), nagłówek na całą szerokość z kodem poziomu, tabele bez przewijania, tekst 9,5–10 pt. Wymóg odbioru: **1 strona A4** na każdą ściągę; gdy treść się nie mieści, skracaj ją, nie zmniejszaj kroju poniżej 9,5 pt.
 - **Kontrola jednej strony:** `node tools/sciagi-pdf.js` (narzędzie deweloperskie, **nie** część `npm run build`) drukuje każdą ściągę do PDF (domyślnie `tmp/sciagi-pdf/`, poza repozytorium), liczy strony i sprawdza najmniejszy krój. Wymaga Playwrighta (`npm i -D playwright-core` albo `npx playwright install chromium`) i przeglądarki Chromium, Edge lub Chrome; opcje: poziomy (`node tools/sciagi-pdf.js a2 b1`), `--out <folder>`, `--browser msedge|chrome`. Kod wyjścia 1, gdy któraś ściąga ma więcej niż 1 stronę.
 
 ## Życie i egzamin (rozbudowa v6, etap 7)
