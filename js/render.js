@@ -101,6 +101,7 @@ window.ELM = window.ELM || {};
       { href: "#/laboratorium-czasow", label: "Lab czasów", icon: "flask-conical", active: st.view === "lab" },
       { href: "#/pisanie", label: "Pisanie", icon: "pencil", active: st.view === "pisanie" }
     ];
+    renderTabbar(items);
     box.replaceChildren(el("ul", { class: "sb-list" }, items.map(function (it) {
       return el("li", null, sbItem({
         href: it.href,
@@ -112,6 +113,23 @@ window.ELM = window.ELM || {};
         ariaLabel: it.badgeLabel ? it.label + ", " + it.badgeLabel : null
       }));
     })));
+  }
+
+  /** Dolny pasek na telefonie (znaczniki w index.html): bieżąca pozycja i plakietka powtórek. */
+  function renderTabbar(items) {
+    const bar = document.getElementById("tabbar");
+    if (!bar) return;
+    items.forEach(function (it) {
+      const tab = bar.querySelector('[data-tab="' + it.href.slice(2) + '"]');
+      if (!tab) return;
+      tab.classList.toggle("is-active", it.active);
+      if (it.active) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+      const old = tab.querySelector(".tab-badge");
+      if (old) old.remove();
+      if (it.badge) tab.querySelector(".tab-icon").appendChild(el("span", { class: "tab-badge num", text: it.badge.length > 2 ? "99+" : it.badge }));
+      if (it.badgeLabel) tab.setAttribute("aria-label", tab.querySelector(".tab-label").textContent + ", " + it.badgeLabel);
+      else tab.removeAttribute("aria-label");
+    });
   }
 
   /** Nazwa poziomu z pierwszej linii opisu („**Początkujący**” → „Początkujący”). */

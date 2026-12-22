@@ -1052,13 +1052,13 @@ textarea.field { resize: vertical; min-height: 44px; overflow: hidden; }
   backdrop-filter: saturate(180%) blur(16px);
 }
 /* Przyciski górnego paska: ten sam styl co przycisk drugorzędny (powierzchnia, ramka, cień) */
-.topbar .theme-btn, .topbar .profile-btn, .topbar .menu-btn {
+.topbar .theme-btn, .topbar .profile-btn {
   border-color: var(--line-strong);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
 }
-.topbar .theme-btn:hover:not(:disabled), .topbar .profile-btn:hover, .topbar .menu-btn:hover {
+.topbar .theme-btn:hover:not(:disabled), .topbar .profile-btn:hover {
   background: var(--surface-raised);
   border-color: var(--line-control);
   box-shadow: var(--shadow);
@@ -1260,7 +1260,6 @@ textarea.field { resize: vertical; min-height: 44px; overflow: hidden; }
 }
 
 /* ===================== MENU BOCZNE: CERTYFIKAT C1 ===================== */
-.menu-btn { display: none; }
 .profile-slot { margin-left: auto; }
 .nav-overlay { position: fixed; inset: 0; z-index: 55; background: var(--backdrop); }
 
@@ -1885,7 +1884,6 @@ textarea.field { overflow: auto; }
 .btn .icon, .menu-action .icon { margin-inline: -1px; }
 .btn > .icon:first-child { margin-left: -3px; }
 .btn > .icon:last-child:not(:first-child) { margin-right: -3px; }
-.menu-btn { gap: 6px; }
 .c1-mark .icon { width: 13px; height: 13px; stroke-width: 2.5; }
 
 /* ===================== KOMPONENTY BAZOWE (DESIGN.md, sekcja 3) ===================== */
@@ -1962,7 +1960,7 @@ textarea.field { overflow: auto; }
    .sidebar.is-expanded — rozwinięty (hover / fokus / dotyk / przypięty)
    .sidebar.is-overlay  — rozwinięty, ale nieprzypięty: cień, nad treścią
    html[data-sidebar="pinned"] — przypięty: treść ma margines --panel-w
-   Poniżej 768 px: szuflada (body.nav-open, przycisk „Menu”). */
+   Poniżej 768 px: szuflada (body.nav-open, „Więcej” w dolnym pasku). */
 :root { --rail-w: 72px; --panel-w: 288px; --sb-pad: 12px; --sb-icon: 48px; }
 
 /* Logo (js/ui.js: ELM.logo) */
@@ -2149,7 +2147,6 @@ textarea.field { overflow: auto; }
   html, body { height: auto; }
   .app { height: auto; }
   .main { height: auto; overflow: visible; margin-left: 0 !important; }
-  .topbar .menu-btn { display: inline-flex; }
 
   .sb-panel {
     width: min(var(--panel-w), 86vw);
@@ -3975,7 +3972,6 @@ li.empty-state { list-style: none; }
 @media (max-width: 639px) { .empty-state.has-art .es-art { width: 72px; height: 72px; } }
 
 /* ===================== KONTROLA v7: cele dotyku ≥ 44 px, linki bez podkreślenia, skróty jako wiersze ===================== */
-.menu-btn { min-height: 44px; }
 .hero-cta { min-height: 44px; }
 .level-link, .c1-exam-box-title, .exam-box .exam-box-title { min-height: 44px; display: inline-flex; align-items: center; }
 a.chip-btn { text-decoration: none; }
@@ -4458,3 +4454,48 @@ a.pw-row-label:hover { text-decoration: underline; }
 @media (max-width: 760px) { .site-footer { padding: 0 16px 24px; } }
 @media (min-width: 900px) and (max-width: 1100px) { .site-footer { padding-left: 36px; padding-right: 36px; } }
 html.focus-mode .site-footer { display: none; }
+
+/* ===================== v10 WYGLĄD: dolny pasek na telefonie (DESIGN.md 3.17) ===================== */
+:root { --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); --bottom-ui: 0px; --kb: 0px; }
+.tabbar, .topbar-brand { display: none; }
+/* Telefon trzymany poziomo (od 768 px, viewport-fit=cover): pasek boczny i treść omijają wycięcie ekranu */
+@media (min-width: 768px) {
+  :root { --rail-w: calc(72px + var(--safe-l)); --panel-w: calc(288px + var(--safe-l)); }
+  .sb-panel { padding-left: calc(var(--sb-pad) + var(--safe-l)); }
+  .main { padding-right: var(--safe-r); }
+}
+@media (max-width: 767px) {
+  :root { --tabbar-h: 60px; --bottom-ui: calc(var(--tabbar-h) + var(--safe-b)); }
+  .topbar-brand { display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--radius-sm); }
+  .topbar-brand .logo-mark { width: 32px; height: 32px; }
+  .topbar-brand .logo-word { opacity: 1; font-size: 1.0625rem; white-space: nowrap; }
+  .tabbar {
+    position: fixed; inset: auto 0 0 0; z-index: 50; display: flex;
+    padding: 0 max(4px, var(--safe-r)) var(--safe-b) max(4px, var(--safe-l));
+    background: var(--surface); border-top: 1px solid var(--line-strong);
+    transition: transform var(--dur-base) var(--ease-out), visibility 0s;
+  }
+  .tab {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    height: var(--tabbar-h); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted);
+    font: inherit; font-size: var(--fs-xs); font-weight: 500; line-height: 1.2; text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab:focus-visible { outline-offset: -4px; }
+  .tab-icon { position: relative; display: grid; place-items: center; width: 52px; height: 28px; border-radius: var(--radius-pill); transition: background var(--dur-fast) var(--ease-out); }
+  .tab:active .tab-icon { background: var(--hover); }
+  .tab.is-active { color: var(--accent); font-weight: 600; }
+  .tab.is-active .tab-icon, .tab[aria-expanded="true"] .tab-icon { background: var(--accent-soft); }
+  .tab-badge { position: absolute; top: -4px; left: 30px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--accent-bg); color: var(--on-accent); box-shadow: 0 0 0 2px var(--surface); font-size: var(--fs-2xs); font-weight: 600; line-height: 18px; text-align: center; }
+  .main { padding-bottom: var(--bottom-ui); }
+  .toast-region, .celebrations { bottom: calc(var(--bottom-ui) + 12px); }
+  .exam-pop { bottom: calc(12px + var(--safe-b)); }
+  .sb-panel { padding-bottom: calc(12px + var(--safe-b)); }
+  /* W sesji i przy otwartej klawiaturze pasek zjeżdża (visibility: znika też z kolejności Tab) */
+  html:is(.is-session, .is-kb) { --bottom-ui: var(--safe-b); }
+  html:is(.is-session, .is-kb) .tabbar { transform: translateY(100%); visibility: hidden; transition: transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base); }
+  html.focus-mode .tabbar { opacity: 0.3; }
+  html.focus-mode .tabbar:focus-within { opacity: 1; }
+}
+@media (max-width: 379px) { .topbar-brand .logo-word { display: none; } }
+@media print { .tabbar { display: none !important; } }

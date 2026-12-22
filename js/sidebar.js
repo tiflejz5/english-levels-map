@@ -10,7 +10,7 @@
  *                          przycisku rozwijania (tablet),
  *   przypięty            — pełny panel na stałe, treść odsuwa się
  *                          (html[data-sidebar="pinned"]),
- *   szuflada (< 768 px)  — przycisk „Menu” w górnym pasku (js/app.js).
+ *   szuflada (< 768 px)  — przycisk „Więcej” w dolnym pasku (js/app.js).
  *
  * Przypięcie zapisujemy globalnie dla urządzenia (nie w profilu ani w eksporcie):
  *   elm_sidebar_v1 = { version: 1, pinned: true|false }
