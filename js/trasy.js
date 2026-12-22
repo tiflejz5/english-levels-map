@@ -10,6 +10,7 @@
  *     need(grupy) → Promise    wczytuje brakujące pliki grup (równolegle, każdy raz); odrzucony, gdy któregoś brak
  *     has(grupy)               czy wszystko już wczytane (wtedy rysujemy od razu, bez migania)
  *     plan(hash, maProfil)     grupy potrzebne dla adresu
+ *     ahead(grupy)             to samo na zapas (pomija przy oszczędzaniu danych)
  *     slot(grupy, fn)          miejsce na element spoza pierwszego ekranu: fn() od razu albo po wczytaniu
  *
  * NOWY MODUŁ WIDOKU: dopisz jego plik do GRUPY, trasę do TRASY i PLAN. Moduły w grupach nie mogą przy wczytaniu
@@ -283,6 +284,17 @@ window.ELM = window.ELM || {};
     return Promise.all(filesOf(groups).filter(function (f) { return !done[f]; }).map(loadModule)).then(function () { });
   }
 
+  /** Oszczędzanie danych albo bardzo wolna sieć: niczego nie wczytujemy na zapas. */
+  function sparing() {
+    const c = navigator.connection;
+    return !!(c && (c.saveData || /2g$/.test(c.effectiveType || "")));
+  }
+
+  /** Wczytuje grupy na zapas (bez komunikatów; błąd = plik wczyta się przy wejściu). Promise zawsze spełniony. */
+  function ahead(groups) {
+    return sparing() || has(groups) ? Promise.resolve() : need(groups).catch(function () { });
+  }
+
   function slot(groups, make) {
     if (has(groups)) return make();
     const place = D.createElement("span");
@@ -296,7 +308,7 @@ window.ELM = window.ELM || {};
   }
 
   ELM.trasy = Object.assign({ rozpoznaj: rozpoznaj, przekieruj: przekieruj }, T);
-  ELM.pliki = { VERSION: VERSION, GRUPY: GRUPY, filesOf: filesOf, plan: plan, planOf: planOf, has: has, need: need, slot: slot, asset: asset, shellReady: shellReady };
+  ELM.pliki = { VERSION: VERSION, GRUPY: GRUPY, filesOf: filesOf, plan: plan, planOf: planOf, has: has, need: need, slot: slot, ahead: ahead, asset: asset, shellReady: shellReady };
   ELM.loadScript = loadScript;
   ELM.loadModule = loadModule; // moduł albo plik danych z tym samym ?v=… co skrypty startowe
 

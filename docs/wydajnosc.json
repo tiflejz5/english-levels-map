@@ -114,5 +114,34 @@
       "zadaniaRazem": 63,
       "kbRazem": 668
     }
+  },
+  "4-wyprzedzanie": {
+    "start (#/)": {
+      "lcp": 3700,
+      "fcp": 2032,
+      "cls": 0.001,
+      "zadania": 36,
+      "kb": 426,
+      "zadaniaRazem": 62,
+      "kbRazem": 665
+    },
+    "#/dzis z profilem": {
+      "lcp": 4388,
+      "fcp": 2080,
+      "cls": 0.001,
+      "zadania": 54,
+      "kb": 608,
+      "zadaniaRazem": 66,
+      "kbRazem": 706
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 4088,
+      "fcp": 2068,
+      "cls": 0.001,
+      "zadania": 56,
+      "kb": 632,
+      "zadaniaRazem": 63,
+      "kbRazem": 668
+    }
   }
 }

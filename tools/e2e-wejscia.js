@@ -151,6 +151,22 @@ async function main() {
     await page.context().close();
   });
 
+  await test("wyprzedzanie: po starcie bieżąca kraina i silnik, po najechaniu pliki linku; z saveData nic", async function () {
+    const loaded = function (page, f) { return page.evaluate(function (x) { return !!document.querySelector('script[src^="' + x + '"]'); }, f); };
+    const page = await open("", false);
+    await page.waitForSelector('script[src^="js/exercise-engine.js"]', { state: "attached", timeout: 8000 });
+    ok(await loaded(page, "niezbednik/tresci/a1.js"), "brak treści bieżącej krainy");
+    ok(!(await loaded(page, "js/tense-lab.js")), "Lab wczytany bez potrzeby");
+    await page.hover("#tools-nav a[href='#/laboratorium-czasow']");
+    await page.waitForSelector('script[src^="js/tense-lab.js"]', { state: "attached", timeout: 2000 });
+    await page.context().close();
+    const save = await open("", false, function (p) { return p.addInitScript(function () { Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g" } }); }); });
+    await save.waitForFunction(DRAWN);
+    await save.waitForTimeout(2500);
+    ok(!(await loaded(save, "js/exercise-engine.js")), "silnik wczytany mimo saveData");
+    await save.context().close();
+  });
+
   await browser.close();
   await server.close();
   console.log("\nE2E wejścia: " + passed + " ok, " + failures.length + " błędów" + (failures.length ? " (" + failures.join("; ") + ")" : ""));

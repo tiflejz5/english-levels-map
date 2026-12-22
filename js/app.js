@@ -104,6 +104,7 @@ window.ELM = window.ELM || {};
   function bindStaticEvents() {
     ELM.profiles.bindEvents();
     bindSearchStub();
+    bindLinkAhead();
     // Zapisz zaległe zmiany przy zamykaniu / chowaniu karty
     window.addEventListener("beforeunload", flushSave);
     // Podstrony niezbędnika: adresy #/a1/… (zmiana adresu = zmiana widoku)
@@ -392,7 +393,36 @@ window.ELM = window.ELM || {};
     const quiet = function (e) { console.warn(e.message); };
     loadPanel();
     ELM.pliki.need("swieto").then(function () { ELM.celebrate.baseline(); }, quiet);
-    ELM.pliki.need(["szukaj", "skroty"]).catch(quiet);
+    ELM.pliki.need(["szukaj", "skroty"]).catch(quiet).then(loadAhead);
+  }
+
+  // ---------- Wyprzedzanie ----------
+
+  /** W wolnej chwili: bieżąca kraina i silnik ćwiczeń, czyli najczęstszy następny krok. */
+  function loadAhead() {
+    const idle = window.requestIdleCallback ? function (fn) { window.requestIdleCallback(fn, { timeout: 4000 }); } : function (fn) { setTimeout(fn, 1500); };
+    idle(function () {
+      ELM.pliki.ahead(["dzis", "profil"]).then(function () {
+        const level = (ELM.today && ELM.today.currentLevelId()) || state.ui.levelId;
+        return ELM.pliki.ahead("tresc-" + level.toLowerCase());
+      }).then(function () { return ELM.pliki.ahead(["silnik", "podstrona"]); });
+    });
+  }
+
+  const HOVER_MS = 65; // mysz tylko przejeżdżająca nad linkami niczego nie wczytuje
+
+  /** Najechanie, dotknięcie albo fokus na linku: pliki jego adresu zaczynają się wczytywać przed kliknięciem. */
+  function bindLinkAhead() {
+    let timer = null;
+    function link(e) { return e.target.closest ? e.target.closest('a[href^="#/"]') : null; }
+    function go(a) { ELM.pliki.ahead(ELM.pliki.plan(a.getAttribute("href"), hasProfiles())); }
+    document.addEventListener("pointerover", function (e) {
+      clearTimeout(timer);
+      const a = e.pointerType === "mouse" ? link(e) : null;
+      if (a) timer = setTimeout(function () { go(a); }, HOVER_MS);
+    });
+    document.addEventListener("pointerdown", function (e) { const a = link(e); if (a) go(a); });
+    document.addEventListener("focusin", function (e) { const a = link(e); if (a) go(a); });
   }
 
   /** Bieżąca kraina (js/today.js), plakietka powtórek i pieczątki testów w lewym panelu. */
