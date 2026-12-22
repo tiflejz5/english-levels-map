@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "id": "a2-funkcje-propozycje-zaproszenia-1",
+  "topic": "a2-funkcje-propozycje-zaproszenia",
+  "level": "A2",
+  "title": "Propozycje i zaproszenia – sprawdź się",
+  "intro": "10 zadań: reakcje w dialogach, dopasowanie, układanie zdań i szukanie błędów.",
+  "passage": null,
+  "items": [
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-01",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "A: Shall we go swimming on Sunday?\nB: ___",
+      "options": [
+        "Yes, I like.",
+        "Yes, we go.",
+        "You're welcome.",
+        "Sure, why not? What time?"
+      ],
+      "optionNotes": [
+        "Like potrzebuje dopełnienia i nie jest zgodą na propozycję.",
+        "Kalka z polskiego „tak, idziemy”. Lepiej: Yes, let's go.",
+        "Tak odpowiadamy na podziękowanie.",
+        null
+      ],
+      "correct": 3,
+      "explanation": "Sure, why not? to naturalna zgoda na propozycję.",
+      "tags": [
+        "accepting"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "How about ___ a cake for Dad's birthday?",
+      "options": [
+        "make",
+        "made",
+        "making",
+        "to make"
+      ],
+      "optionNotes": [
+        "Po how about nie stoi forma podstawowa.",
+        "Forma przeszła nie pasuje do propozycji.",
+        null,
+        "Po how about nie ma to."
+      ],
+      "correct": 2,
+      "explanation": "How about + -ing.",
+      "tags": [
+        "suggesting"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-03",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "Grzecznie odmów.\nA: Would you like to come to my barbecue on Saturday?\nB: ___",
+      "options": [
+        "I'm not like barbecues.",
+        "No, I don't want.",
+        "I'd love to, but I'm away this weekend.",
+        "Yes, I'd like, but no."
+      ],
+      "optionNotes": [
+        "Poprawnie: I don't like. To i tak nie jest grzeczna odmowa.",
+        "Brzmi niegrzecznie, a po want brakuje to.",
+        null,
+        "Po I'd like brakuje to, a odmowa nie ma powodu."
+      ],
+      "correct": 2,
+      "explanation": "Grzeczna odmowa: I'd love to, but + powód.",
+      "tags": [
+        "refusing"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Why ___ Grandma this afternoon?",
+      "options": [
+        "we don't visit",
+        "don't we visit",
+        "we not visit",
+        "don't we visiting"
+      ],
+      "optionNotes": [
+        "W pytaniu don't stoi przed we.",
+        null,
+        "Brakuje don't przed we.",
+        "Po don't stoi forma podstawowa."
+      ],
+      "correct": 1,
+      "explanation": "Propozycja: Why don't we + forma podstawowa.",
+      "tags": [
+        "suggesting"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-05",
+      "type": "match",
+      "mode": "response",
+      "prompt": "Dopasuj reakcję do wypowiedzi.",
+      "pairs": [
+        [
+          "Would you like a sandwich?",
+          "Yes, please. I'm really hungry."
+        ],
+        [
+          "Shall we meet at six?",
+          "Six is too early for me. How about seven?"
+        ],
+        [
+          "Let's go to the beach!",
+          "Great idea! I'll get my towel."
+        ],
+        [
+          "Thanks for inviting me.",
+          "You're welcome. I'm glad you came."
+        ]
+      ],
+      "extraRight": [
+        "Yes, I am."
+      ],
+      "explanation": "Zwróć uwagę na słowa, które łączą obie wypowiedzi: sandwich – hungry, six – seven, beach – towel, thanks – you're welcome.",
+      "tags": [
+        "responses"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-06",
+      "type": "reorder",
+      "context": "Może zamówimy pizzę?",
+      "answers": [
+        "Why don't we order a pizza?"
+      ],
+      "extraTokens": [
+        "ordering"
+      ],
+      "explanation": "Why don't we + forma podstawowa (order).",
+      "tags": [
+        "suggesting"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-07",
+      "type": "reorder",
+      "context": "Chciałbyś pójść z nami na koncert?",
+      "answers": [
+        "Would you like to go to the concert with us?",
+        "Would you like to go with us to the concert?"
+      ],
+      "extraTokens": [
+        "do"
+      ],
+      "explanation": "Zaproszenie: Would you like to + forma podstawowa.",
+      "tags": [
+        "inviting"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-08",
+      "type": "find-error",
+      "tokens": [
+        "Let's",
+        "going",
+        "to",
+        "the",
+        "park",
+        "after",
+        "school,",
+        "shall",
+        "we?"
+      ],
+      "errorRange": [
+        1,
+        1
+      ],
+      "fixes": [
+        "go"
+      ],
+      "explanation": "Let's + forma podstawowa: Let's go.",
+      "tags": [
+        "suggesting"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-09",
+      "type": "find-error",
+      "tokens": [
+        "Would",
+        "you",
+        "like",
+        "coming",
+        "with",
+        "us",
+        "to",
+        "the",
+        "lake?"
+      ],
+      "errorRange": [
+        3,
+        3
+      ],
+      "fixes": [
+        "to come"
+      ],
+      "explanation": "Would you like + to + forma podstawowa.",
+      "tags": [
+        "inviting"
+      ]
+    },
+    {
+      "id": "a2-funkcje-propozycje-zaproszenia-1-10",
+      "type": "short-answer",
+      "context": "Chętnie, ale jestem zajęty.",
+      "prompt": "I'd ___, but I'm busy.",
+      "accepted": [
+        "love to",
+        "like to",
+        "love to come",
+        "like to come",
+        "love to go",
+        "like to go"
+      ],
+      "explanation": "I'd love to, but… Na końcu zostaje to, choć nie trzeba powtarzać czasownika.",
+      "tags": [
+        "refusing"
+      ]
+    }
+  ]
+}

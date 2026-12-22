@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-20",
+  "topic": "b1-funkcje-strategie-ratunkowe",
+  "level": "B1",
+  "title": "Przystanek: Gdy brakuje słowa",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-20-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I know this word in Polish, but what ___ in English?",
+      "options": [
+        "it is calling",
+        "it's called",
+        "does it call",
+        "is it called"
+      ],
+      "correct": 3,
+      "explanation": "Pytanie o nazwę: What is it called? (szyk pytający, strona bierna)."
+    },
+    {
+      "id": "szlak-b1-20-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I can't remember the word. It's a thing you use ___ tins.",
+      "options": [
+        "to opening",
+        "to open",
+        "for to open",
+        "for open"
+      ],
+      "correct": 1,
+      "explanation": "Do czego coś służy: use it to + forma podstawowa (albo for + -ing: for opening)."
+    },
+    {
+      "id": "szlak-b1-20-03",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "You can't remember the word “scarf”, so you describe it. You say:",
+      "options": [
+        "It's something warm that you wear on your feet.",
+        "It's something warm that you wear on your head.",
+        "It's something long that you wear around your neck in winter.",
+        "It's something warm that you wear on your hands."
+      ],
+      "correct": 2,
+      "explanation": "Scarf = szalik, nosimy go na szyi (neck). Pozostałe opisy to rękawiczki, czapka i skarpety."
+    },
+    {
+      "id": "szlak-b1-20-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "It's a ___ of chair, but it moves when you sit in it.",
+      "options": [
+        "kind",
+        "look",
+        "similar",
+        "like"
+      ],
+      "correct": 0,
+      "explanation": "„Coś w rodzaju…” = a kind of + rzeczownik."
+    }
+  ]
+}

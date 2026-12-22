@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-02",
+  "topic": "b1-czasy-present-perfect-continuous",
+  "level": "B1",
+  "title": "Przystanek: Present Perfect Continuous",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-02-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Where have you been? I ___ for you for forty minutes!",
+      "options": [
+        "have been waiting",
+        "wait",
+        "have been wait",
+        "am waiting"
+      ],
+      "correct": 0,
+      "explanation": "Czynność trwa od jakiegoś czasu do teraz: have been + -ing. Polskie „czekam od…” to nie Present Continuous."
+    },
+    {
+      "id": "szlak-b1-02-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "A: How long ___ the guitar?\nB: For about two years. I have a lesson every week.",
+      "options": [
+        "you have been playing",
+        "have you been playing",
+        "do you play",
+        "are you playing"
+      ],
+      "correct": 1,
+      "explanation": "How long pyta o czas trwania do teraz: have + podmiot + been + -ing. W pytaniu have stoi przed podmiotem."
+    },
+    {
+      "id": "szlak-b1-02-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Sorry about my dirty hands. I ___ my bike since nine o'clock.",
+      "options": [
+        "repair",
+        "am repairing",
+        "have been repaired",
+        "have been repairing"
+      ],
+      "correct": 3,
+      "explanation": "Skutek niedawnej, dłuższej czynności (brudne ręce, since nine o'clock): have been + -ing."
+    },
+    {
+      "id": "szlak-b1-02-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I ___ three emails so far this morning, and I still have five to write.",
+      "options": [
+        "have been writing",
+        "write",
+        "have written",
+        "am writing"
+      ],
+      "correct": 2,
+      "explanation": "Gdy podajemy, ile rzeczy jest gotowych (three emails so far), używamy formy Simple: have written."
+    }
+  ]
+}

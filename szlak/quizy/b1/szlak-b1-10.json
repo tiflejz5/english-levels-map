@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-10",
+  "topic": "b1-gramatyka-modalne-przypuszczenia",
+  "level": "B1",
+  "title": "Przystanek: Might, must, can't: przypuszczenia",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-10-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "This bill ___ be right! We only had two coffees and it says £60.",
+      "options": [
+        "doesn't",
+        "can't",
+        "must",
+        "mustn't"
+      ],
+      "correct": 1,
+      "explanation": "„To niemożliwe, żeby…” = can't be. Mustn't znaczy „nie wolno”."
+    },
+    {
+      "id": "szlak-b1-10-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Lena has won five tennis competitions this year. She ___ be a really good player.",
+      "options": [
+        "can't",
+        "has",
+        "mustn't",
+        "must"
+      ],
+      "correct": 3,
+      "explanation": "Prawie pewny wniosek na podstawie faktów: must + be."
+    },
+    {
+      "id": "szlak-b1-10-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I'm not sure where Leo is. He ___ in the library, or maybe he's at home.",
+      "options": [
+        "must be",
+        "might to be",
+        "might is",
+        "might be"
+      ],
+      "correct": 3,
+      "explanation": "Możliwość, bez pewności: might + be, bez to. Must oznacza, że jesteś prawie pewien."
+    },
+    {
+      "id": "szlak-b1-10-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Don't call Grandma now. It's midnight, so she ___.",
+      "options": [
+        "must to sleep",
+        "must be sleeping",
+        "can't be sleeping",
+        "must sleeping"
+      ],
+      "correct": 1,
+      "explanation": "Przypuszczenie o czynności trwającej teraz: must + be + -ing."
+    }
+  ]
+}

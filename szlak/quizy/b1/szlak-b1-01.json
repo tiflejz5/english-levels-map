@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-01",
+  "topic": "b1-czasy-present-perfect-vs-past-simple",
+  "level": "B1",
+  "title": "Przystanek: Present Perfect czy Past Simple",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-01-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "My grandparents ___ to Lublin in 1998 and they still live there.",
+      "options": [
+        "move",
+        "had move",
+        "moved",
+        "have moved"
+      ],
+      "correct": 2,
+      "explanation": "In 1998 to zamknięty moment w przeszłości, więc Past Simple. Z datą nie używamy Present Perfect."
+    },
+    {
+      "id": "szlak-b1-01-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I ___ Kasia since primary school. She's my best friend.",
+      "options": [
+        "know",
+        "have known",
+        "knew",
+        "am knowing"
+      ],
+      "correct": 1,
+      "explanation": "„Znam ją od…” po angielsku to Present Perfect: have known + since. Know nie występuje w formie -ing."
+    },
+    {
+      "id": "szlak-b1-01-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "What time ___ home last night?",
+      "options": [
+        "you got",
+        "have you get",
+        "did you get",
+        "have you got"
+      ],
+      "correct": 2,
+      "explanation": "What time i last night pytają o konkretny moment, więc Past Simple: did + podmiot + get."
+    },
+    {
+      "id": "szlak-b1-01-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "A: ___ sushi?\nB: Yes, once. I had it in London last year.",
+      "options": [
+        "Did you ever ate",
+        "Have you ever eaten",
+        "Have you ever ate",
+        "Are you ever eating"
+      ],
+      "correct": 1,
+      "explanation": "Pytanie o doświadczenie: Have you ever + 3. forma (eaten). Ate to 2. forma."
+    }
+  ]
+}

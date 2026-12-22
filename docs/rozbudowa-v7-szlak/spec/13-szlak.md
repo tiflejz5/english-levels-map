@@ -45,7 +45,7 @@ Nowy klucz per profil: `elm.<profileId>.szlak`.
 Przystanek jest **zaliczony**, gdy spełniony jest jeden z warunków:
 1. quiz przystanku ≥ 3/4 (`via: "quiz"`);
 2. **wszystkie** jego punkty checklisty mają „Umiem” (`via: "umiem"`). Liczone na bieżąco z checklisty, bez kopiowania. Odznaczenie „Umiem” cofa zaliczenie, chyba że quiz był zdany;
-3. przystanek bez quizu: zaliczenie zestawu `set` ≥ 80% albo warunek 2.
+3. zestaw `set` przystanku zaliczony na ≥ 80%, także gdy przystanek ma quiz (dodanie quizu nie cofa wcześniejszych zaliczeń).
 
 Statusy: `done`, `current` (pierwszy niezaliczony na szlaku od punktu startu), `open` (pozostałe, klikalne), `skipped` (w krainach przed punktem startu, patrz 3.2).
 

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-18",
+  "topic": "b1-gramatyka-pytania-posrednie",
+  "level": "B1",
+  "title": "Przystanek: Pytania pośrednie",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-18-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Excuse me, could you tell me where ___?",
+      "options": [
+        "the changing rooms are",
+        "the changing rooms",
+        "is the changing rooms",
+        "are the changing rooms"
+      ],
+      "correct": 0,
+      "explanation": "Po wstępie Could you tell me… szyk jest twierdzący: podmiot, potem are."
+    },
+    {
+      "id": "szlak-b1-18-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Do you know what time ___?",
+      "options": [
+        "the library close",
+        "closes the library",
+        "the library closes",
+        "does the library close"
+      ],
+      "correct": 2,
+      "explanation": "W pytaniu pośrednim nie ma does, więc wraca końcówka -s: the library closes."
+    },
+    {
+      "id": "szlak-b1-18-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I wonder ___ the shop is open on Sundays.",
+      "options": [
+        "is",
+        "or",
+        "if",
+        "what"
+      ],
+      "correct": 2,
+      "explanation": "„Czy” w pytaniu pośrednim to if albo whether. Or znaczy „albo”."
+    },
+    {
+      "id": "szlak-b1-18-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I'd like to know how much ___.",
+      "options": [
+        "these trainers costs",
+        "these trainers cost",
+        "cost these trainers",
+        "do these trainers cost"
+      ],
+      "correct": 1,
+      "explanation": "Szyk twierdzący i bez do: how much these trainers cost."
+    }
+  ]
+}
