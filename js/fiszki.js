@@ -68,7 +68,7 @@ window.ELM = window.ELM || {};
   function allDecks() {
     const out = index().map(function (d) { return { id: d.id, title: d.title, description: d.description, level: d.level, builtIn: true, count: d.count }; });
     st().userDecks.forEach(function (d) {
-      out.push({ id: d.id, title: d.title, description: d.system === "mistakes" ? "Karty dodane z Dziennika błędów." : d.system === "words" ? "Słowa i wyrażenia zaznaczone w tekstach – każde ze zdaniem, z którego pochodzi." : "Twoja talia.", builtIn: false, system: d.system || null,
+      out.push({ id: d.id, title: d.title, description: d.system === "mistakes" ? "Karty dodane z Dziennika błędów." : d.system === "words" ? "Słowa i wyrażenia zaznaczone w tekstach, każde ze zdaniem, z którego pochodzi." : "Twoja talia.", builtIn: false, system: d.system || null,
         count: st().userCards.filter(function (c) { return c.deck === d.id; }).length });
     });
     return out;
@@ -238,7 +238,7 @@ window.ELM = window.ELM || {};
     if (!on.length || !decks.some(function (d) { return on.indexOf(d.id) !== -1 && d.count; })) {
       view.appendChild(el("section", { class: "empty-state fc-empty" }, [
         el("p", { class: "empty-state-text", text: "Jak działają fiszki?" }),
-        el("p", { class: "empty-state-hint", text: "Widzisz przód karty i próbujesz przypomnieć sobie odpowiedź, zanim ją odsłonisz. Potem sam oceniasz, jak poszło. Im lepiej pamiętasz kartę, tym rzadziej wraca – a trudne karty pojawiają się częściej." }),
+        el("p", { class: "empty-state-hint", text: "Widzisz przód karty i próbujesz przypomnieć sobie odpowiedź, zanim ją odsłonisz. Potem sam oceniasz, jak poszło. Im lepiej pamiętasz kartę, tym rzadziej wraca, a trudne karty pojawiają się częściej." }),
         el("button", { type: "button", class: "btn btn-primary", onclick: function () { toggleDeck(L().starterDecks(S().profileLevel())[0], true); render(); } }, "Włącz pierwszą talię")
       ]));
     }
@@ -251,7 +251,7 @@ window.ELM = window.ELM || {};
     view.appendChild(el("ul", { class: "fc-deck-list" }, decks.filter(function (d) { return d.builtIn; }).map(deckCard)));
     const own = decks.filter(function (d) { return !d.builtIn; });
     view.appendChild(el("h2", { class: "section-title", text: "Moje talie" }));
-    if (!own.length) view.appendChild(el("p", { class: "tool-note", text: "Nie masz jeszcze własnych talii. Utwórz talię – błędy z Dziennika trafiają do talii „Moje błędy” automatycznie." }));
+    if (!own.length) view.appendChild(el("p", { class: "tool-note", text: "Nie masz jeszcze własnych talii. Utwórz talię. Błędy z Dziennika trafiają do talii „Moje błędy” automatycznie." }));
     else view.appendChild(el("ul", { class: "fc-deck-list" }, own.map(deckCard)));
 
     view.appendChild(settingsSection());
@@ -698,7 +698,7 @@ window.ELM = window.ELM || {};
     } else {
       root.appendChild(el("div", { class: "fc-reveal-row" }, [
         el("button", { type: "button", class: "btn btn-primary btn-large", onclick: function () { checkTyped(card, input.value); } }, "Sprawdź"),
-        el("button", { type: "button", class: "btn btn-link", onclick: function () { checkTyped(card, ""); } }, "Nie wiem – pokaż")
+        el("button", { type: "button", class: "btn btn-link", onclick: function () { checkTyped(card, ""); } }, "Nie wiem, pokaż")
       ]));
     }
 
@@ -1061,7 +1061,7 @@ window.ELM = window.ELM || {};
     const head = el("h2", { class: "tile-title", id: "st-fiszki", text: "Fiszki" });
     if (!total && !Object.keys(s.cards).length) {
       return el("section", { class: "card st-tile st-fiszki", "aria-labelledby": "st-fiszki" }, [head,
-        el("p", { class: "st-empty", text: "Nie masz jeszcze powtórek fiszek. Zacznij od talii w zakładce Fiszki – statystyki pojawią się po pierwszej sesji." }),
+        el("p", { class: "st-empty", text: "Nie masz jeszcze powtórek fiszek. Zacznij od talii w zakładce Talie. Statystyki pojawią się po pierwszej sesji." }),
         el("p", null, el("a", { class: "btn btn-secondary btn-small", href: HASH }, "Otwórz fiszki"))]);
     }
     const max = Math.max(1, Math.max.apply(null, per));
@@ -1078,7 +1078,7 @@ window.ELM = window.ELM || {};
         stat("Dobrze lub Łatwe (30 dni)", pct, total >= 20 ? null : "Pokażemy od 20 powtórek (teraz: " + total + ")."),
         stat("Opanowane karty", String(mastered), "interwał co najmniej 21 dni")
       ]),
-      el("p", { class: "review-label", text: "Powtórki dziennie – ostatnie 30 dni" }),
+      el("p", { class: "review-label", text: "Powtórki dziennie w ostatnich 30 dniach" }),
       bars,
       ELM.fiszkiWords && ELM.fiszkiWords.counts().total
         ? el("p", { class: "tool-note fc-st-words" }, ["Moje słowa: ", el("strong", { class: "num", text: String(ELM.fiszkiWords.counts().total) }), " (opanowane: " + ELM.fiszkiWords.counts().mastered + ") · ", el("a", { href: "#/powtorki/moje-slowa", text: "Otwórz" })])

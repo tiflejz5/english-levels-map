@@ -125,7 +125,7 @@ window.ELM = window.ELM || {};
         ", profile (" + profiles.profiles.length + "): " + (profiles.profiles.map(function (p) { return p.name; }).join(", ") || "brak") +
         (ls ? ", wpisy w dzienniku błędów: " + ls.journalEntries : "") +
         ".\n\nObecne treści, profile i ich postęp w tej przeglądarce zostaną zastąpione." +
-        (learning ? "" : "\n\nTo starsza kopia bez dziennika błędów i serii nauki – te dane zostaną zachowane dla profili o tych samych identyfikatorach.") +
+        (learning ? "" : "\n\nTo starsza kopia bez dziennika błędów i serii nauki. Te dane zostaną zachowane dla profili o tych samych identyfikatorach.") +
         (c1 ? "\n\nPlik zawiera też dane zakładki „Certyfikat C1” (data egzaminu, wyniki, szkice, listy zadań) – zastąpią obecne."
           : "\n\nPlik nie zawiera danych zakładki „Certyfikat C1” – obecne zostaną zachowane."),
       confirmLabel: "Importuj i nadpisz"
@@ -175,7 +175,7 @@ window.ELM = window.ELM || {};
     const active = app().getActiveProfile();
     const isProfiles = parsed.type === "profiles";
     if (!isProfiles && !active) {
-      return ELM.dialogs.alert({ title: "Najpierw dodaj profil", message: "Ten plik zawiera postęp jednej osoby (starszy format). Dodaj profil, a potem zaimportuj plik ponownie – postęp trafi do tego profilu." });
+      return ELM.dialogs.alert({ title: "Najpierw dodaj profil", message: "Ten plik zawiera postęp jednej osoby (starszy format). Dodaj profil, a potem zaimportuj plik ponownie. Postęp trafi do tego profilu." });
     }
     const message = isProfiles
       ? "Plik zawiera profile (" + parsed.data.profiles.length + "): " +

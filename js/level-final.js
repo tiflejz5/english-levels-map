@@ -234,7 +234,7 @@ window.ELM = window.ELM || {};
       passed && fin.saved && fin.saved.firstPass
         ? el("p", { class: "lf-passed" }, [stamp(level, { hideText: true }), el("strong", { text: level + " zaliczony " + fmtDate(fin.saved.passedAt) + ". Znaczek jest już na Szlaku, w panelu i na stronie poziomu." })])
         : passed ? el("p", { class: "tool-note", text: "Poziom " + level + " masz zaliczony od " + fmtDate(fin.saved.passedAt) + "." })
-          : el("p", { class: "ex-result-comment", text: passedAt(level) ? "Znaczek " + level + " zostaje – to był wynik poniżej progu. Przejrzyj błędy i spróbuj jeszcze raz." : "Do progu brakuje " + Math.max(0, fin.needed - run.score) + " pkt. Przejrzyj błędy, powtórz tematy i spróbuj jeszcze raz." }),
+          : el("p", { class: "ex-result-comment", text: passedAt(level) ? "Znaczek " + level + " zostaje, bo to był wynik poniżej progu. Przejrzyj błędy i spróbuj jeszcze raz." : "Do progu brakuje " + Math.max(0, fin.needed - run.score) + " pkt. Przejrzyj błędy, powtórz tematy i spróbuj jeszcze raz." }),
       fin.saved ? el("p", { class: "tool-note", text: "Najlepszy wynik: " + fin.saved.best.score + "/" + fin.saved.best.total + " pkt (" + percentOf(fin.saved.best) + "%)." }) : null,
       el("h2", { class: "lf-h", text: "Wynik według kategorii" }),
       el("ul", { class: "lf-cats" }, catRows),
@@ -248,7 +248,7 @@ window.ELM = window.ELM || {};
             el("span", { class: "tool-note", text: " – " + t.wrong + " " + plural(t.wrong, "zadanie", "zadania", "zadań") + " z błędem" })
           ]);
         }))
-      ]) : el("p", { class: "tool-note", text: "Bez błędów – brawo!" }),
+      ]) : el("p", { class: "tool-note", text: "Bez błędów. Brawo!" }),
       sets,
       api.journalSummary(),
       actions
@@ -268,7 +268,7 @@ window.ELM = window.ELM || {};
     });
 
     view.appendChild(el("section", { class: "card ex-review" }, [
-      el("h2", { class: "section-title", text: wrong.length ? "Do poprawki (" + wrong.length + ")" : "Bez błędów – brawo!" }),
+      el("h2", { class: "section-title", text: wrong.length ? "Do poprawki (" + wrong.length + ")" : "Bez błędów. Brawo!" }),
       wrong.length ? el("ol", { class: "ex-wrong" }, wrong.map(function (p) {
         const mine = api.userAnswer(p);
         return el("li", null, [
@@ -297,7 +297,7 @@ window.ELM = window.ELM || {};
         el("p", { text: DRAW + " pytań z całego poziomu, ok. " + MINUTES + " minut. Zaliczenie od " + PASS + "% (" + pointsNeeded(DRAW, PASS) + " z " + DRAW + ") daje znaczek poziomu na Szlaku." }),
         when ? el("p", { class: "lf-passed" }, [stamp(level, { hideText: true }), el("strong", { text: when })]) : null,
         info ? el("p", { class: "tool-note", text: "Najlepszy wynik: " + info.best.score + "/" + info.best.total + " pkt (" + percentOf(info.best) + "%), ostatni: " + info.last.score + "/" + info.last.total + " (" + fmtDate(info.last.date) + ")." })
-          : el("p", { class: "tool-note", text: "Test jest zawsze dostępny – możesz go zrobić bez zaznaczania „Umiem”." })
+          : el("p", { class: "tool-note", text: "Test jest zawsze dostępny. Możesz go zrobić bez zaznaczania „Umiem”." })
       ]),
       el("a", { class: "btn btn-primary", href: testHash(level), "aria-label": (info ? "Zrób test końcowy ponownie: " : "Zacznij test końcowy: ") + level }, ELM.ui.withIcon("play", info ? "Zrób ponownie" : "Zacznij test"))
     ]);

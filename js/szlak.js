@@ -234,7 +234,7 @@ window.ELM = window.ELM || {};
       wrong.length ? el("div", { class: "sz-wrong" }, [
         el("h2", { class: "lf-h", text: "Do powtórzenia (" + wrong.length + ")" }),
         el("ul", { class: "lf-topic-list" }, wrong.map(function (p) { return el("li", null, [api.itemSummary(p.item), el("span", { class: "tool-note", text: " → " + api.modelAnswer(p.item) })]); }))
-      ]) : el("p", { class: "tool-note", text: "Bez błędów – brawo!" }),
+      ]) : el("p", { class: "tool-note", text: "Bez błędów. Brawo!" }),
       api.journalSummary(),
       el("div", { class: "tool-actions" }, [
         next && (fin.passed || !isQuiz) ? el("a", { class: "btn btn-primary", href: HASH + "/" + next.id }, ELM.ui.withIcon("arrow-right", "Następny przystanek")) : null,

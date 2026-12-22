@@ -322,7 +322,7 @@ window.ELM = window.ELM || {};
 
   function renderView(root) {
     const all = cards();
-    root.appendChild(ELM.powtorki.header("slowa", "Słowa i wyrażenia zaznaczone w tekstach – każde ze zdaniem, z którego pochodzi."));
+    root.appendChild(ELM.powtorki.header("slowa", "Słowa i wyrażenia zaznaczone w tekstach, każde ze zdaniem, z którego pochodzi."));
     if (!all.length) {
       root.appendChild(ELM.ui.emptyState({
         class: "fw-empty", art: "pusty-notes", title: "Nie zapisałeś jeszcze żadnego słowa.", hint: "Zaznacz słowo albo wyrażenie w dowolnym tekście (strona niezbędnika, podsumowanie, egzamin, Laboratorium), a potem wybierz „Do Moich słów” albo naciśnij klawisz M. Karta z luką trafi tutaj i do codziennych powtórek."

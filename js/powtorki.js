@@ -106,7 +106,7 @@ window.ELM = window.ELM || {};
       section.appendChild(el("h2", { class: "tile-title", id: titleId, text: "Fiszki i błędy" }));
       section.appendChild(ELM.ui.emptyState({
         art: "brak-powtorek", title: "Na dziś koniec",
-        hint: next ? "Najbliższa powtórka: " + ELM.fiszki.internal.fmtWhen(next) + "." : "Włącz talię, zapisz błąd albo zrób kilka ćwiczeń – wrócą tu w rosnących odstępach.",
+        hint: next ? "Najbliższa powtórka: " + ELM.fiszki.internal.fmtWhen(next) + "." : "Włącz talię, zapisz błąd albo zrób kilka ćwiczeń. Wrócą tu w rosnących odstępach.",
         class: "es-tile"
       }));
       section.appendChild(links());
@@ -140,7 +140,7 @@ window.ELM = window.ELM || {};
     let text = "Na dziś zrobione.";
     if (u.tomorrow) text += " Następne: jutro (" + u.tomorrow + ").";
     else if (u.next) text += " Następne: " + ELM.fiszki.internal.fmtWhen(u.next) + ".";
-    else text += " Włącz talię albo zapisz błąd – wrócą tu w rosnących odstępach.";
+    else text += " Włącz talię albo zapisz błąd. Wrócą tu w rosnących odstępach.";
     return el("section", { class: "card pw-card is-today is-zero", "aria-label": "Fiszki i błędy" }, [
       el("p", { class: "pw-zero-text" }, [el("strong", { text: "Fiszki i błędy" }), " · ", text]),
       el("a", { class: "btn-link pw-zero-link", href: "#/powtorki/talie" }, "Talie")
@@ -180,8 +180,11 @@ window.ELM = window.ELM || {};
       return;
     }
     ELM.reviews.ensureMigrated();
-    view.appendChild(header("dzis", "Fiszki z talii, błędy z dziennika i słabe punkty z ćwiczeń w jednej kolejce – najpierw to, co zaległe."));
+    view.appendChild(header("dzis", "Fiszki z talii, błędy z dziennika i słabe punkty z ćwiczeń w jednej kolejce. Najpierw to, co zaległe."));
     view.appendChild(card());
+    // Krótka strona: pod kartą widok bieżącej krainy zamiast pustego tła
+    const cur = ELM.szlak && ELM.szlak.ready() ? ELM.szlak.current() : null;
+    view.appendChild(el("div", { class: "land-strip lvl-" + (cur ? cur.level : "A1") }, ELM.sceny.scena(cur ? cur.level : "A1", { lazy: true })));
   }
 
   ELM.powtorki = { HOME: HOME, parseRoute: parseRoute, render: render, header: header, tabs: tabs, card: card, todayCard: todayCard };

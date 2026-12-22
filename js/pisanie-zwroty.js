@@ -97,7 +97,7 @@ window.ELM = window.ELM || {};
       let ok = false;
       try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
       tmp.remove();
-      say(ok ? "Skopiowano: " + text : "Nie udało się skopiować – zaznacz tekst i użyj Ctrl+C");
+      say(ok ? "Skopiowano: " + text : "Nie udało się skopiować. Zaznacz tekst i użyj Ctrl+C");
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { say("Skopiowano: " + text); }, fallback);
     else fallback();

@@ -101,7 +101,7 @@ window.ELM = window.ELM || {};
     const small = Object.keys(agg).filter(function (k) { return agg[k].n < S().MIN_SAMPLE; }).length;
     if (!rows.length) return null; // „za mało danych” nie zajmuje miejsca
     return tile("Trafność wg tematu", "st-topics", [
-      el("p", { class: "tool-note", text: "Od najsłabszych. Tylko tematy z co najmniej 5 próbami – kliknij temat, żeby do niego wrócić." }),
+      el("p", { class: "tool-note", text: "Od najsłabszych. Tylko tematy z co najmniej 5 próbami. Kliknij temat, żeby do niego wrócić." }),
       rows.length ? el("ul", { class: "st-bars" }, rows.map(function (r) {
         const t = topic(r.key);
         return barRow({ label: t ? t.title : r.key, href: t ? t.href : null, level: t ? t.level : null, acc: r.acc, n: r.n });
@@ -274,7 +274,7 @@ window.ELM = window.ELM || {};
     view.appendChild(ELM.ui.pageHead({ title: "Statystyki" }));
     if (!hasData) {
       view.appendChild(ELM.ui.emptyState({
-        art: "pusty-dziennik", title: "Tu pojawią się Twoje statystyki", hint: "Rozwiąż pierwszy zestaw zadań – każda odpowiedź się liczy. Po kilku zestawach zobaczysz, które tematy idą Ci najlepiej, a które warto powtórzyć.",
+        art: "pusty-dziennik", title: "Tu pojawią się Twoje statystyki", hint: "Rozwiąż pierwszy zestaw zadań. Każda odpowiedź się liczy. Po kilku zestawach zobaczysz, które tematy idą Ci najlepiej, a które warto powtórzyć.",
         action: el("a", { class: "btn btn-primary", href: "#/cwiczenia" }, ELM.ui.withIcon("dumbbell", "Przejdź do ćwiczeń"))
       }));
     }

@@ -189,7 +189,7 @@ window.ELM = window.ELM || {};
   /** „Na skróty” (gdy nie ma moich egzaminów): Test poziomu i Statystyki. */
   function shortcutsTile() {
     const rows = [];
-    if (ELM.levelTest) rows.push(shortcutRow("a", { href: ELM.levelTest.HASH }, "target", "Test poziomu", "12 pytań, ok. 6 minut – sprawdź, od czego zacząć."));
+    if (ELM.levelTest) rows.push(shortcutRow("a", { href: ELM.levelTest.HASH }, "target", "Test poziomu", "12 pytań, ok. 6 minut. Sprawdź, od czego zacząć."));
     rows.push(shortcutRow("a", { href: "#/statystyki" }, "chart-column", "Statystyki", "Trafność, najsłabsze tematy i aktywność."));
     return tile("bento-shortcuts", "Na skróty", [
       el("h2", { class: "tile-title" }, ["Na skróty"]),

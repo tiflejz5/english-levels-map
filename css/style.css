@@ -2905,7 +2905,7 @@ a.lab-tile:hover { border-color: var(--line-strong); box-shadow: var(--shadow); 
 /* Dobierz czas */
 .lab-pick { max-width: 760px; padding: 24px 28px; }
 .lab-path { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 16px; padding: 0; font-size: var(--fs-sm); color: var(--ink-muted); }
-.lab-path li + li::before { content: "→"; margin-right: 6px; }
+.lab-path li + li::before { content: "·"; margin-right: 6px; }
 .lab-path li:last-child { color: var(--ink); font-weight: 600; }
 .lab-question { margin: 0 0 6px; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; }
 .lab-question:focus { outline: none; }
@@ -4410,7 +4410,6 @@ a.pw-row-label:hover { text-decoration: underline; }
 .sz-sheet .dialog-body p { white-space: normal; }
 .sz-sheet-meta { margin: 0 0 12px; color: var(--ink-muted); font-size: var(--fs-sm); }
 .sz-state { color: var(--ink); }
-.sz-state.is-done::before { content: "✓ "; }
 .sz-state.is-current::before { content: "● "; }
 .sz-sheet-h { margin: 14px 0 6px; font-size: var(--fs-sm); letter-spacing: var(--tracking-caps); color: var(--ink-muted); }
 .sz-items { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -4976,7 +4975,28 @@ html.is-session .is-dock > .btn-primary { flex: 1 1 auto; min-height: 56px; font
 .land-card:not(.lvl-A1) .kraina-scena > svg { width: 128%; }
 @media (max-width: 600px) {
   .today-go-lead { font-size: var(--fs-sm); }
-  .day-head { column-gap: 8px; }
-  .day-head .tool-note { white-space: nowrap; }
+  .day-head { flex-wrap: wrap; }
+  .day-head .tool-note { order: 3; flex: 1 0 100%; margin: -8px 0 8px; }
+  .land-card > a { aspect-ratio: auto; height: 180px; }
+  .land-card-text { padding: 12px 16px; }
+  .land-card-name { font-size: 28px; }
   .lab-formation th { width: auto; padding-right: 0; }
 }
+
+/* Pasek ze sceną na krótkich stronach (Powtórki, start testu poziomu) */
+.land-strip { position: relative; height: 220px; margin-top: 24px; overflow: hidden; border-radius: var(--radius-xl); }
+.land-strips { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 24px 0 0; padding: 0; }
+.land-strips .land-strip { height: 220px; margin: 0; border-radius: var(--radius-lg); }
+.land-strips .kraina-scena > svg { width: 100%; }
+.land-strip-name { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 3px 6px; border-radius: 8px; background: var(--lvl-edge); color: #fff; font-size: var(--fs-xs); font-weight: 650; text-align: center; }
+@media (max-width: 600px) { .land-strips { grid-template-columns: repeat(3, minmax(0, 1fr)); } .land-strips .land-strip { height: 130px; } }
+/* Sesja: pułapka żółta jak w lekcji, komunikat na białym; na wysokim ekranie zadanie niżej */
+:root:is(:not([data-section]), [data-section="app"]) .ex-trap { background: var(--sign); color: var(--on-sign); }
+:root:is(:not([data-section]), [data-section="app"]) .ex-trap-icon { color: var(--on-sign); }
+html.is-session .lt-feedback, html.is-session .ex-status.lt-feedback.is-bad, html.is-session .lt-card .lt-feedback.is-bad { background: var(--surface); }
+@media (min-width: 768px) and (min-height: 760px) { html.is-session .view:not(.has-passage) { padding-top: 9vh; } }
+.hub-filter { margin-bottom: 24px; }
+.hub-section > .section-title { margin-bottom: 6px; }
+.lt-card > .tool-note { margin-bottom: 0; }
+.lt-card > .tool-actions { margin-top: 18px; }
+.land-strip-name { letter-spacing: -0.01em; padding-inline: 2px; }

@@ -123,7 +123,7 @@ window.ELM = window.ELM || {};
     ]);
     // Nazwa dostępna zawiera widoczny tekst („Profil” + nazwa; WCAG 2.5.3). Poniżej ~480 px przycisk zwija się do awatara
     // (spec v7 14, P5), więc pełna nazwa musi być w aria-label, a nie tylko w ukrytym tekście.
-    button.setAttribute("aria-label", active ? "Profil " + active.name + " – otwórz menu profilu" : "Profil – brak profilu, otwórz menu");
+    button.setAttribute("aria-label", active ? "Profil " + active.name + " – otwórz menu profilu" : "Profil: brak profilu, otwórz menu");
     button.setAttribute("aria-expanded", isOpen ? "true" : "false");
     root.classList.toggle("is-open", isOpen);
     menu.hidden = !isOpen;
@@ -581,7 +581,7 @@ window.ELM = window.ELM || {};
       el("ul", { class: "welcome-list" }, [
         el("li", { text: "Zaznaczaj „Umiem” przy opanowanych punktach i śledź postęp na każdym poziomie." }),
         el("li", { text: "Profil to osoba albo grupa, której postęp śledzisz. Możesz dodać ich więcej." }),
-        el("li", { text: "Profile i postęp zapisują się tylko w tej przeglądarce – nic nie jest wysyłane." })
+        el("li", { text: "Profile i postęp zapisują się tylko w tej przeglądarce. Nic nie jest wysyłane." })
       ]),
       welcomeForm
     ]));

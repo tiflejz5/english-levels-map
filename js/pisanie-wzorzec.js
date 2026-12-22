@@ -156,7 +156,7 @@ window.ELM = window.ELM || {};
         const def = P().TYPES[t];
         return el("div", { class: "wz-legend-row" }, [el("dt", null, [el("span", { class: "wz-note-icon", "aria-hidden": "true" }, ELM.icon(def.icon, { size: 16 })), " " + def.label]), el("dd", { text: def.help })]);
       })),
-      el("p", { class: "tool-note", text: "Numer przy fragmencie tekstu odpowiada numerowi komentarza. Kolor to tylko dodatek – typ komentarza podaje też ikona i nazwa." })
+      el("p", { class: "tool-note", text: "Numer przy fragmencie tekstu odpowiada numerowi komentarza. Kolor to tylko dodatek. Typ komentarza podaje też ikona i nazwa." })
     ]));
     view.appendChild(layout);
 

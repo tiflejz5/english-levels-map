@@ -318,12 +318,12 @@ window.ELM = window.ELM || {};
     const all = pd().entries();
     const due = ELM.reviews ? ELM.reviews.breakdown().mistake : 0;
 
-    view.appendChild(ELM.powtorki.header("bledy", "Zapisuj błędy z ćwiczeń i arkuszy – każdy ma kartę, która wraca w rosnących odstępach (harmonogram fiszek). Karta opanowana wraca raz na kilka tygodni."));
+    view.appendChild(ELM.powtorki.header("bledy", "Zapisuj błędy z ćwiczeń i arkuszy. Każdy ma kartę, która wraca w rosnących odstępach (harmonogram fiszek). Karta opanowana wraca raz na kilka tygodni."));
 
     view.appendChild(el("div", { class: "tool-actions" }, [
       due
         ? el("a", { class: "btn btn-primary", href: REVIEW }, "Zacznij powtórki (" + due + ")")
-        : el("p", { class: "tool-note", text: all.length ? "Na dziś czysto – brak powtórek." : "" }),
+        : el("p", { class: "tool-note", text: all.length ? "Na dziś czysto. Brak powtórek." : "" }),
       el("button", {
         type: "button",
         class: "btn btn-secondary",
@@ -332,7 +332,7 @@ window.ELM = window.ELM || {};
     ]));
 
     if (!all.length) {
-      view.appendChild(emptyBox("Dziennik jest pusty. Zapisz pierwszy błąd – na przykład z ćwiczenia Use of English albo z próbnego arkusza.", true));
+      view.appendChild(emptyBox("Dziennik jest pusty. Zapisz pierwszy błąd, na przykład z ćwiczenia Use of English albo z próbnego arkusza.", true));
       return;
     }
 
@@ -345,7 +345,7 @@ window.ELM = window.ELM || {};
       listBox.replaceChildren();
       if (!shown.length) {
         const msg = filters.status === "due" && !filters.query && !filters.category
-          ? "Na dziś czysto. Nie masz nic do powtórzenia – wróć jutro albo dodaj nowy błąd."
+          ? "Na dziś czysto. Nie masz nic do powtórzenia. Wróć jutro albo dodaj nowy błąd."
           : filters.status === "mastered" && !filters.query && !filters.category
             ? "Jeszcze nic nie jest opanowane. Wpis staje się opanowany po trzech udanych powtórkach."
             : "Brak wpisów pasujących do filtrów.";

@@ -317,7 +317,7 @@ window.ELM = window.ELM || {};
   // Egzaminy, dla których zasady liczenia wyrazów są potwierdzone w informatorze (inne: „liczenie orientacyjne”)
   const COUNTING_CONFIRMED = ["egzamin-osmoklasisty"];
   // Zasady oceny z informatora (spec 05, 5.1) — tylko tam, gdzie są potwierdzone
-  const RUBRIC_NOTES = { "egzamin-osmoklasisty": ["0 pkt za treść oznacza 0 pkt za całą wypowiedź; 1 pkt za treść – pozostałe kryteria najwyżej po 1 pkt."] };
+  const RUBRIC_NOTES = { "egzamin-osmoklasisty": ["0 pkt za treść oznacza 0 pkt za całą wypowiedź; 1 pkt za treść: pozostałe kryteria najwyżej po 1 pkt."] };
 
   function writingTrainer(e) {
     if (trainers[e.id]) return trainers[e.id];
@@ -346,7 +346,7 @@ window.ELM = window.ELM || {};
         const z = L.writingZone(n, T);
         const hint = {
           low: cam ? " · " + cam.low : " · Poniżej " + T.warnBelow + " wyrazów ocenia się tylko " + low.acc,
-          warn: " · jeszcze trochę – limit to " + T.wordRange[0] + "–" + T.wordRange[1],
+          warn: " · jeszcze trochę, limit to " + T.wordRange[0] + "–" + T.wordRange[1],
           ok: " · w limicie " + T.wordRange[0] + "–" + T.wordRange[1],
           over: cam ? " · " + cam.over + " (limit " + T.wordRange[1] + ")" : " · Przekraczasz limit (" + T.wordRange[1] + ")"
         }[z];
@@ -362,7 +362,7 @@ window.ELM = window.ELM || {};
             const g = (cam.genresPl[t.genre] || t.genre) + (cam.variants[t.genre] ? " (" + cam.variants[t.genre] + ")" : "");
             if (p2.indexOf(g) === -1) p2.push(g);
           });
-          return "Part 1: esej (obowiązkowy). Part 2: jedno zadanie do wyboru – " +
+          return "Part 1: esej (obowiązkowy). Part 2: jedno zadanie do wyboru. " +
             (p2.length > 1 ? p2.slice(0, -1).join(", ") + " albo " + p2[p2.length - 1] : p2[0] || "") + ". Każdy tekst " +
             T.wordRange[0] + "–" + T.wordRange[1] + " słów, ok. " + T.timeMinutes + " minut na zadanie. Licznik liczy słowa orientacyjnie, a szkic zapisuje się sam w Twoim profilu.";
         }
@@ -374,7 +374,7 @@ window.ELM = window.ELM || {};
         const forms = genres.length > 1 ? genres.slice(0, -1).join(", ") + " albo " + genres[genres.length - 1] : genres[0];
         return forms.charAt(0).toUpperCase() + forms.slice(1) + ", jak na egzaminie: " + T.wordRange[0] + "–" + T.wordRange[1] + " wyrazów" + (opening ? " (bez podanego początku)" : "") + ", " +
           T.timeMinutes + " minut" + (bullets ? ", " + (NUMBER_WORDS[bullets] || bullets) + " " + plural(bullets, "podpunkt", "podpunkty", "podpunktów") + " do omówienia" : "") + ". " +
-          (T.choiceGroups ? "Na egzaminie wybierasz jedno z dwóch zadań – tu też. " : "") +
+          (T.choiceGroups ? "Na egzaminie wybierasz jedno z dwóch zadań. Tu też. " : "") +
           (COUNTING_CONFIRMED.indexOf(e.id) !== -1 ? "Licznik liczy wyrazy według zasad CKE" : "Licznik liczy wyrazy orientacyjnie") + ", a szkic zapisuje się sam w Twoim profilu.";
       },
       chips: function (task, T, inList) {
@@ -399,8 +399,8 @@ window.ELM = window.ELM || {};
       modelHref: function (task) { return "#/pisanie/wzorce/" + e.id + "/" + task.id; },
       timerKey: function (task) { return e.id + ":writing:" + task.id; },
       timerNote: cam
-        ? "Zostaw kilka minut na sprawdzenie pisowni – edytor jej nie podkreśla. Licznik słów jest orientacyjny."
-        : "Zostaw 2–3 minuty na sprawdzenie pisowni – edytor jej nie podkreśla, tak jak arkusz." +
+        ? "Zostaw kilka minut na sprawdzenie pisowni. Edytor jej nie podkreśla. Licznik słów jest orientacyjny."
+        : "Zostaw 2–3 minuty na sprawdzenie pisowni. Edytor jej nie podkreśla, tak jak arkusz." +
           (COUNTING_CONFIRMED.indexOf(e.id) === -1 ? " Licznik wyrazów jest orientacyjny (zasady jak na egzaminie ósmoklasisty)." : ""),
       rubricNotes: RUBRIC_NOTES[e.id] || [],
       lowScope: low.nom,
@@ -548,7 +548,7 @@ window.ELM = window.ELM || {};
       href: base(e),
       style: style,
       "aria-current": here ? "page" : null,
-      "aria-label": e.label + (soon ? ", wkrótce – w trakcie pracy" : countdown ? ", " + countdown : "")
+      "aria-label": e.label + (soon ? ", wkrótce, w trakcie pracy" : countdown ? ", " + countdown : "")
     }, [
       el("span", { class: "sb-icon", "aria-hidden": "true" }, el("span", { class: "exam-chip-badge is-tile" }, [
         el("span", { class: "exam-tile-code", text: e.code }),
@@ -656,7 +656,7 @@ window.ELM = window.ELM || {};
         el("span", { class: "exam-chip-badge", "aria-hidden": "true", text: e.code }),
         el("span", { class: "exam-pop-label" }, [
           el("span", { class: "exam-pop-title", text: e.label }),
-          el("span", { class: "exam-pop-sub", text: soon ? "wkrótce – w trakcie pracy" : (e.subtitle || "") })
+          el("span", { class: "exam-pop-sub", text: soon ? "wkrótce, w trakcie pracy" : (e.subtitle || "") })
         ])
       ];
       return el("li", { class: "exam-pop-row" + (soon ? " is-soon" : ""), style: style }, [

@@ -78,7 +78,7 @@ window.ELM = window.ELM || {};
       saveFailed = false;
       return true;
     } catch (e) {
-      if (!saveFailed && app() && app().reportSaveError) app().reportSaveError("Nie zapisano fiszek! Brak miejsca albo dostępu do pamięci przeglądarki – nauka trwa dalej, ale zmiany mogą zniknąć po zamknięciu strony.");
+      if (!saveFailed && app() && app().reportSaveError) app().reportSaveError("Nie zapisano fiszek! Brak miejsca albo dostępu do pamięci przeglądarki. Nauka trwa dalej, ale zmiany mogą zniknąć po zamknięciu strony.");
       saveFailed = true;
       return false;
     }
