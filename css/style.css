@@ -4654,3 +4654,22 @@ html.is-session .main { overflow-x: clip; }
   .sidebar:not(.is-expanded) .sb-toggle { display: none; }
   .sidebar .sb-head, .sidebar.is-expanded .sb-head { min-height: 50px; }
 }
+
+/* ===================== v10 WYGLĄD: środek ekranu i jeden nagłówek (DESIGN.md 4) ===================== */
+/* Sesje, testy i ich wyniki: wyśrodkowana kolumna --w-text (112 px = boczne odstępy .view). Reszta stron trzyma lewą krawędź --w-wide. */
+@media (min-width: 900px) {
+  .ex-view, .lt-view { max-width: calc(var(--w-text) + 112px); }
+  .fc-session { max-width: var(--w-text); margin-inline: auto; }
+}
+/* Centrum ćwiczeń: karty i generator na całą szerokość kontenera */
+.hub-view .hub-gen, .hub-view .hub-soon { max-width: none; }
+/* Strona startowa egzaminu: dominuje okładka, tytuł sekcji pod nią jest zwykłym nagłówkiem treści */
+html[data-section] .c1-view > .exam-cover.is-full ~ :is(.c1-title, .c1-page, .exam-page):is(h1),
+html[data-section] .c1-view > .exam-cover.is-full ~ * h1 {
+  margin: 0 0 10px; padding: 0; border: 0; font-size: var(--fs-xl); font-weight: 600; text-decoration: none;
+}
+html[data-section] .c1-view > .exam-cover.is-full ~ h1::after,
+html[data-section] .c1-view > .exam-cover.is-full ~ * h1::after { content: none; }
+/* Zestawy: dwa kafelki w rzędzie wypełniają go zamiast zostawiać pustą trzecią kolumnę; pojedynczy ma połowę */
+.hub-view .hub-cat .ex-set-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+@media (min-width: 900px) { .hub-view .hub-cat .ex-set-grid:has(> :only-child) { max-width: calc(50% - 6px); } }
