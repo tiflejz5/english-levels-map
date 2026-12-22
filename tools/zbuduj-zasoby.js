@@ -7,7 +7,9 @@
  *
  * Co trafia do assets/:
  *   fonts/   — Fraunces (display, osie wght + opsz) i Inter (tekst, oś wght),
- *              tylko podzbiory latin i latin-ext (polskie znaki), woff2
+ *              podzbiory latin i latin-ext (polskie znaki), woff2, przycięte do znaków używanych
+ *              w aplikacji i grubości z css/style.css (z 256 KB do ok. 90 KB); wymaga paczki subset-font —
+ *              bez niej zostają fonty, które już są w assets/fonts
  *   ikony.js — dane używanych ikon Lucide (ELM.ICON_NODES), rysowane przez
  *              js/icons.js bez innerHTML; lista ikon: ICONS poniżej
  *   vendor/gsap.min.js — GSAP (ładowany na żądanie przez ELM.loadGsap)
@@ -25,12 +27,25 @@ const NM = path.join(ROOT, "node_modules");
 const OUT = path.join(ROOT, "assets");
 
 const FONTS = [
-  // [paczka, plik w paczce/files, nazwa docelowa]
-  ["@fontsource-variable/fraunces", "fraunces-latin-opsz-normal.woff2", "fraunces-latin.woff2"],
-  ["@fontsource-variable/fraunces", "fraunces-latin-ext-opsz-normal.woff2", "fraunces-latin-ext.woff2"],
-  ["@fontsource-variable/inter", "inter-latin-wght-normal.woff2", "inter-latin.woff2"],
-  ["@fontsource-variable/inter", "inter-latin-ext-wght-normal.woff2", "inter-latin-ext.woff2"]
+  // [paczka, plik w paczce/files, nazwa docelowa, zakres grubości używany w css/style.css (szerszy = większy plik)]
+  ["@fontsource-variable/fraunces", "fraunces-latin-opsz-normal.woff2", "fraunces-latin.woff2", [500, 700]],
+  ["@fontsource-variable/fraunces", "fraunces-latin-ext-opsz-normal.woff2", "fraunces-latin-ext.woff2", [500, 700]],
+  ["@fontsource-variable/inter", "inter-latin-wght-normal.woff2", "inter-latin.woff2", [400, 750]],
+  ["@fontsource-variable/inter", "inter-latin-ext-wght-normal.woff2", "inter-latin-ext.woff2", [400, 750]]
 ];
+
+/** Znaki fontów: cały zestaw latin-1 (własne słowa i notatki ucznia), polskie litery i wszystko, co występuje w aplikacji (np. IPA). */
+function usedChars() {
+  const set = new Set("ąćęłńóśźżĄĆĘŁŃÓŚŹŻŒœ„”“’‘–—…•");
+  for (let i = 32; i < 256; i++) if (i < 127 || i > 159) set.add(String.fromCharCode(i));
+  ["index.html", "js", "css", "niezbednik", "dane", "cwiczenia", "szlak"].forEach(function (d) {
+    (function walk(p) {
+      if (fs.statSync(p).isDirectory()) fs.readdirSync(p).forEach(function (f) { walk(path.join(p, f)); });
+      else if (/\.(js|md|json|html|css)$/.test(p)) for (const c of fs.readFileSync(p, "utf8")) set.add(c);
+    })(path.join(ROOT, d));
+  });
+  return Array.from(set).join("");
+}
 
 // Używane ikony Lucide (nazwy jak na lucide.dev)
 const ICONS = [
@@ -57,12 +72,23 @@ fs.mkdirSync(path.join(OUT, "fonts"), { recursive: true });
 fs.mkdirSync(path.join(OUT, "vendor"), { recursive: true });
 
 // ---------- Fonty ----------
-let fontBytes = 0;
-FONTS.forEach(function (f) {
-  const src = need(path.join(NM, f[0], "files", f[1]));
-  fs.copyFileSync(src, path.join(OUT, "fonts", f[2]));
-  fontBytes += fs.statSync(src).size;
-});
+async function buildFonts() {
+  let subset;
+  try { subset = require("subset-font"); } catch (e) {
+    console.log("Fonty: bez zmian (brak paczki subset-font; uruchom npm install, żeby je przyciąć od nowa)");
+    return;
+  }
+  const text = usedChars();
+  let before = 0, after = 0;
+  for (const f of FONTS) {
+    const src = fs.readFileSync(need(path.join(NM, f[0], "files", f[1])));
+    const out = await subset(src, text, { targetFormat: "woff2", variationAxes: { wght: { min: f[3][0], max: f[3][1] } } });
+    fs.writeFileSync(path.join(OUT, "fonts", f[2]), out);
+    before += src.length;
+    after += out.length;
+  }
+  console.log("Fonty: " + FONTS.length + " plików, " + Math.round(after / 1024) + " KB (przed przycięciem " + Math.round(before / 1024) + " KB)");
+}
 // Licencje fontów (SIL OFL) obok plików
 [["@fontsource-variable/fraunces", "Fraunces-LICENSE.txt"], ["@fontsource-variable/inter", "Inter-LICENSE.txt"]].forEach(function (l) {
   const src = path.join(NM, l[0], "LICENSE");
@@ -98,6 +124,6 @@ fs.copyFileSync(need(path.join(NM, "gsap", "dist", "gsap.min.js")), path.join(OU
 });
 const gsapVersion = JSON.parse(fs.readFileSync(path.join(NM, "gsap", "package.json"), "utf8")).version;
 
-console.log("Fonty: " + FONTS.length + " plików, " + Math.round(fontBytes / 1024) + " KB");
 console.log("Ikony: " + Object.keys(icons).length + " (Lucide " + lucideVersion + ")");
 console.log("GSAP " + gsapVersion + ": assets/vendor/gsap.min.js (ładowany tylko na żądanie)");
+buildFonts().catch(function (e) { console.error("BŁĄD: fonty: " + e.message); process.exit(1); });

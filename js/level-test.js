@@ -32,6 +32,8 @@ window.ELM = window.ELM || {};
 
   function learn() { return ELM.learn; }
   function pd() { return ELM.profileData; }
+  /** „2026-12-22” → „22 grudnia 2026” (bez dnia tygodnia). */
+  function datePl(day) { return ELM.examLogic.formatDatePl(day).replace(/^[^,]+, /, "") || day; }
 
   /** Pytania z pliku po sprawdzeniu (niepoprawne są pomijane). */
   function questions() {
@@ -48,9 +50,7 @@ window.ELM = window.ELM || {};
     return questions().find(function (q) { return q.id === id; }) || null;
   }
 
-  function parseRoute(hash) {
-    return /^#\/test-poziomu\/?$/.test(hash || "") ? { kind: "test" } : null;
-  }
+  const parseRoute = ELM.trasy.test; // js/trasy.js
 
   // Stan bieżącego podejścia (w pamięci karty)
   let run = null;
@@ -145,7 +145,7 @@ window.ELM = window.ELM || {};
     ]));
     if (last) {
       view.appendChild(el("p", { class: "tool-note lt-last" }, [
-        "Ostatni wynik (" + last.date + "): ",
+        "Ostatni wynik (" + datePl(last.date) + "): ",
         el("strong", { text: last.level }),
         " – orientacyjnie."
       ]));
@@ -251,7 +251,7 @@ window.ELM = window.ELM || {};
         el("a", { class: "btn btn-primary", href: ELM.szlak ? ELM.szlak.HASH : ELM.app.levelHash(level), onclick: function () { if (ELM.szlakStore) ELM.szlakStore.setStart(level, "test", true); } }, "Zacznij szlak od " + level),
         el("button", { type: "button", class: "btn btn-secondary", onclick: function () { start(); render(); focusLater(".lt-option"); } }, "Powtórz test")
       ]),
-      el("p", { class: "tool-note", text: DISCLAIMER + " Wynik z " + saved.date + "." })
+      el("p", { class: "tool-note", text: DISCLAIMER + " Wynik z " + datePl(saved.date) + "." })
     ]));
 
     // Krótka animacja znaku poziomu (GSAP; przy ograniczonym ruchu — bez)

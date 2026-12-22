@@ -60,14 +60,7 @@ window.ELM = window.ELM || {};
   // DANE (ładowane na żądanie)
   // =====================================================================
 
-  /** Numer wersji z adresu tego skryptu (?v=…), żeby dane nie brały się ze starej pamięci podręcznej. */
-  const VERSION = (function () {
-    const s = document.querySelector('script[src*="js/exercise-engine.js"]');
-    const m = s && /[?&]v=(\d+)/.exec(s.getAttribute("src"));
-    return m ? m[1] : "1";
-  })();
-
-  function asset(src) { return src + "?v=" + VERSION; }
+  const asset = ELM.pliki.asset; // ten sam ?v=… co skrypty startowe (js/trasy.js)
 
   /** Indeks ćwiczeń (Promise). Brak pliku → pusty indeks, aplikacja działa dalej. */
   function loadIndex() {
@@ -128,18 +121,7 @@ window.ELM = window.ELM || {};
   // ADRESY I SESJA
   // =====================================================================
 
-  function parseRoute(hash) {
-    const fin = /^#\/([abcABC][12])\/test\/?$/.exec(hash || "");
-    if (fin) return { kind: "final", id: fin[1].toUpperCase() }; // test końcowy poziomu (js/level-final.js)
-    const weak =/^#\/cwiczenia\/slabe(?:\/([a-z0-9-]+))?\/?$/.exec(hash || "");
-    if (weak) return { kind: "weak", id: weak[1] || "" }; // trening słabych punktów (cały albo jeden temat)
-    const hub = /^#\/cwiczenia(\/mieszane)?\/?$/.exec(hash || "");
-    if (hub) return { kind: "hub", section: hub[1] ? "mieszane" : null }; // Centrum ćwiczeń (js/exercise-hub.js)
-    let m = /^#\/cwiczenia\/(zestaw|mix)\/([a-z0-9-]+)\/?$/.exec(hash || "");
-    if (m) return { kind: m[1] === "zestaw" ? "set" : "mix", id: m[2] };
-    if (/^#\/cwiczenia\/sesja\/?$/.test(hash || "")) return { kind: "custom" };
-    return null;
-  }
+  const parseRoute = ELM.trasy.cwiczenia; // js/trasy.js
 
   function hrefOf(route) {
     if (route.kind === "hub") return BASE;
@@ -447,13 +429,7 @@ window.ELM = window.ELM || {};
     return all.filter(function (v) { return /^en[-_]GB/i.test(v.lang); }).concat(all.filter(function (v) { return /^en[-_]US/i.test(v.lang); }), all.filter(function (v) { return /^en/i.test(v.lang) && !/^en[-_](GB|US)/i.test(v.lang); }));
   }
 
-  /** Brak API albo głosy wczytane, ale żadnego angielskiego. */
-  function noEnglishVoice() {
-    const s = synth();
-    if (!s) return true;
-    const all = s.getVoices();
-    return all.length > 0 && !englishVoices().length;
-  }
+  const noEnglishVoice = ELM.exercises.noEnglishVoice; // zapowiedź z js/trasy.js (działa też bez silnika)
 
   function stopSpeaking() {
     const s = synth();

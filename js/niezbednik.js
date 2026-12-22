@@ -2,8 +2,9 @@
 /*
  * niezbednik.js — podstrony „Niezbędnika” (folder niezbednik/).
  *
- * Dane: ELM.NIEZBEDNIK z pliku niezbednik/niezbednik-dane.js
- * (generowanego przez: node tools/zbuduj-niezbednik.js).
+ * Dane (generuje je: node tools/zbuduj-niezbednik.js):
+ *   ELM.NIEZBEDNIK z niezbednik/niezbednik-dane.js — indeks, podsumowania, strona główna (przy starcie),
+ *   ELM.NIEZBEDNIK.pages i .sciagi z niezbednik/tresci/<poziom>.js — teksty; wczytuje je js/app.js przed narysowaniem.
  *
  * Adresy podstron: index.html#/a1/czasy-present-simple
  * (ścieżka pliku .md bez rozszerzenia). Routing przez „#”, bo strona
@@ -34,7 +35,6 @@ window.ELM = window.ELM || {};
   const HIDDEN_SECTIONS = ["Odpowiedzi", "Przykładowe odpowiedzi"];
 
   let links = { byEssential: {}, byFile: {}, report: [] };
-  const metaCache = {};
 
   function data() { return ELM.NIEZBEDNIK || null; }
 
@@ -46,18 +46,7 @@ window.ELM = window.ELM || {};
     return "#/" + item.file.replace(/\.md$/i, "");
   }
 
-  /** "#/a1/czasy-present-simple" → { file: "a1/czasy-present-simple.md" } */
-  function parseRoute(hash) {
-    const m = /^#\/(.+)$/.exec(hash || "");
-    if (!m) return null;
-    let path;
-    try { path = decodeURIComponent(m[1]); } catch (e) { path = m[1]; }
-    path = path.replace(/\/+$/, "");
-    // Ściąga poziomu: #/a2/sciaga (niezbednik/sciagi/a2.md)
-    const sc = /^([abc][12])\/sciaga$/i.exec(path);
-    if (sc) return { file: "sciagi/" + sc[1].toLowerCase() + ".md", sciaga: sc[1].toUpperCase() };
-    return { file: path + ".md" };
-  }
+  const parseRoute = ELM.trasy.podstrona; // js/trasy.js
 
   /** Szuka wpisu index.json po ścieżce pliku. */
   function findItem(file) {
@@ -71,16 +60,11 @@ window.ELM = window.ELM || {};
     return null;
   }
 
-  function hasPage(item) {
-    const d = data();
-    return !!(d && d.pages[item.file]);
-  }
+  /** Punkt ma podstronę (tytuł w indeksie); sam tekst jest w pliku poziomu, wczytywanym przed narysowaniem strony. */
+  function hasPage(item) { return !!item.title; }
 
-  function metaOf(item) {
-    if (!hasPage(item)) return {};
-    if (!metaCache[item.file]) metaCache[item.file] = ELM.markdown.parseFrontmatter(data().pages[item.file]).meta;
-    return metaCache[item.file];
-  }
+  /** Tytuł podstrony punktu, a bez podstrony jego tekst z listy. */
+  function titleOf(item) { return item.title || item.label; }
 
   // =====================================================================
   // DOPASOWANIE PUNKTÓW LISTY DO PODSTRON
@@ -139,7 +123,7 @@ window.ELM = window.ELM || {};
             .sort(function (a, b) {
               const ca = catOrder.indexOf(a.it.category), cb = catOrder.indexOf(b.it.category);
               if (ca !== cb) return ca - cb;
-              const oa = Number(metaOf(a.it).order) || a.idx + 1, ob = Number(metaOf(b.it).order) || b.idx + 1;
+              const oa = a.it.order || a.idx + 1, ob = b.it.order || b.idx + 1;
               return oa - ob;
             })
             .map(function (x) { return x.it; });
@@ -218,8 +202,8 @@ window.ELM = window.ELM || {};
     if (ELM.callouts) ELM.callouts.apply(article); // wyróżnione sekcje i tabele (js/callouts.js)
     view.appendChild(ELM.toc ? ELM.toc.wrap(article) : article); // spis treści przy ≥ 4 sekcjach (js/toc.js)
     // „Sprawdź się”: zestawy zadań tematu i link do Laboratorium czasów (indeks wczytywany na żądanie)
-    if (ELM.exercises) view.appendChild(ELM.exercises.topicSection(found.item.id));
-    const szBar = ELM.szlak ? ELM.szlak.barFor(String(found.item.file).replace(/\.md$/, "")) : null; // „Przystanek N z M” (Szlak)
+    view.appendChild(ELM.pliki.slot(["silnik", "profil"], function () { return ELM.exercises.topicSection(found.item.id); })); // „profil”: błędy z zadań dostają od razu kartę
+    const szBar = ELM.pliki.slot("profil", function () { return ELM.szlak.barFor(String(found.item.file).replace(/\.md$/, "")); }); // „Przystanek N z M” (Szlak)
     if (szBar) view.appendChild(szBar);
     view.appendChild(topicNav(found));
     document.title = (doc.meta.title || found.item.label) + " · English Levels Map";
@@ -234,8 +218,7 @@ window.ELM = window.ELM || {};
   let topicLinks = null; // { prev, next } dla bieżącej podstrony: { href, label } — dla skrótów [ i ]
 
   function shortLabel(item) {
-    const t = metaOf(item).title;
-    return t || String(item.label).replace(/\s*\(.*\)\s*$/, "");
+    return item.title || String(item.label).replace(/\s*\(.*\)\s*$/, "");
   }
 
   /** Nawigacja na końcu podstrony: „‹ Poprzedni: …” i „Następny temat: … ›”; na końcu poziomu „Zacznij krainę A2 ›”. */
@@ -330,9 +313,8 @@ window.ELM = window.ELM || {};
 
   /** Karta „Ściąga A2 – jedna strona do druku” na stronie poziomu (Otwórz / Drukuj) albo null, gdy poziom nie ma ściągi. */
   function sciagaCard(levelId) {
-    const text = sciagaText(levelId);
-    if (!text) return null;
-    const meta = ELM.markdown.parseFrontmatter(text).meta;
+    const meta = data() && data().sciagiMeta[levelId]; // sam tekst ściągi jest w pliku poziomu
+    if (!meta) return null;
     return el("section", { class: "card lf-level-card sciaga-card lvl-" + levelId, "aria-labelledby": "sciaga-card-title" }, [
       el("div", { class: "lf-level-card-body" }, [
         el("h2", { class: "section-title", id: "sciaga-card-title" }, [el("span", { class: "callout-icon", "aria-hidden": "true" }, ELM.icon("file-text", { size: 20 })), "Ściąga " + levelId + " – jedna strona do druku"]),
@@ -483,6 +465,7 @@ window.ELM = window.ELM || {};
     routeOf: routeOf,
     parseRoute: parseRoute,
     findItem: findItem,
+    titleOf: titleOf,
     computeLinks: computeLinks,
     linkForEssential: linkForEssential,
     essentialForTopic: essentialForTopic,

@@ -1123,11 +1123,11 @@ textarea.field { resize: vertical; min-height: 44px; overflow: hidden; }
   margin-bottom: 24px;
 }
 .back-btn { margin-left: -12px; }
-.crumb, .c1-back a, .c1-crumb a {
+.crumb, .c1-back a, a.c1-back, .c1-crumb a {
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--fs-sm); font-weight: 500;
   color: var(--accent); background: transparent; border: 0; padding: 0; text-decoration: none; cursor: pointer; font-family: inherit;
 }
-.crumb:hover, .crumb:focus-visible, .c1-back a:hover, .c1-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.crumb:hover, .crumb:focus-visible, .c1-back a:hover, a.c1-back:hover, a.c1-back:focus-visible, .c1-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .c1-crumb { font-size: var(--fs-sm); }
 .page-crumb {
   display: inline-flex;
@@ -3494,6 +3494,11 @@ a.notes-item-title { color: var(--accent); text-decoration: underline; text-unde
 .fc-session-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 14px; }
 .fc-back { margin: 0; }
 .fc-progress { flex: 1 1 200px; }
+/* Telefon: powrót i „Zakończ” w jednym wierszu, pasek postępu pod nimi */
+@media (max-width: 560px) {
+  .fc-session-top .fc-progress { order: 3; flex-basis: 100%; }
+  .fc-session-top > .btn { margin-left: auto; }
+}
 .fc-progress-text { margin: 0 0 4px; font-size: var(--fs-sm); color: var(--ink-muted); }
 .fc-progress-bar { height: 8px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
 .fc-progress-fill { display: block; height: 100%; background: var(--accent-bg); }
@@ -3546,6 +3551,8 @@ a.notes-item-title { color: var(--accent); text-decoration: underline; text-unde
 .fc-grade.is-suggested { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
 .fc-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .fc-keys { margin-top: 6px; }
+/* Ekran dotykowy: bez skrótów klawiszowych (lista, cyfry na ocenach, litery przy przyciskach) */
+@media (pointer: coarse) { .fc-keys, .fc-grade-key, .fc-key-hint { display: none; } }
 .fc-summary { padding: 22px 24px; }
 .fc-summary .section-title { margin-top: 0; }
 .fc-sum-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
@@ -3987,6 +3994,8 @@ a.chip-btn { text-decoration: none; }
 .sb-item.is-level .sb-label { position: relative; }
 .sb-item.is-level .sb-bar { position: absolute; left: 0; right: 0; bottom: -4px; margin: 0; }
 #tools-nav, #level-list { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+/* Miejsce na listę, zanim narysuje ją js/render.js (inaczej wszystko pod nią zjeżdża przy starcie): 6 pozycji po 44 px, 5 przerw po 2 px, odstęp i linia */
+#tools-nav:empty, #level-list:empty { min-height: calc(6 * 44px + 5 * 2px + 7px); }
 /* Zaliczony poziom (test końcowy): pełne tło krainy i pieczątka ✓ w rogu */
 .sb-item.is-level.is-passed .sb-ring-wrap { background: var(--lvl-soft); }
 .sb-ring-wrap .stamp { position: absolute; top: -4px; right: -6px; box-shadow: 0 0 0 2px var(--surface-2); }
@@ -4175,6 +4184,8 @@ a.pw-row-label:hover { text-decoration: underline; }
 .toc-title { margin: 0 0 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-muted); }
 @media (min-width: 1200px) {
   .page-toc.is-inline { display: none; }
+  /* Kontener mieści kolumnę tekstu i spis, więc nie obowiązuje go --w-text z „.page-view > *” (tekst miałby 440 px) */
+  .page-view > .page-with-toc { max-width: var(--w-wide); }
   .page-with-toc .page-body { display: grid; grid-template-columns: minmax(0, var(--w-text)) 240px; gap: 40px; }
   .page-aside { display: block; }
   .page-toc.is-side { display: block; position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; padding-left: 16px; border-left: 1px solid var(--line); }
@@ -4395,7 +4406,7 @@ a.pw-row-label:hover { text-decoration: underline; }
 .trail-station.is-skipped .trail-ring { opacity: 0.55; }
 .trail-station.is-skipped .trail-name, .trail-station.is-skipped .trail-pct { color: var(--ink-muted); }
 .trail-skip-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 2px solid var(--lvl); color: var(--lvl-ink); }
-.level-hero-text .sz-level-link { margin-top: 6px; padding-left: 0; }
+.level-hero-text .sz-level-link { align-self: flex-start; margin-top: 6px; padding-left: 0; }
 
 /* Szlak: numeracja kroków w arkuszu przystanku */
 .sz-steps { list-style: none; padding-left: 0; counter-reset: sz-step; }
@@ -4424,6 +4435,13 @@ a.pw-row-label:hover { text-decoration: underline; }
   line-height: 1.6;
   color: var(--ink-muted);           /* ≥ 4.5:1 na --bg w obu motywach (tools/kontrast.js) */
 }
+/* Start: dopóki #view jest pusty, stopka byłaby u góry ekranu i spadła po wczytaniu treści (skok układu, CLS).
+   visibility zamiast display: miejsce zostaje, a niewidoczny element nie liczy się jako przesunięcie. */
+.view:empty + .site-footer { visibility: hidden; }
+/* Widok, który na razie ma tylko nagłówek albo „Wczytuję…” (talie, Szlak, egzaminy, Pisanie, Centrum ćwiczeń): stopka od razu pod ekranem */
+.view:has(> .tool-note[role="status"]:last-child),
+.view:has(> :is(.wz-list, .zw-root, .exam-groups) > .tool-note:only-child),
+.hub-view:has(> :only-child) { min-height: 100vh; }
 .site-footer-inner { border-top: 1px solid var(--line); padding-top: 16px; }
 .site-footer p { margin: 0; overflow-wrap: anywhere; }
 .site-footer-main { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5em; row-gap: 2px; }

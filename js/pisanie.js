@@ -59,7 +59,7 @@ window.ELM = window.ELM || {};
     const list = reg().exams.filter(function (e) { return e.status === "active"; });
     return Promise.all(list.map(function (e) {
       const load = e.existing
-        ? Promise.resolve(ELM.C1 && ELM.C1.trainers && ELM.C1.trainers["trening-pisanie"])
+        ? ELM.pliki.need("tresc-c1-certyfikat").then(function () { return ELM.C1.trainers["trening-pisanie"]; })
         : (ELM.exams ? ELM.exams.load(e).then(function (d) { return d && d.trainers && d.trainers["trening-pisanie"]; }) : Promise.resolve(null));
       return load.then(function (T) {
         const tasks = T && T.tasks ? T.tasks.filter(function (t) { return t.model && t.modelNotes; }) : [];
@@ -84,14 +84,7 @@ window.ELM = window.ELM || {};
   // ADRESY
   // =====================================================================
 
-  function parseRoute(hash) {
-    const m = /^#\/pisanie(?:\/(.*))?$/.exec(hash || "");
-    if (!m) return null;
-    const p = (m[1] || "").replace(/\/+$/, "").split("/").filter(Boolean).map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
-    if (p[0] === "wzorce" && p[1] && p[2]) return { kind: "model", exam: p[1], task: p[2] };
-    if (p[0] === "zwroty") return { kind: "phrases", group: p[1] || "" };
-    return { kind: "list" };
-  }
+  const parseRoute = ELM.trasy.pisanie; // js/trasy.js
 
   // =====================================================================
   // LISTA WZORCÓW

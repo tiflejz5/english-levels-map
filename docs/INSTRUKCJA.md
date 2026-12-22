@@ -63,7 +63,7 @@ Na podstronach poziomów, które często wracają na egzaminie, pojawia się ram
 
 | Opcja | Co robi |
 |---|---|
-| **Eksportuj dane** | pobiera jeden plik `english-levels-dane-RRRR-MM-DD.json` z listą oraz wszystkimi profilami i ich zaznaczeniami „Umiem” |
+| **Eksportuj dane** | pobiera jeden plik `english-levels-dane-RRRR-MM-DD.json` z listą oraz wszystkimi profilami i ich zaznaczeniami „Umiem” oraz danymi zakładki „Certyfikat C1” (data egzaminu, wyniki, szkice) |
 | **Importuj dane…** | wczytuje taki plik (także starsze pliki treści lub postępu). Najpierw pokazuje, co zawiera, i prosi o potwierdzenie. |
 | **Resetuj dane…** | usuwa profile i postęp, przywraca listę bazową (wymaga dwóch potwierdzeń). Dane zakładki Certyfikat C1 zostają. |
 

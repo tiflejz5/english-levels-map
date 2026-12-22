@@ -1,0 +1,234 @@
+{
+  "0-poczatek": {
+    "start (#/)": {
+      "lcp": 5972,
+      "fcp": 1924,
+      "cls": 0.002,
+      "zadania": 72,
+      "kb": 849,
+      "zadaniaRazem": 76,
+      "kbRazem": 924
+    },
+    "#/dzis z profilem": {
+      "lcp": 6144,
+      "fcp": 1884,
+      "cls": 0.002,
+      "zadania": 76,
+      "kb": 947,
+      "zadaniaRazem": 79,
+      "kbRazem": 964
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 5828,
+      "fcp": 1856,
+      "cls": 0.002,
+      "zadania": 73,
+      "kb": 852,
+      "zadaniaRazem": 77,
+      "kbRazem": 928
+    }
+  },
+  "0-poczatek (HTTP/2)": {
+    "start (#/)": {
+      "lcp": 5724,
+      "fcp": 4408,
+      "cls": 0.002,
+      "zadania": 72,
+      "kb": 837,
+      "zadaniaRazem": 76,
+      "kbRazem": 912
+    },
+    "#/dzis z profilem": {
+      "lcp": 5928,
+      "fcp": 4228,
+      "cls": 0.002,
+      "zadania": 76,
+      "kb": 934,
+      "zadaniaRazem": 79,
+      "kbRazem": 951
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 6116,
+      "fcp": 4252,
+      "cls": 0.002,
+      "zadania": 74,
+      "kb": 898,
+      "zadaniaRazem": 77,
+      "kbRazem": 915
+    }
+  },
+  "2-tresci": {
+    "start (#/)": {
+      "lcp": 5160,
+      "fcp": 1964,
+      "cls": 0.001,
+      "zadania": 73,
+      "kb": 650,
+      "zadaniaRazem": 77,
+      "kbRazem": 725
+    },
+    "#/dzis z profilem": {
+      "lcp": 5220,
+      "fcp": 2032,
+      "cls": 0.001,
+      "zadania": 77,
+      "kb": 748,
+      "zadaniaRazem": 80,
+      "kbRazem": 765
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 5668,
+      "fcp": 1968,
+      "cls": 0.001,
+      "zadania": 76,
+      "kb": 735,
+      "zadaniaRazem": 79,
+      "kbRazem": 752
+    }
+  },
+  "3-widoki": {
+    "start (#/)": {
+      "lcp": 3680,
+      "fcp": 2056,
+      "cls": 0.001,
+      "zadania": 36,
+      "kb": 426,
+      "zadaniaRazem": 43,
+      "kbRazem": 511
+    },
+    "#/dzis z profilem": {
+      "lcp": 4488,
+      "fcp": 2056,
+      "cls": 0.001,
+      "zadania": 54,
+      "kb": 607,
+      "zadaniaRazem": 60,
+      "kbRazem": 634
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 4028,
+      "fcp": 2028,
+      "cls": 0.001,
+      "zadania": 56,
+      "kb": 631,
+      "zadaniaRazem": 63,
+      "kbRazem": 668
+    }
+  },
+  "4-wyprzedzanie": {
+    "start (#/)": {
+      "lcp": 3700,
+      "fcp": 2032,
+      "cls": 0.001,
+      "zadania": 36,
+      "kb": 426,
+      "zadaniaRazem": 62,
+      "kbRazem": 665
+    },
+    "#/dzis z profilem": {
+      "lcp": 4388,
+      "fcp": 2080,
+      "cls": 0.001,
+      "zadania": 54,
+      "kb": 608,
+      "zadaniaRazem": 66,
+      "kbRazem": 706
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 4088,
+      "fcp": 2068,
+      "cls": 0.001,
+      "zadania": 56,
+      "kb": 632,
+      "zadaniaRazem": 63,
+      "kbRazem": 668
+    }
+  },
+  "6-fonty-meta": {
+    "start (#/)": {
+      "lcp": 1580,
+      "fcp": 1580,
+      "cls": 0,
+      "zadania": 33,
+      "kb": 231,
+      "zadaniaRazem": 62,
+      "kbRazem": 513
+    },
+    "#/dzis z profilem": {
+      "lcp": 2916,
+      "fcp": 1488,
+      "cls": 0,
+      "zadania": 53,
+      "kb": 399,
+      "zadaniaRazem": 66,
+      "kbRazem": 554
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 3108,
+      "fcp": 1488,
+      "cls": 0.001,
+      "zadania": 55,
+      "kb": 423,
+      "zadaniaRazem": 63,
+      "kbRazem": 516
+    }
+  },
+  "5-pwa": {
+    "start (#/)": {
+      "lcp": 1568,
+      "fcp": 1568,
+      "cls": 0,
+      "zadania": 33,
+      "kb": 232,
+      "zadaniaRazem": 63,
+      "kbRazem": 515
+    },
+    "#/dzis z profilem": {
+      "lcp": 2868,
+      "fcp": 1508,
+      "cls": 0,
+      "zadania": 53,
+      "kb": 399,
+      "zadaniaRazem": 67,
+      "kbRazem": 556
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 2780,
+      "fcp": 1348,
+      "cls": 0.001,
+      "zadania": 56,
+      "kb": 480,
+      "zadaniaRazem": 64,
+      "kbRazem": 518
+    }
+  },
+  "7-koniec": {
+    "start (#/)": {
+      "lcp": 1584,
+      "fcp": 1584,
+      "cls": 0,
+      "zadania": 33,
+      "kb": 232,
+      "zadaniaRazem": 63,
+      "kbRazem": 515
+    },
+    "#/dzis z profilem": {
+      "lcp": 2928,
+      "fcp": 1512,
+      "cls": 0,
+      "zadania": 53,
+      "kb": 399,
+      "zadaniaRazem": 67,
+      "kbRazem": 556
+    },
+    "#/a1/czasy-present-simple": {
+      "lcp": 3152,
+      "fcp": 1500,
+      "cls": 0.001,
+      "zadania": 55,
+      "kb": 423,
+      "zadaniaRazem": 64,
+      "kbRazem": 518
+    }
+  }
+}

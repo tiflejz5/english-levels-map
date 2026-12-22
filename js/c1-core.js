@@ -2,8 +2,9 @@
 /*
  * c1-core.js — zakładka „Certyfikat C1” (przygotowanie do C1 Advanced).
  *
- * Dane: ELM.C1 z pliku niezbednik/certyfikat-c1-dane.js
- * (generowanego przez: node tools/zbuduj-niezbednik.js z folderu
+ * Dane: ELM.C1 — manifest i powiązania z niezbednik/certyfikat-c1-dane.js (przy starcie), strony, zestawy i trenery
+ * z niezbednik/certyfikat-c1-tresc.js (na żądanie: ELM.pliki.need("tresc-c1-certyfikat")).
+ * Pliki generowane przez: node tools/zbuduj-niezbednik.js z folderu
  * niezbednik/certyfikat-c1/). Menu budujemy wyłącznie z manifest.json.
  *
  * Adresy:
@@ -52,6 +53,47 @@ window.ELM = window.ELM || {};
 
   function saveStore() {
     try { window.localStorage.setItem(STORE_KEY, JSON.stringify(storeData())); } catch (e) { /* brak zapisu — trudno */ }
+  }
+
+  /** Poprawny kształt danych C1 (część „c1” pliku kopii). Zły format → wyjątek; pojedyncze złe pola są pomijane. */
+  function sanitizeStore(raw) {
+    if (!U.isPlainObject(raw)) throw new Error("Część „c1” pliku (Certyfikat C1) ma nieprawidłowy format.");
+    const out = { examDate: /^\d{4}-\d{2}-\d{2}$/.test(raw.examDate || "") ? raw.examDate : "", best: {}, drafts: {}, tasks: {} };
+    const copy = function (from, to, ok) {
+      if (U.isPlainObject(from)) Object.keys(from).forEach(function (k) { if (ok(from[k])) to[k] = from[k]; });
+    };
+    copy(raw.best, out.best, function (v) { return typeof v === "number" && isFinite(v) && v >= 0; });
+    copy(raw.drafts, out.drafts, function (v) { return typeof v === "string"; });
+    if (U.isPlainObject(raw.tasks)) Object.keys(raw.tasks).forEach(function (page) {
+      const t = {};
+      copy(raw.tasks[page], t, function (v) { return typeof v === "boolean"; });
+      if (Object.keys(t).length) out.tasks[page] = t;
+    });
+    return out;
+  }
+
+  function isEmptyStore(s) {
+    return !s.examDate && !["best", "tasks"].some(function (k) { return Object.keys(s[k]).length; }) &&
+      !Object.keys(s.drafts).some(function (k) { return s.drafts[k]; });
+  }
+
+  /** Część eksportu albo undefined, gdy w C1 nic nie ma (pusta część nie może potem skasować danych na innym urządzeniu). */
+  function exportData() {
+    const s = sanitizeStore(storeData());
+    return isEmptyStore(s) ? undefined : s;
+  }
+
+  /** Część importu: brak (stary plik) albo pusta → null, czyli dane C1 w przeglądarce zostają. */
+  function parseImport(raw) {
+    if (raw === undefined || raw === null) return null;
+    const s = sanitizeStore(raw);
+    return isEmptyStore(s) ? null : s;
+  }
+
+  function applyImport(parsed) {
+    if (!parsed) return;
+    memory = parsed;
+    saveStore();
   }
 
   function bestScore(setId) {
@@ -103,19 +145,7 @@ window.ELM = window.ELM || {};
   // ADRESY
   // =====================================================================
 
-  /** "#/certyfikat-c1/…" → opis widoku albo null (to nie jest adres zakładki). */
-  function parseRoute(hash) {
-    const m = /^#\/certyfikat-c1(?:\/(.*))?$/.exec(hash || "");
-    if (!m) return null;
-    const parts = (m[1] || "").replace(/\/+$/, "").split("/").filter(Boolean).map(function (p) {
-      try { return decodeURIComponent(p); } catch (e) { return p; }
-    });
-    if (!parts.length) return { kind: "page", id: "przeglad" };
-    if (parts[0] === "cwiczenia") return parts[1] ? { kind: "exercise", id: parts[1] } : { kind: "exercises" };
-    if (parts[0] === "trening-pisanie") return { kind: "writing", task: parts[1] || null };
-    if (parts[0] === "trening-speaking") return { kind: "speaking" };
-    return { kind: "page", id: parts[0] };
-  }
+  const parseRoute = ELM.trasy.c1; // js/trasy.js
 
   function hrefPage(id) { return id === "przeglad" ? BASE : BASE + "/" + id; }
   function hrefSet(id) { return BASE + "/cwiczenia/" + id; }
@@ -457,9 +487,7 @@ window.ELM = window.ELM || {};
       for (const level of N.index.levels) {
         const item = level.items.find(function (it) { return it.id === id; });
         if (item) {
-          const md = N.pages[item.file];
-          const title = md ? ELM.markdown.parseFrontmatter(md).meta.title : null;
-          return { href: ELM.niezbednik.routeOf(item), text: title || item.label, level: level.level, kind: "page" };
+          return { href: ELM.niezbednik.routeOf(item), text: ELM.niezbednik.titleOf(item), level: level.level, kind: "page" };
         }
       }
     }
@@ -567,7 +595,8 @@ window.ELM = window.ELM || {};
   ELM.c1 = {
     BASE: BASE,
     data: data,
-    store: { data: storeData, save: saveStore, bestScore: bestScore, recordScore: recordScore },
+    store: { data: storeData, save: saveStore, bestScore: bestScore, recordScore: recordScore,
+      exportData: exportData, parseImport: parseImport, applyImport: applyImport },
     findPage: findPage,
     findSet: findSet,
     findTrainer: findTrainer,

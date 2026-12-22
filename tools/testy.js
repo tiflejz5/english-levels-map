@@ -14,6 +14,7 @@ const assert = require("assert");
 const path = require("path");
 
 global.window = global;
+require(path.join(__dirname, "..", "js", "trasy.js"));
 require(path.join(__dirname, "..", "js", "learning.js"));
 require(path.join(__dirname, "..", "js", "exercise-logic.js"));
 require(path.join(__dirname, "..", "js", "learning-stats.js"));
@@ -38,6 +39,51 @@ function withToday(day, fn) {
   L.today = function () { return day; };
   try { fn(); } finally { L.today = original; }
 }
+
+console.log("Strona główna w index.html");
+test("wstęp wpisany w index.html = początek niezbednik/strona-glowna.md", function () {
+  const fs = require("fs");
+  const read = function (f) { return fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\r/g, ""); };
+  const m = /data-home-intro[^>]*><h1>([^<]*)<\/h1><p>([^<]*)<\/p>/.exec(read("index.html"));
+  const md = /\n# (.+)\n+(.+)\n/.exec(read("niezbednik/strona-glowna.md"));
+  assert.deepStrictEqual([m[1], m[2]], [md[1], md[2]]);
+});
+
+console.log("Wersja i mapa plików");
+test("jeden numer wersji w index.html i sw.js (npm run wersja)", function () {
+  const W = require("./wersja.js");
+  assert.strictEqual(W.problem(W.read()), "");
+});
+test("każdy plik grup z js/trasy.js istnieje, a każdy moduł z js/ jest w powłoce albo w grupie", function () {
+  const fs = require("fs");
+  const root = path.join(__dirname, "..");
+  const P = global.ELM.pliki;
+  const files = P.filesOf(Object.keys(P.GRUPY));
+  files.forEach(function (f) { assert.ok(fs.existsSync(path.join(root, f)), "brak pliku " + f); });
+  const shell = (fs.readFileSync(path.join(root, "index.html"), "utf8").match(/<script[^>]* src="[^"?]+/g) || []).map(function (x) { return x.replace(/.*src="/, ""); });
+  assert.strictEqual(shell[shell.length - 1], "js/app.js", "js/app.js ma być ostatni");
+  assert.deepStrictEqual(shell.filter(function (f) { return files.indexOf(f) !== -1; }), [], "plik jednocześnie w powłoce i w grupie");
+  const all = shell.concat(files);
+  const code = fs.readdirSync(path.join(root, "js")).filter(function (f) { return /\.js$/.test(f) && all.indexOf("js/" + f) === -1; });
+  const text = fs.readdirSync(path.join(root, "js")).map(function (f) { return fs.readFileSync(path.join(root, "js", f), "utf8"); }).join("");
+  assert.deepStrictEqual(code.filter(function (f) { return text.indexOf('"js/' + f + '"') === -1; }), [], "moduły, których nikt nie wczytuje");
+});
+test("trasy: adresy rozpoznawane bez modułów widoków, z planem plików", function () {
+  const T = global.ELM.trasy, P = global.ELM.pliki;
+  [["", "home"], ["#/", "home"], ["#/dzis", "today"], ["#/a1", "level"], ["#/A2/", "level"], ["#/a1/test", "exercises"], ["#/a1/czasy-present-simple", "page"],
+    ["#/powtorki", "powtorki"], ["#/powtorki/moje-bledy", "journal"], ["#/powtorki/sesja?tylko=bledy", "fiszki"], ["#/cwiczenia/zestaw/x", "exercises"],
+    ["#/laboratorium-czasow/porownaj/a/b", "lab"], ["#/statystyki", "stats"], ["#/notatki", "notes"], ["#/pisanie/zwroty", "pisanie"], ["#/szlak/a1-01", "szlak"],
+    ["#/certyfikat-c1/cwiczenia/x", "c1"], ["#/prywatnosc", "legal"], ["#/test-poziomu", "leveltest"]
+  ].forEach(function (a) {
+    assert.strictEqual(T.rozpoznaj(a[0]).view, a[1], a[0]);
+    assert.ok(Array.isArray(P.plan(a[0], true)), a[0]);
+    P.filesOf(P.plan(a[0], true)); // rzuca przy literówce w nazwie grupy
+  });
+  assert.deepStrictEqual(P.plan("#/dzis", false), [], "bez profilu karta powitalna nie potrzebuje plików");
+  assert.ok(P.plan("#/b1/x", false).indexOf("tresc-b1") !== -1);
+  assert.strictEqual(T.przekieruj("#/fiszki/sesja"), "#/powtorki/sesja?tylko=talie");
+  assert.strictEqual(T.przekieruj("#/dzis"), null);
+});
 
 console.log("Daty");
 test("today() zwraca lokalny dzień RRRR-MM-DD", function () {
@@ -1192,6 +1238,70 @@ test("sanitizeState: uszkodzone dane, nieznana wersja, zbyt długie pola, przyci
   assert.deepStrictEqual([s.settings.newPerDay, s.settings.enabledDecks, s.settings.typeAnswerFirst], [5, ["kolokacje"], false]);
   assert.strictEqual(Object.keys(s.daily).length, 400);
   assert.strictEqual(Object.keys(s.daily)[0], "2025-01-11");
+});
+
+console.log("\nCertyfikat C1: eksport i import danych (elm_c1_v1)");
+test("c1.store: eksport → import odtwarza dane; stary plik i pusta część nie kasują; złe pola pomijane, zły format odrzucony", function () {
+  require(path.join(__dirname, "..", "js", "utils.js"));
+  require(path.join(__dirname, "..", "js", "markdown.js")); // c1-core.js dopisuje do niego linki [[id]]
+  require(path.join(__dirname, "..", "js", "c1-core.js"));
+  const store = global.ELM.c1.store;
+  assert.strictEqual(store.exportData(), undefined, "nieużywane C1: brak części w pliku");
+  const full = { examDate: "2027-05-15", best: { "rue-p1-01": 7 }, drafts: { "essay-1": "Szkic\nwypracowania" }, tasks: { "plan-powtorek": { 0: true, 2: false } } };
+  store.applyImport(store.parseImport(JSON.parse(JSON.stringify(full))));
+  assert.deepStrictEqual(JSON.parse(global.localStorage.getItem("elm_c1_v1")), full, "zapis pod elm_c1_v1");
+  assert.deepStrictEqual(store.exportData(), full);
+  [undefined, null, {}, { examDate: "", best: {}, drafts: { a: "" }, tasks: {} }].forEach(function (old) {
+    assert.strictEqual(store.parseImport(old), null);
+    store.applyImport(store.parseImport(old));
+    assert.deepStrictEqual(store.data(), full, "dane C1 zostają");
+  });
+  assert.deepStrictEqual(store.parseImport({ examDate: "jutro", best: { a: "7", b: 3 }, drafts: { a: 1, b: "x" }, tasks: { p: { 0: "tak", 1: true }, q: 5 } }),
+    { examDate: "", best: { b: 3 }, drafts: { b: "x" }, tasks: { p: { 1: true } } });
+  ["tekst", [1], 5].forEach(function (bad) { assert.throws(function () { store.parseImport(bad); }, /c1/); });
+  global.localStorage.removeItem("elm_c1_v1");
+});
+
+console.log("\nTalie startowe według poziomu profilu");
+test("starterDecks: A1, A2 i nieznany poziom / B1 / B2–C2", function () {
+  const beginner = ["slownictwo-podstawowe", "temat-dom"], advanced = ["czasowniki-frazowe", "kolokacje"];
+  ["A1", "A2", null, undefined, "X9"].forEach(function (l) { assert.deepStrictEqual(FL.starterDecks(l), beginner, String(l)); });
+  assert.deepStrictEqual(FL.starterDecks("B1"), ["slownictwo-podstawowe", "pulapki-polakow", "laczniki"]);
+  ["B2", "C1", "C2"].forEach(function (l) { assert.deepStrictEqual(FL.starterDecks(l), advanced, l); });
+  assert.deepStrictEqual(FL.emptyState().settings.enabledDecks, beginner, "nowy profil");
+  FL.starterDecks("A1").push("x"); FL.emptyState().settings.enabledDecks.push("y");
+  assert.deepStrictEqual(FL.starterDecks("A1"), beginner, "wynik jest kopią");
+  const ids = require(path.join(__dirname, "..", "dane", "fiszki", "index.json")).decks.map(function (d) { return d.id; });
+  ["A1", "B1", "B2"].forEach(function (l) { FL.starterDecks(l).forEach(function (id) { assert.ok(ids.indexOf(id) !== -1, "brak talii " + id); }); });
+});
+test("applyStarterDecks: świeży profil idzie za poziomem (także dawny domyślny zestaw B2–C1), talie systemowe zostają", function () {
+  const s = FL.emptyState();
+  assert.strictEqual(FL.applyStarterDecks(s, null), false, "nic do zmiany");
+  assert.strictEqual(FL.applyStarterDecks(s, "B1"), true);
+  assert.deepStrictEqual(s.settings.enabledDecks, FL.starterDecks("B1"));
+  assert.strictEqual(FL.applyStarterDecks(s, "C1"), true);
+  assert.deepStrictEqual(s.settings.enabledDecks, FL.starterDecks("C1"));
+  const old = FL.sanitizeState({ version: 1, settings: { enabledDecks: ["kolokacje", "u-moje-slowa", "czasowniki-frazowe"] }, userDecks: [{ id: "u-moje-slowa", title: "Moje słowa", system: "words" }] });
+  assert.strictEqual(FL.applyStarterDecks(old, "A1"), true);
+  assert.deepStrictEqual(old.settings.enabledDecks, ["slownictwo-podstawowe", "temat-dom", "u-moje-slowa"]);
+  const untouchedNew = FL.emptyState();
+  untouchedNew.cards["temat-dom-001"] = { state: "new", suspended: true }; // zawieszona nowa karta to nie nauka
+  assert.strictEqual(FL.applyStarterDecks(untouchedNew, "B2"), true);
+});
+test("applyStarterDecks: nie rusza profilu z kartą w nauce ani z własnym wyborem talii", function () {
+  ["learning", "review", "relearning"].forEach(function (state) {
+    const s = FL.sanitizeState({ version: 1, cards: { "kolokacje-001": { state: state } }, settings: { enabledDecks: ["czasowniki-frazowe", "kolokacje"] } });
+    assert.strictEqual(FL.applyStarterDecks(s, "A1"), false, state);
+    assert.deepStrictEqual(s.settings.enabledDecks, ["czasowniki-frazowe", "kolokacje"]);
+  });
+  const touched = FL.sanitizeState({ version: 1, settings: { enabledDecks: ["czasowniki-frazowe", "kolokacje"], decksTouched: true } });
+  assert.strictEqual(touched.settings.decksTouched, true, "znacznik przechodzi przez zapis i import");
+  assert.strictEqual(FL.applyStarterDecks(touched, "A1"), false);
+  [[], ["kolokacje"], ["czasowniki-frazowe", "kolokacje", "certyfikat-c1"], ["slownictwo-podstawowe", "temat-dom", "u-1"]].forEach(function (list) {
+    const s = FL.sanitizeState({ version: 1, settings: { enabledDecks: list }, userDecks: [{ id: "u-1", title: "Moja" }] }); // stary zapis bez znacznika
+    assert.strictEqual(FL.applyStarterDecks(s, "B1"), false, list.join());
+    assert.deepStrictEqual(s.settings.enabledDecks, list);
+  });
 });
 
 console.log("\nTalia Certyfikat C1: jednorazowe włączenie (paczka C1 v6, spec 12)");

@@ -1,6 +1,10 @@
 /*
- * zbuduj-niezbednik.js — składa podstrony z folderu niezbednik/ w jeden plik
- * niezbednik/niezbednik-dane.js, który strona wczytuje zwykłym <script src>.
+ * zbuduj-niezbednik.js — składa podstrony z folderu niezbednik/ w pliki .js, które strona wczytuje
+ * zwykłym <script src>:
+ *   niezbednik/niezbednik-dane.js      START: indeks (z tytułami i kolejnością podstron), podsumowania
+ *                                      poziomów, opisy ściąg i strona główna
+ *   niezbednik/tresci/<poziom>.js      NA ŻĄDANIE: teksty podstron i ściąga poziomu (js/trasy.js, grupa „tresc-<poziom>”)
+ *   niezbednik/certyfikat-c1-dane.js   START: manifest i powiązania; niezbednik/certyfikat-c1-tresc.js — reszta, NA ŻĄDANIE
  *
  * Dlaczego? Przy otwieraniu strony z dysku (file://) przeglądarki blokują
  * wczytywanie plików .md i .json przez fetch(). Plik .js działa zawsze.
@@ -79,10 +83,41 @@ const header =
   " * Odśwież poleceniem: node tools/zbuduj-niezbednik.js\n" +
   " */\n";
 
-const body = "window.ELM = window.ELM || {};\nwindow.ELM.NIEZBEDNIK = " +
-  JSON.stringify({ index: index, pages: pages, summaries: summaries, sciagi: sciagi, home: home }, null, 1) + ";\n";
+/** Pole z nagłówka --- … --- pliku .md (jak parseFrontmatter w js/markdown.js) albo "". */
+function metaField(text, name) {
+  const fm = /^---\n([\s\S]*?)\n---/.exec(text || "");
+  const m = fm && new RegExp("^" + name + "\\s*:\\s*(.*)$", "m").exec(fm[1]);
+  return m ? m[1].trim().replace(/^(["'])(.*)\1$/, "$2") : "";
+}
 
-fs.writeFileSync(OUT, header + body, "utf8");
+// Indeks na start: punkt z podstroną ma title (tytuł podstrony) i order; bez pliku .md — bez title
+const startIndex = JSON.parse(JSON.stringify(index));
+startIndex.levels.forEach(function (level) {
+  level.items.forEach(function (item) {
+    const text = pages[item.file];
+    if (!text) return;
+    item.title = metaField(text, "title") || item.label;
+    const order = Number(metaField(text, "order"));
+    if (order) item.order = order;
+  });
+});
+const sciagiMeta = {};
+Object.keys(sciagi).forEach(function (id) { sciagiMeta[id] = { title: metaField(sciagi[id], "title"), summary: metaField(sciagi[id], "summary") }; });
+
+fs.writeFileSync(OUT, header + "window.ELM = window.ELM || {};\nwindow.ELM.NIEZBEDNIK = " +
+  JSON.stringify({ index: startIndex, summaries: summaries, sciagiMeta: sciagiMeta, home: home, pages: {}, sciagi: {} }) + ";\n", "utf8");
+
+// Teksty podstron i ściąga: osobny plik na poziom
+const TRESCI = path.join(ROOT, "tresci");
+fs.mkdirSync(TRESCI, { recursive: true });
+index.levels.forEach(function (level) {
+  const own = {}, sheet = {};
+  level.items.forEach(function (item) { if (pages[item.file]) own[item.file] = pages[item.file]; });
+  if (sciagi[level.level]) sheet[level.level] = sciagi[level.level];
+  fs.writeFileSync(path.join(TRESCI, level.level.toLowerCase() + ".js"), header +
+    "Object.assign(window.ELM.NIEZBEDNIK.pages, " + JSON.stringify(own, null, 1) + ");\n" +
+    "Object.assign(window.ELM.NIEZBEDNIK.sciagi, " + JSON.stringify(sheet, null, 1) + ");\n", "utf8");
+});
 
 console.log("Zapisano: " + path.relative(process.cwd(), OUT));
 console.log("Podstrony: " + Object.keys(pages).length + ", wpisy bez pliku: " + missing.length);
@@ -95,11 +130,13 @@ warnings.forEach(function (w) { console.log("UWAGA: " + w); });
 //   manifest.json   — sekcje, strony, zestawy ćwiczeń i trenery
 //   strony/*.md     — strony zakładki
 //   cwiczenia/*.json, trening/*.json, powiazania.json
-// Wynik: niezbednik/certyfikat-c1-dane.js (ELM.C1)
+// Wynik: niezbednik/certyfikat-c1-dane.js (ELM.C1: manifest i powiązania, przy starcie)
+//        niezbednik/certyfikat-c1-tresc.js (strony, zestawy, trenery — dopisywane do ELM.C1, na żądanie)
 // =====================================================================
 
 const C1_ROOT = path.join(ROOT, "certyfikat-c1");
 const C1_OUT = path.join(ROOT, "certyfikat-c1-dane.js");
+const C1_TRESC = path.join(ROOT, "certyfikat-c1-tresc.js");
 
 if (fs.existsSync(path.join(C1_ROOT, "manifest.json"))) {
   const readJson = function (rel) {
@@ -130,11 +167,13 @@ if (fs.existsSync(path.join(C1_ROOT, "manifest.json"))) {
     c1.links = readJson(manifest.links.file);
   }
 
-  fs.writeFileSync(C1_OUT,
-    "/*\n * PLIK GENEROWANY AUTOMATYCZNIE — nie edytuj ręcznie.\n" +
+  const c1Header = "/*\n * PLIK GENEROWANY AUTOMATYCZNIE — nie edytuj ręcznie.\n" +
     " * Źródło: niezbednik/certyfikat-c1/\n" +
-    " * Odśwież poleceniem: node tools/zbuduj-niezbednik.js\n */\n" +
-    "window.ELM = window.ELM || {};\nwindow.ELM.C1 = " + JSON.stringify(c1, null, 1) + ";\n", "utf8");
+    " * Odśwież poleceniem: node tools/zbuduj-niezbednik.js\n */\n";
+  fs.writeFileSync(C1_OUT, c1Header + "window.ELM = window.ELM || {};\nwindow.ELM.C1 = " +
+    JSON.stringify({ manifest: c1.manifest, links: c1.links, pages: {}, exercises: {}, trainers: {} }) + ";\n", "utf8");
+  fs.writeFileSync(C1_TRESC, c1Header + "Object.assign(window.ELM.C1, " +
+    JSON.stringify({ pages: c1.pages, exercises: c1.exercises, trainers: c1.trainers }, null, 1) + ");\n", "utf8");
 
   console.log("Zapisano: " + path.relative(process.cwd(), C1_OUT));
   console.log("Certyfikat C1: strony " + Object.keys(c1.pages).length + ", zestawy " + Object.keys(c1.exercises).length +

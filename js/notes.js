@@ -143,7 +143,7 @@ window.ELM = window.ELM || {};
 
   const filter = { query: "" };
 
-  function parseRoute(hash) { return /^#\/notatki\/?$/.test(hash || "") ? { kind: "notes" } : null; }
+  const parseRoute = ELM.trasy.notatki; // js/trasy.js
 
   function fmtDate(iso) {
     const d = new Date(iso);

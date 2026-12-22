@@ -31,7 +31,7 @@ window.ELM = window.ELM || {};
   function learn() { return ELM.learn; }
   function S() { return ELM.stats; }
 
-  function parseRoute(hash) { return /^#\/statystyki\/?$/.test(hash || "") ? { kind: "stats" } : null; }
+  const parseRoute = ELM.trasy.statystyki; // js/trasy.js
 
   function plural(n, one, few, many) { return ELM.c1 ? ELM.c1.plural(n, one, few, many) : many; }
   function tries(n) { return n + " " + plural(n, "próba", "próby", "prób"); }
