@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-12",
+  "topic": "b1-funkcje-zgoda-niezgoda",
+  "level": "B1",
+  "title": "Przystanek: Zgoda i niezgoda",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-12-01",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "A: I don't like getting up early.\nB: ___",
+      "options": [
+        "So do I.",
+        "Me neither.",
+        "I also not.",
+        "Neither do me."
+      ],
+      "correct": 1,
+      "explanation": "„Ja też nie” = Me neither albo Neither do I. So do I pasuje tylko po zdaniu twierdzącym."
+    },
+    {
+      "id": "szlak-b1-12-02",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "A: This is the best pizza in town!\nB: ___ It's delicious.",
+      "options": [
+        "I totally agree.",
+        "I'm agree totally.",
+        "I'm totally agree.",
+        "I totally agree it."
+      ],
+      "correct": 0,
+      "explanation": "Agree to czasownik, więc I agree, bez am."
+    },
+    {
+      "id": "szlak-b1-12-03",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "A classmate says that homework is useless. You politely disagree. You say:",
+      "options": [
+        "I see your point, but I think it helps us remember things.",
+        "You're right. It's a waste of time.",
+        "That's rubbish. You're completely wrong.",
+        "I'm not agree because it helps us."
+      ],
+      "correct": 0,
+      "explanation": "Najpierw doceniasz zdanie rozmówcy (I see your point, but…), potem podajesz swoje. Poprawne przeczenie to I don't agree."
+    },
+    {
+      "id": "szlak-b1-12-04",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "A: I can swim really well.\nB: ___ I go to the pool every weekend.",
+      "options": [
+        "Also I can.",
+        "So do I.",
+        "Neither can I.",
+        "So can I."
+      ],
+      "correct": 3,
+      "explanation": "„Ja też” powtarza czasownik z pierwszego zdania: can → So can I."
+    }
+  ]
+}

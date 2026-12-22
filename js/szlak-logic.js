@@ -70,7 +70,7 @@ window.ELM = window.ELM || {};
     const rec = state.stops[stop.id];
     if (rec && rec.via === "quiz" && typeof rec.best === "number" && rec.best >= PASS_QUIZ) return { status: "done", via: "quiz" };
     if (stop.items && stop.items.length && stop.items.every(function (id) { return env.isUmiem(id); })) return { status: "done", via: "umiem" };
-    if (!stop.quiz && stop.set) {
+    if (stop.set) { // także przy quizie: dodanie quizu nie może cofnąć zaliczenia zestawem
       const p = env.setPercent(stop.set);
       if (typeof p === "number" && p >= PASS_SET_PERCENT) return { status: "done", via: "set" };
     }

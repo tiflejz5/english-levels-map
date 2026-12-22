@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-15",
+  "topic": "b1-gramatyka-zdania-wzgledne",
+  "level": "B1",
+  "title": "Przystanek: Zdania względne i technologia",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-15-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "The man ___ repaired my laptop didn't want any money.",
+      "options": [
+        "who",
+        "what",
+        "which",
+        "whose"
+      ],
+      "correct": 0,
+      "explanation": "O osobach: who (albo that). Which jest dla rzeczy, a what nie łączy takich zdań."
+    },
+    {
+      "id": "szlak-b1-15-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "This is the café ___ we always do our homework.",
+      "options": [
+        "what",
+        "where",
+        "who",
+        "which"
+      ],
+      "correct": 1,
+      "explanation": "Miejsce, w którym coś się dzieje = where."
+    },
+    {
+      "id": "szlak-b1-15-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "That's the girl ___ brother makes video games.",
+      "options": [
+        "which",
+        "who's",
+        "who",
+        "whose"
+      ],
+      "correct": 3,
+      "explanation": "„Której brat” = whose brother. Who's to skrót od who is albo who has."
+    },
+    {
+      "id": "szlak-b1-15-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "My phone is going to turn off. The ___ is almost empty and I've left the charger at home.",
+      "options": [
+        "password",
+        "screen",
+        "battery",
+        "app"
+      ],
+      "correct": 2,
+      "explanation": "Bateria = battery. Ładowarka to charger, więc chodzi o coś, co się rozładowuje."
+    }
+  ]
+}

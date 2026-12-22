@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-07",
+  "topic": "b1-funkcje-plany-marzenia",
+  "level": "B1",
+  "title": "Przystanek: Plany, marzenia, praca i edukacja",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-07-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I'm thinking ___ a gap year before university.",
+      "options": [
+        "on taking",
+        "about take",
+        "to take",
+        "of taking"
+      ],
+      "correct": 3,
+      "explanation": "Think of / about + -ing. Po przyimku czasownik ma końcówkę -ing."
+    },
+    {
+      "id": "szlak-b1-07-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "My dream is ___ my own bakery one day.",
+      "options": [
+        "to opening",
+        "for open",
+        "to open",
+        "open"
+      ],
+      "correct": 2,
+      "explanation": "My dream is to + forma podstawowa."
+    },
+    {
+      "id": "szlak-b1-07-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Kuba wants to ___ a summer job at the swimming pool, so he's writing his CV.",
+      "options": [
+        "apply for",
+        "apply",
+        "apply about",
+        "apply on"
+      ],
+      "correct": 0,
+      "explanation": "Ubiegać się o pracę = apply for a job, zawsze z for."
+    },
+    {
+      "id": "szlak-b1-07-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Ewa needed 50% in the final exam and she got 90%, so she ___ it easily.",
+      "options": [
+        "failed",
+        "took",
+        "wrote",
+        "passed"
+      ],
+      "correct": 3,
+      "explanation": "Pass an exam = zdać egzamin. Take an exam to tylko „zdawać, podchodzić do egzaminu”."
+    }
+  ]
+}

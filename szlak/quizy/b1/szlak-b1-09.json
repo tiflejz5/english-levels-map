@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-09",
+  "topic": "b1-funkcje-rady",
+  "level": "B1",
+  "title": "Przystanek: Rady",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-09-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "If I ___ you, I'd tell your parents the truth.",
+      "options": [
+        "were",
+        "am",
+        "will be",
+        "would be"
+      ],
+      "correct": 0,
+      "explanation": "„Na twoim miejscu” = If I were you, a dalej I'd (I would)."
+    },
+    {
+      "id": "szlak-b1-09-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "You look terrible. You'd better ___ to the doctor.",
+      "options": [
+        "to go",
+        "went",
+        "going",
+        "go"
+      ],
+      "correct": 3,
+      "explanation": "You'd better + forma podstawowa bez to."
+    },
+    {
+      "id": "szlak-b1-09-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "I don't know which phone to buy. Can you give me ___ advice?",
+      "options": [
+        "some",
+        "many",
+        "a few",
+        "an"
+      ],
+      "correct": 0,
+      "explanation": "Advice jest niepoliczalne: some advice albo a piece of advice."
+    },
+    {
+      "id": "szlak-b1-09-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "How about ___ a break and finishing this later?",
+      "options": [
+        "take",
+        "to take",
+        "took",
+        "taking"
+      ],
+      "correct": 3,
+      "explanation": "How about + -ing: taking… and finishing…"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "id": "a2-czasy-past-continuous-1",
+  "topic": "a2-czasy-past-continuous",
+  "level": "A2",
+  "title": "Past Continuous – sprawdź się",
+  "intro": "10 zadań: tło i nagłe wydarzenie. Wybór formy, układanie zdań, szukanie błędów i tłumaczenie.",
+  "passage": null,
+  "items": [
+    {
+      "id": "a2-czasy-past-continuous-1-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "At seven o'clock yesterday evening we ___ dinner.",
+      "options": [
+        "were having",
+        "have",
+        "are having",
+        "was having"
+      ],
+      "optionNotes": [
+        null,
+        "Present Simple nie pasuje do yesterday.",
+        "Are to czas teraźniejszy.",
+        "Was jest dla I, he, she, it."
+      ],
+      "correct": 0,
+      "explanation": "Czynność w toku o konkretnej godzinie w przeszłości: were + -ing.",
+      "tags": [
+        "was-were"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "We were playing volleyball when Tom ___ his arm.",
+      "options": [
+        "was breaking",
+        "breaks",
+        "broke",
+        "broken"
+      ],
+      "optionNotes": [
+        "To krótkie wydarzenie, a nie tło.",
+        "Zdanie jest o przeszłości.",
+        null,
+        "Broken to 3. forma, sama nie tworzy czasu przeszłego."
+      ],
+      "correct": 2,
+      "explanation": "Krótkie wydarzenie przerywa dłuższą czynność: Past Simple (broke).",
+      "tags": [
+        "past-simple"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "___ she sleeping when you called?",
+      "options": [
+        "Is",
+        "Were",
+        "Was",
+        "Did"
+      ],
+      "optionNotes": [
+        "Called wskazuje na przeszłość.",
+        "Were jest dla you, we, they.",
+        null,
+        "Did łączy się z formą podstawową, a tu jest sleeping."
+      ],
+      "correct": 2,
+      "explanation": "Pytanie w Past Continuous: Was + she + -ing.",
+      "tags": [
+        "pytania"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "___ Mum was cooking, Dad was setting the table.",
+      "options": [
+        "Until",
+        "While",
+        "Meanwhile",
+        "During"
+      ],
+      "optionNotes": [
+        "Until znaczy „aż do”.",
+        null,
+        "Meanwhile (tymczasem) nie łączy dwóch części zdania.",
+        "Po during stoi rzeczownik, np. during dinner."
+      ],
+      "correct": 1,
+      "explanation": "Dwie czynności naraz: While + Past Continuous.",
+      "tags": [
+        "when-while"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-05",
+      "type": "reorder",
+      "context": "Co robiłeś wczoraj o ósmej?",
+      "answers": [
+        "What were you doing at eight yesterday?",
+        "What were you doing yesterday at eight?"
+      ],
+      "extraTokens": [
+        "did"
+      ],
+      "explanation": "Pytanie: What + were + you + -ing.",
+      "tags": [
+        "pytania"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-06",
+      "type": "reorder",
+      "context": "Padało, kiedy wyszliśmy z domu.",
+      "answers": [
+        "It was raining when we left home.",
+        "When we left home it was raining."
+      ],
+      "extraTokens": [
+        "rained"
+      ],
+      "explanation": "Deszcz to tło (was raining), wyjście to krótkie wydarzenie (left).",
+      "tags": [
+        "when-while"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-07",
+      "type": "find-error",
+      "tokens": [
+        "They",
+        "was",
+        "waiting",
+        "for",
+        "the",
+        "bus",
+        "when",
+        "I",
+        "saw",
+        "them."
+      ],
+      "errorRange": [
+        1,
+        1
+      ],
+      "fixes": [
+        "were"
+      ],
+      "explanation": "They łączy się z were.",
+      "tags": [
+        "was-were"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-08",
+      "type": "find-error",
+      "tokens": [
+        "I",
+        "was",
+        "walk",
+        "home",
+        "when",
+        "I",
+        "met",
+        "my",
+        "teacher."
+      ],
+      "errorRange": [
+        2,
+        2
+      ],
+      "fixes": [
+        "walking"
+      ],
+      "explanation": "Po was czasownik ma końcówkę -ing: was walking.",
+      "tags": [
+        "forma"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-09",
+      "type": "short-answer",
+      "context": "Tata nie prowadził, kiedy zadzwonił telefon.",
+      "prompt": "Dad ___ when the phone rang.",
+      "accepted": [
+        "wasn't driving",
+        "was not driving"
+      ],
+      "explanation": "Przeczenie: wasn't + -ing.",
+      "tags": [
+        "przeczenia"
+      ]
+    },
+    {
+      "id": "a2-czasy-past-continuous-1-10",
+      "type": "translate",
+      "source": "Brałem prysznic, kiedy zadzwoniłeś.",
+      "accepted": [
+        "I was having a shower when you called.",
+        "I was taking a shower when you called.",
+        "I was having a shower when you rang.",
+        "I was taking a shower when you rang.",
+        "I was having a shower when you phoned.",
+        "I was taking a shower when you phoned.",
+        "When you called, I was having a shower.",
+        "When you called, I was taking a shower."
+      ],
+      "hint": "have a shower; zacznij od I",
+      "explanation": "Tło: was having. Krótkie wydarzenie: called.",
+      "tags": [
+        "when-while"
+      ]
+    }
+  ]
+}

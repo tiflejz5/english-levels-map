@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-19",
+  "topic": "b1-funkcje-skargi",
+  "level": "B1",
+  "title": "Przystanek: Skargi",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-19-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "If the food is bad, you can ___ a complaint to the manager.",
+      "options": [
+        "say",
+        "do",
+        "make",
+        "tell"
+      ],
+      "correct": 2,
+      "explanation": "Złożyć skargę = make a complaint."
+    },
+    {
+      "id": "szlak-b1-19-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "These headphones don't work. I'd like a ___, please. I don't want a new pair, just my money back.",
+      "options": [
+        "refund",
+        "receipt",
+        "replacement",
+        "discount"
+      ],
+      "correct": 0,
+      "explanation": "Refund = zwrot pieniędzy. Replacement = wymiana na nowy, receipt = paragon."
+    },
+    {
+      "id": "szlak-b1-19-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "My parcel was supposed ___ on Monday, but it still isn't here.",
+      "options": [
+        "arriving",
+        "that it arrives",
+        "to arrive",
+        "arrive"
+      ],
+      "correct": 2,
+      "explanation": "„Miało dotrzeć” = was supposed to + forma podstawowa."
+    },
+    {
+      "id": "szlak-b1-19-04",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "Your friend is upset because she misunderstood your message. You want to explain politely. You say:",
+      "options": [
+        "Sorry, I didn't think so. I explain you.",
+        "Sorry, that's not what I meant. Let me explain.",
+        "It's not my problem what you think.",
+        "You never understand anything."
+      ],
+      "correct": 1,
+      "explanation": "„Nie to miałem na myśli” = That's not what I meant. Explain nie łączy się z samą osobą: explain it to you."
+    }
+  ]
+}

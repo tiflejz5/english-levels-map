@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-21",
+  "topic": "b1-funkcje-podtrzymywanie-rozmowy",
+  "level": "B1",
+  "title": "Przystanek: Podtrzymywanie rozmowy i emocje",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-21-01",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "A: I've just got back from Scotland.\nB: ___ How was the weather?",
+      "options": [
+        "Do you?",
+        "Are you?",
+        "Have you?",
+        "Did you?"
+      ],
+      "correct": 2,
+      "explanation": "Krótkie „naprawdę?” powtarza czasownik posiłkowy rozmówcy: I've got back → Have you?"
+    },
+    {
+      "id": "szlak-b1-21-02",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "A: My sister works on a ship.\nB: ___ That sounds exciting!",
+      "options": [
+        "Has she?",
+        "Is she?",
+        "Does she?",
+        "Do she?"
+      ],
+      "correct": 2,
+      "explanation": "Works to Present Simple, 3. osoba, więc Does she?"
+    },
+    {
+      "id": "szlak-b1-21-03",
+      "type": "multiple-choice",
+      "kind": "function",
+      "prompt": "A: I fell off my bike on the way to school.\nB: ___",
+      "options": [
+        "Really? Good for you!",
+        "That's great! What happened next?",
+        "Well done! How did you do it?",
+        "Oh no! Are you all right?"
+      ],
+      "correct": 3,
+      "explanation": "Na złą wiadomość reagujemy współczuciem i pytaniem. Good for you i Well done to gratulacje."
+    },
+    {
+      "id": "szlak-b1-21-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "Tom's parents were ___ when he finally called. They thought he'd had an accident.",
+      "options": [
+        "jealous",
+        "bored",
+        "disappointed",
+        "relieved"
+      ],
+      "correct": 3,
+      "explanation": "Relieved = czujący ulgę. Jealous = zazdrosny, disappointed = rozczarowany."
+    }
+  ]
+}

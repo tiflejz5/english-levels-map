@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "szlak-b1-13",
+  "topic": "b1-gramatyka-too-enough-so-such",
+  "level": "B1",
+  "title": "Przystanek: Too, enough, so, such",
+  "intro": "4 szybkie pytania. Zaliczenie od 3 dobrych odpowiedzi.",
+  "passage": null,
+  "passScore": 3,
+  "items": [
+    {
+      "id": "szlak-b1-13-01",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "This T-shirt is ___ small for me. Have you got a bigger one?",
+      "options": [
+        "such",
+        "too",
+        "too much",
+        "enough"
+      ],
+      "correct": 1,
+      "explanation": "Too + przymiotnik = za, zbyt. Too much łączy się z rzeczownikiem: too much sugar."
+    },
+    {
+      "id": "szlak-b1-13-02",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "My brother is only 15, so he isn't ___ to drive a car.",
+      "options": [
+        "enough old",
+        "old enough",
+        "such old",
+        "enough older"
+      ],
+      "correct": 1,
+      "explanation": "Enough stoi po przymiotniku: old enough."
+    },
+    {
+      "id": "szlak-b1-13-03",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "It was ___ exciting match that nobody left early.",
+      "options": [
+        "such",
+        "so",
+        "such an",
+        "so an"
+      ],
+      "correct": 2,
+      "explanation": "Such + a/an + przymiotnik + rzeczownik. So stoi przed samym przymiotnikiem: so exciting."
+    },
+    {
+      "id": "szlak-b1-13-04",
+      "type": "multiple-choice",
+      "kind": "form",
+      "prompt": "There was ___ noise in the café that we couldn't talk.",
+      "options": [
+        "so many",
+        "too much",
+        "such much",
+        "so much"
+      ],
+      "correct": 3,
+      "explanation": "„Tyle… że”: so much… that. Noise jest tu niepoliczalne, więc nie many. Po too much nie ma that."
+    }
+  ]
+}
