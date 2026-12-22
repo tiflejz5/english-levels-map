@@ -56,9 +56,20 @@ window.ELM = window.ELM || {};
     skroty: ["js/shortcuts.js"],
     swieto: ["js/celebrate.js"],
     pwa: ["js/pwa.js"],
+    plany: ["js/plan-logic.js", "js/plan-store.js", "js/plan-ui.js"], // wykonywane po kolei (PO_KOLEI)
     "tresc-c1-certyfikat": ["niezbednik/certyfikat-c1-tresc.js"]
   };
   ["a1", "a2", "b1", "b2", "c1", "c2"].forEach(function (l) { GRUPY["tresc-" + l] = ["niezbednik/tresci/" + l + ".js"]; });
+
+  /** Wyjątek od dowolnej kolejności: każdy z tych plików przy wczytaniu korzysta z poprzedniego. */
+  const PO_KOLEI = GRUPY.plany;
+
+  /**
+   * Plany są wyłączone, więc ich kodu nikt nie pobiera przy wejściu. Ta sama wartość co PLANS_ENABLED
+   * w js/plan-logic.js (pilnuje tego npm test); o trybie demo rozstrzyga plan-logic.js (tylko localhost).
+   */
+  const PLANY = false;
+  function withPlans() { return PLANY || (!!D && /[?&]plany=demo(&|$)/.test(location.search)); }
 
   /** Pliki grup bez powtórzeń. „egzamin:<id>” = dane egzaminu z rejestru. */
   function filesOf(groups) {
@@ -239,8 +250,9 @@ window.ELM = window.ELM || {};
   const OSOBISTE = ["today", "powtorki", "journal", "fiszki", "stats", "notes", "leveltest", "szlak"];
 
   function planOf(where, hasProfile) {
-    if (!hasProfile && OSOBISTE.indexOf(where.view) !== -1) return [];
-    return PLAN[where.view](where.route || {}, hasProfile);
+    const extra = withPlans() ? ["plany"] : []; // przed rysowaniem: ELM.planUI.gate() w js/render.js
+    if (!hasProfile && OSOBISTE.indexOf(where.view) !== -1) return extra;
+    return PLAN[where.view](where.route || {}, hasProfile).concat(extra);
   }
 
   function plan(hash, hasProfile) { return planOf(rozpoznaj(przekieruj(hash) || hash), hasProfile); }
@@ -265,6 +277,7 @@ window.ELM = window.ELM || {};
     loading[src] = new Promise(function (resolve, reject) {
       const s = D.createElement("script");
       s.src = src;
+      if (PO_KOLEI.indexOf(src.replace(/\?.*$/, "")) !== -1) s.async = false; // pobierane równolegle, wykonywane po kolei
       s.onload = function () { done[src.replace(/\?.*$/, "")] = true; resolve(); };
       s.onerror = function () { delete loading[src]; s.remove(); reject(new Error("Nie udało się wczytać " + src)); };
       D.head.appendChild(s);
@@ -309,7 +322,7 @@ window.ELM = window.ELM || {};
   }
 
   ELM.trasy = Object.assign({ rozpoznaj: rozpoznaj, przekieruj: przekieruj }, T);
-  ELM.pliki = { VERSION: VERSION, GRUPY: GRUPY, filesOf: filesOf, plan: plan, planOf: planOf, has: has, need: need, slot: slot, ahead: ahead, asset: asset, shellReady: shellReady };
+  ELM.pliki = { VERSION: VERSION, GRUPY: GRUPY, PLANY: PLANY, filesOf: filesOf, plan: plan, planOf: planOf, has: has, need: need, slot: slot, ahead: ahead, asset: asset, shellReady: shellReady };
   ELM.loadScript = loadScript;
   ELM.loadModule = loadModule; // moduł albo plik danych z tym samym ?v=… co skrypty startowe
 

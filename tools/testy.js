@@ -24,6 +24,7 @@ require(path.join(__dirname, "..", "js", "final-logic.js"));
 require(path.join(__dirname, "..", "js", "fiszki-logic.js"));
 require(path.join(__dirname, "..", "js", "fiszki-harmonogram.js"));
 require(path.join(__dirname, "..", "js", "szlak-logic.js"));
+require(path.join(__dirname, "..", "js", "plan-logic.js"));
 const L = global.ELM.learn;
 const X = global.ELM.exLogic;
 
@@ -2476,6 +2477,260 @@ console.log("\nFiszki: harmonogram i zapis (poprawka fix/fiszki-harmonogram)");
     assert.strictEqual(q.fresh.length, 5, "tylko nowe: 5 dodatkowych");
     assert.ok(q.fresh.every(function (id) { return !state[id]; }));
     assert.strictEqual(JSON.stringify(state), before, "buildQueue niczego nie zmienia");
+  });
+})();
+
+// =====================================================================
+// PLANY (js/plan-logic.js, js/plan-store.js) — dziś wyłączone
+// =====================================================================
+(function () {
+  const P = global.ELM.plan;
+  const fs = require("fs");
+  const vm = require("vm");
+  const D = P.DAY;
+  const T = Date.UTC(2027, 0, 1, 12);
+  const END = T + 30 * D;
+  const rec = function (o) { return Object.assign(P.emptyRecord(), { plan: "plus", status: "active", periodEnd: END }, o); };
+  const ev = function (type, at, o) { return Object.assign({ id: type + "@" + at, type: type, at: at, plan: "plus", periodEnd: at + 30 * D }, o); };
+  const canOn = function (f, o) { return P.can(f, Object.assign({ enabled: true, now: T }, o)); };
+  const OWN = ["notes", "words", "journal", "reviews", "dataExport"];
+  const BROKEN = [undefined, null, "", "x", 5, [], {}, { version: 2, plan: "plus", status: "active", periodEnd: END }, { version: 1, plan: "gold", status: "active", periodEnd: END },
+    { version: 1, plan: "plus", status: "super", periodEnd: END }, { version: 1, plan: "plus", status: "active" }, { version: 1, plan: "plus", status: "active", periodEnd: "2027-01-31" },
+    { version: 1, plan: "plus", status: "canceled", periodEnd: NaN }, { version: 1, plan: "plus", status: "past_due" }, { version: 1, plan: "free", status: "active", periodEnd: END }];
+
+  console.log("Plany: przełącznik");
+  test("PLANS_ENABLED jest wyłączony (nic nie sprzedajemy)", function () { assert.strictEqual(P.PLANS_ENABLED, false); });
+  test("js/trasy.js ma ten sam przełącznik, a przy wyłączonym żaden adres nie wczytuje kodu planów", function () {
+    const files = global.ELM.pliki;
+    assert.strictEqual(files.PLANY, P.PLANS_ENABLED);
+    ["", "#/dzis", "#/plany", "#/statystyki", "#/a1/test"].forEach(function (h) { assert.strictEqual(files.plan(h, true).indexOf("plany"), -1, h); });
+  });
+  test("wyłączony przełącznik: każda funkcja dostępna w każdym stanie, bez kontekstu i z uszkodzonym zapisem", function () {
+    const records = BROKEN.concat(P.STATUSES.map(function (s) { return rec({ status: s, pastDueSince: 1 }); }));
+    Object.keys(P.FEATURES).concat("nieznana", "constructor").forEach(function (f) {
+      assert.deepStrictEqual(P.can(f), { allowed: true, reason: "off", limit: null, used: 0 });
+      records.forEach(function (r) { assert.strictEqual(P.can(f, { record: r, now: END * 2, used: 99 }).allowed, true, f); });
+    });
+  });
+  test("tryb demo tylko na localhost i tylko z ?plany=demo", function () {
+    ["localhost", "127.0.0.1", "[::1]"].forEach(function (h) { assert.strictEqual(P.isDemo({ hostname: h, search: "?plany=demo" }), true); });
+    assert.strictEqual(P.isDemo({ hostname: "localhost", search: "?a=1&plany=demo" }), true);
+    [{ hostname: "example.github.io", search: "?plany=demo" }, { hostname: "localhost.example.com", search: "?plany=demo" }, { hostname: "", search: "?plany=demo" },
+      { hostname: "localhost", search: "" }, { hostname: "localhost", search: "?plany=demo2" }, { hostname: "localhost", search: "?xplany=demo" }, null].forEach(function (l) { assert.strictEqual(P.isDemo(l), false, JSON.stringify(l)); });
+  });
+
+  console.log("Plany: konfiguracja");
+  test("słownik: polskie nazwy, znane plany, limity tylko dla planów funkcji, ceny puste", function () {
+    Object.keys(P.FEATURES).forEach(function (k) {
+      const f = P.FEATURES[k];
+      assert.ok(f.name && f.plans.length, k);
+      f.plans.forEach(function (p) { assert.ok(P.PLAN_IDS.indexOf(p) !== -1, k); });
+      Object.keys(f.limit || {}).forEach(function (p) { assert.ok(f.plans.indexOf(p) !== -1 && f.limit[p] > 0, k); });
+    });
+    P.PLAN_IDS.forEach(function (p) { assert.strictEqual(P.PLANS[p].price, null, "cena " + p + " jest do ustalenia"); });
+  });
+  test("podział free / plus / teacher", function () {
+    const plus = rec(), teacher = rec({ plan: "teacher" });
+    ["lessons", "trail", "levelTest", "flashcards"].forEach(function (f) { assert.strictEqual(canOn(f).reason, "plan", f); });
+    ["finalTests", "fullStats", "sync"].forEach(function (f) {
+      assert.deepStrictEqual(canOn(f), { allowed: false, reason: "upgrade", limit: null, used: 0 });
+      assert.strictEqual(canOn(f, { record: plus }).allowed, true); assert.strictEqual(canOn(f, { record: teacher }).allowed, true);
+    });
+    ["classes", "assignments", "studentProgress"].forEach(function (f) {
+      assert.strictEqual(canOn(f, { record: plus }).allowed, false); assert.strictEqual(canOn(f, { record: teacher }).allowed, true);
+    });
+    assert.strictEqual(P.planFor("examSets"), "plus"); assert.strictEqual(P.planFor("classes"), "teacher"); assert.strictEqual(P.planFor("lessons"), "free"); assert.strictEqual(P.planFor("nie-ma"), null);
+  });
+  test("limit free: pierwszy zestaw tak, drugi nie, zaczęty zawsze; plus bez limitu", function () {
+    ["examSets", "examTrainers"].forEach(function (f) {
+      assert.deepStrictEqual(canOn(f, { used: 0 }), { allowed: true, reason: "free-limit", limit: 1, used: 0 });
+      assert.deepStrictEqual(canOn(f, { used: 1 }), { allowed: false, reason: "limit", limit: 1, used: 1 });
+      assert.deepStrictEqual(canOn(f, { used: 9, mine: true }), { allowed: true, reason: "mine", limit: 1, used: 9 });
+      assert.deepStrictEqual(canOn(f, { used: 9, record: rec() }), { allowed: true, reason: "plan", limit: null, used: 9 });
+    });
+    assert.strictEqual(canOn("examSets", { used: "abc" }).used, 0); assert.strictEqual(canOn("examSets", { used: -3 }).used, 0);
+  });
+  test("dane ucznia dostępne zawsze: każdy stan i uszkodzony zapis", function () {
+    OWN.forEach(function (f) {
+      BROKEN.concat(P.STATUSES.map(function (s) { return rec({ status: s, pastDueSince: 1 }); })).forEach(function (r) {
+        assert.deepStrictEqual(canOn(f, { record: r, now: END + 99 * D, used: 50 }), { allowed: true, reason: "own-data", limit: null, used: 50 });
+      });
+    });
+  });
+  test("rozpoczęta sesja trwa mimo wygaśnięcia planu; nieznana funkcja nie blokuje", function () {
+    assert.strictEqual(canOn("finalTests", { record: rec(), now: END + 7 * D }).allowed, false);
+    assert.strictEqual(canOn("finalTests", { record: rec({ status: "expired" }), now: END, inSession: true }).reason, "session");
+    assert.strictEqual(canOn("examSets", { used: 5, inSession: true }).allowed, true);
+    assert.strictEqual(canOn("toString").reason, "unknown"); assert.strictEqual(canOn("toString").allowed, true);
+  });
+
+  console.log("Plany: stany i granice dat");
+  const at = function (r, now) { const s = P.resolve(r, now); return [s.plan, s.status]; };
+  test("none i brak zapisu → free", function () {
+    assert.deepStrictEqual(P.resolve(P.emptyRecord(), T), { plan: "free", status: "none", until: null, paidPlan: null });
+    assert.deepStrictEqual(at(undefined, T), ["free", "none"]);
+  });
+  test("trial i canceled: działają do ostatniej milisekundy okresu, potem expired", function () {
+    ["trial", "canceled"].forEach(function (s) {
+      const r = rec({ status: s });
+      assert.deepStrictEqual(P.resolve(r, END - 1), { plan: "plus", status: s, until: END, paidPlan: "plus" });
+      assert.deepStrictEqual(P.resolve(r, END), { plan: "free", status: "expired", until: null, paidPlan: "plus" });
+    });
+  });
+  test("active: po terminie bez wiadomości o odnowieniu 7 dni karencji, potem expired", function () {
+    assert.deepStrictEqual(at(rec(), END - 1), ["plus", "active"]);
+    assert.deepStrictEqual(at(rec(), END), ["plus", "past_due"]);
+    assert.deepStrictEqual(at(rec(), END + 7 * D - 1), ["plus", "past_due"]);
+    assert.deepStrictEqual(at(rec(), END + 7 * D), ["free", "expired"]);
+  });
+  test("past_due: dokładnie 7 dni od zaległości, karencja nie skraca opłaconego okresu", function () {
+    const r = rec({ status: "past_due", pastDueSince: END + D });
+    assert.strictEqual(P.GRACE_DAYS, 7);
+    assert.deepStrictEqual(at(r, END + 8 * D - 1), ["plus", "past_due"]);
+    assert.deepStrictEqual(at(r, END + 8 * D), ["free", "expired"]);
+    assert.strictEqual(P.resolve(rec({ status: "past_due", pastDueSince: T }), T).until, END);
+  });
+  test("expired → free; zły czas → free", function () {
+    assert.deepStrictEqual(at(rec({ status: "expired" }), T), ["free", "expired"]);
+    [undefined, null, NaN, "2027-01-01", Infinity].forEach(function (n) { assert.strictEqual(P.resolve(rec(), n).plan, "free"); });
+  });
+  test("uszkodzony zapis → sanitize null i plan free", function () {
+    BROKEN.forEach(function (r) { assert.strictEqual(P.sanitize(r), null, JSON.stringify(r)); assert.strictEqual(P.resolve(r, T).plan, "free"); });
+    const ok = rec({ seen: ["a", 5], obce: 1 });
+    assert.deepStrictEqual(P.sanitize(ok).seen, ["a"]); assert.strictEqual("obce" in P.sanitize(ok), false);
+  });
+
+  console.log("Plany: przejścia");
+  test("tabela przejść: każde zdarzenie z każdego stanu", function () {
+    const from = {
+      none: P.emptyRecord(), trial: rec({ status: "trial", trial: true, trialUsed: true }), active: rec(), past_due: rec({ status: "past_due", pastDueSince: T - D }),
+      canceled: rec({ status: "canceled" }), expired: rec({ status: "expired" })
+    };
+    const table = {
+      trial_started:     { none: "trial", trial: "trial", active: "active", past_due: "past_due", canceled: "canceled", expired: "expired" },
+      payment_succeeded: { none: "active", trial: "active", active: "active", past_due: "active", canceled: "active", expired: "active" },
+      payment_failed:    { none: "none", trial: "past_due", active: "past_due", past_due: "past_due", canceled: "canceled", expired: "expired" },
+      cancel_requested:  { none: "none", trial: "canceled", active: "canceled", past_due: "canceled", canceled: "canceled", expired: "expired" },
+      resumed:           { none: "none", trial: "trial", active: "active", past_due: "past_due", canceled: "active", expired: "expired" },
+      period_expired:    { none: "none", trial: "expired", active: "expired", past_due: "expired", canceled: "expired", expired: "expired" },
+      nieznane:          { none: "none", trial: "trial", active: "active", past_due: "past_due", canceled: "canceled", expired: "expired" }
+    };
+    assert.deepStrictEqual(Object.keys(from), P.STATUSES);
+    Object.keys(table).forEach(function (type) {
+      P.STATUSES.forEach(function (s) {
+        const before = JSON.stringify(from[s]);
+        const r = P.next(from[s], ev(type, T));
+        assert.strictEqual(r.status, table[type][s], type + " z " + s);
+        assert.ok(P.sanitize(r), "wynik jest poprawnym zapisem: " + type + " z " + s);
+        assert.strictEqual(JSON.stringify(from[s]), before, "wejście bez zmian");
+      });
+    });
+  });
+  test("kolejna nieudana płatność nie zaczyna karencji od nowa, wpłata ją kończy", function () {
+    let r = P.next(rec(), ev("payment_failed", END));
+    r = P.next(r, ev("payment_failed", END + 3 * D));
+    assert.strictEqual(r.pastDueSince, END);
+    r = P.next(r, ev("payment_succeeded", END + 4 * D));
+    assert.strictEqual(r.pastDueSince, null); assert.deepStrictEqual(at(r, END + 20 * D), ["plus", "active"]);
+  });
+  test("rezygnacja: działa do końca okresu; wznowić można tylko przed końcem; próbny wraca do próbnego", function () {
+    const c = P.next(rec(), ev("cancel_requested", T));
+    assert.strictEqual(c.periodEnd, END); assert.deepStrictEqual(at(c, END - 1), ["plus", "canceled"]);
+    assert.strictEqual(P.next(c, ev("resumed", END - 1)).status, "active"); assert.strictEqual(P.next(c, ev("resumed", END)).status, "canceled");
+    const t = P.next(P.emptyRecord(), ev("trial_started", T));
+    assert.strictEqual(P.next(P.next(t, ev("cancel_requested", T + 1)), ev("resumed", T + 2)).status, "trial");
+  });
+  test("rezygnacja w karencji kończy plan od razu (nie ma opłaconego okresu)", function () {
+    const r = P.next(P.next(rec(), ev("payment_failed", END)), ev("cancel_requested", END + D));
+    assert.deepStrictEqual(at(r, END + D), ["free", "expired"]);
+  });
+  test("powtórzone zdarzenie niczego nie zmienia; drugi okres próbny niemożliwy", function () {
+    const e = ev("payment_succeeded", T);
+    const r = P.next(P.emptyRecord(), e);
+    assert.deepStrictEqual(P.next(r, e), r);
+    assert.deepStrictEqual(P.next(P.next(r, ev("cancel_requested", T + 5)), e).status, "canceled");
+    const used = Object.assign(P.emptyRecord(), { trialUsed: true });
+    assert.strictEqual(P.next(used, ev("trial_started", T)).status, "none");
+  });
+  test("spóźnione zdarzenia: stara porażka ignorowana, stara wpłata przedłuża okres, ale nie cofa rezygnacji", function () {
+    const paid = P.next(P.emptyRecord(), ev("payment_succeeded", T));
+    assert.strictEqual(P.next(paid, ev("payment_failed", T - D)).status, "active");
+    const c = P.next(paid, ev("cancel_requested", T + 10));
+    const late = P.next(c, ev("payment_succeeded", T + 5, { periodEnd: END + 30 * D }));
+    assert.strictEqual(late.status, "canceled"); assert.strictEqual(late.periodEnd, END + 30 * D); assert.strictEqual(late.lastEventAt, T + 10);
+  });
+  test("zdarzenia bez id, czasu, okresu albo planu są odrzucane", function () {
+    const none = P.emptyRecord();
+    [null, {}, ev("payment_succeeded", T, { id: "" }), ev("payment_succeeded", NaN), ev("payment_succeeded", T, { periodEnd: T }), ev("payment_succeeded", T, { periodEnd: null }),
+      ev("payment_succeeded", T, { plan: "free" }), ev("payment_succeeded", T, { plan: "gold" })].forEach(function (e) { assert.deepStrictEqual(P.next(none, e), none); });
+  });
+
+  console.log("Plany: adresy");
+  test("featureOf: zestawy, trenerzy i testy końcowe tak; strony, listy, lekcje i powtórki nie", function () {
+    const R = { exams: [{ id: "e8", setIds: ["e8-1"] }, { id: "certyfikat-c1", existing: true, setIds: ["uoe-1"] }] };
+    const f = function (s) { return P.featureOf(s, R); };
+    assert.deepStrictEqual(f({ view: "exam", toolRoute: { examId: "e8", kind: "set", id: "e8-1" } }), { feature: "examSets", exam: "e8", item: "e8-1" });
+    assert.deepStrictEqual(f({ view: "exercises", toolRoute: { kind: "set", id: "e8-1" } }), { feature: "examSets", exam: "e8", item: "e8-1" });
+    assert.deepStrictEqual(f({ view: "exam", toolRoute: { examId: "e8", kind: "writing", task: "a" } }), { feature: "examTrainers", exam: "e8", item: "a" });
+    assert.deepStrictEqual(f({ view: "c1", c1Route: { kind: "speaking" } }), { feature: "examTrainers", exam: "certyfikat-c1", item: "speaking" });
+    assert.deepStrictEqual(f({ view: "c1", c1Route: { kind: "exercise", id: "uoe-1" } }), { feature: "examSets", exam: "certyfikat-c1", item: "uoe-1" });
+    assert.deepStrictEqual(f({ view: "exercises", toolRoute: { kind: "final", id: "A1" } }), { feature: "finalTests", exam: null, item: "A1" });
+    [{ view: "exam", toolRoute: { examId: "e8", kind: "exercises" } }, { view: "exam", toolRoute: { examId: "e8", kind: "page", id: "przeglad" } }, { view: "exam", toolRoute: { examId: "e8", kind: "writing", task: null } },
+      { view: "exercises", toolRoute: { kind: "set", id: "a1-temat" } }, { view: "exercises", toolRoute: { kind: "weak", id: "" } }, { view: "exercises", toolRoute: null },
+      { view: "journal" }, { view: "notes" }, { view: "powtorki" }, { view: "fiszki" }, { view: "level" }, { view: "page" }, { view: "home" }, { view: "stats" }, { view: "pisanie" }].forEach(function (s) { assert.strictEqual(f(s), null, JSON.stringify(s)); });
+    assert.strictEqual(P.featureOf({ view: "exercises", toolRoute: { kind: "set", id: "x" } }, null), null);
+  });
+
+  console.log("Plany: zapis na urządzeniu");
+  /** plan-store.js w osobnym kontekście, z podrobionym adresem i localStorage. */
+  function loadStore(loc, data) {
+    const calls = [];
+    const win = {
+      location: loc,
+      localStorage: {
+        getItem: function (k) { calls.push(k); return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+        setItem: function (k, v) { calls.push(k); data[k] = String(v); },
+        removeItem: function (k) { calls.push(k); delete data[k]; }
+      }
+    };
+    const ctx = vm.createContext({ window: win });
+    ["plan-logic.js", "plan-store.js"].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"), ctx); });
+    return { S: win.ELM.planStore, calls: calls };
+  }
+  const DEMO = { hostname: "localhost", search: "?plany=demo" };
+  test("zwykła strona: plany wyłączone, wszystko dostępne, localStorage nietknięty", function () {
+    [{ hostname: "example.github.io", search: "" }, { hostname: "example.github.io", search: "?plany=demo" }, { hostname: "localhost", search: "" }].forEach(function (loc) {
+      const x = loadStore(loc, { elm_plan_v1: "{uszkodzone" });
+      assert.strictEqual(x.S.enabled, false);
+      Object.keys(P.FEATURES).forEach(function (f) { assert.strictEqual(x.S.can(f, { used: 99 }).allowed, true); });
+      x.S.record(); x.S.status(); x.S.refresh(); x.S.resetDemo();
+      assert.deepStrictEqual(x.calls, []); assert.ok(!x.S.provider.fake);
+    });
+  });
+  test("uszkodzony zapis: free, kopia oryginału, dane ucznia bez zmian", function () {
+    ["{uszkodzone", "null", '{"version":1,"plan":"plus","status":"active"}'].forEach(function (raw) {
+      const data = { elm_plan_demo_v1: raw, elm_profiles_v1: "PROFILE", "elm.p1.fiszki": "FISZKI", elm_c1_v1: "C1" };
+      const x = loadStore(DEMO, data);
+      assert.strictEqual(x.S.status().plan, "free");
+      assert.strictEqual(data.elm_plan_demo_v1_corrupt_backup, raw);
+      assert.strictEqual(x.S.can("journal").allowed, true); assert.strictEqual(x.S.can("finalTests").allowed, false);
+      assert.deepStrictEqual([data.elm_profiles_v1, data["elm.p1.fiszki"], data.elm_c1_v1], ["PROFILE", "FISZKI", "C1"]);
+      assert.ok(x.calls.every(function (k) { return k.indexOf("elm_plan_demo_v1") === 0; }), x.calls.join());
+    });
+  });
+  test("dostawca udawany: interfejs, zakup, zapis i odczyt; niedostępna pamięć nie wywraca aplikacji", function () {
+    const data = {};
+    const x = loadStore(DEMO, data);
+    ["getStatus", "startCheckout", "openPortal"].forEach(function (m) { assert.strictEqual(typeof x.S.provider[m], "function"); });
+    x.S.provider.startCheckout({ plan: "plus" });
+    assert.strictEqual(x.S.status().plan, "plus");
+    assert.strictEqual(loadStore(DEMO, data).S.status().status, "active", "po odświeżeniu");
+    x.S.shiftClock(38); assert.strictEqual(x.S.status().status, "expired");
+    x.S.resetDemo(); assert.strictEqual(x.S.status().status, "none"); assert.deepStrictEqual(Object.keys(data), []);
+    const win = { location: DEMO, get localStorage() { throw new Error("zablokowane"); } };
+    const ctx = vm.createContext({ window: win });
+    ["plan-logic.js", "plan-store.js"].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"), ctx); });
+    assert.strictEqual(win.ELM.planStore.status().plan, "free");
   });
 })();
 

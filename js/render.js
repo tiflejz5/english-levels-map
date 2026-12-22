@@ -218,6 +218,7 @@ window.ELM = window.ELM || {};
     // Tryb gościa (spec v7 14, P1): treści publiczne działają bez profilu, a akcje zapisujące proszą o profil
     // (ELM.profiles.requireProfile). Strony osobiste bez profilu pokazują kartę powitalną pod tym samym adresem.
     if (!app().hasProfiles() && PERSONAL_VIEWS.indexOf(ELM.state.view) !== -1) return ELM.profiles.renderWelcome({ personal: true });
+    if (ELM.planUI && ELM.planUI.gate()) return; // plany (dziś wyłączone: js/plan-logic.js)
     // Strona główna, zakładka „Certyfikat C1” albo podstrona zamiast listy
     if (ELM.state.view === "home") return ELM.niezbednik.renderHome();
     if (ELM.state.view === "c1") return ELM.c1.render(ELM.state.c1Route);

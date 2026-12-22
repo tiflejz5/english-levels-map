@@ -262,6 +262,8 @@ window.ELM = window.ELM || {};
       });
     }
 
+    if (ELM.planUI) ELM.planUI.menuItem(parts, close); // „Mój plan” (dziś wyłączone: js/plan-logic.js)
+
     // Sekcja „Dane”
     parts.push(el("div", { class: "menu-sep", role: "separator" }));
     parts.push(el("p", { class: "menu-title", text: "Dane" }));

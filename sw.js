@@ -58,7 +58,7 @@ async function install() {
   await cache.put(PAGE, page);
 
   if (self.navigator.connection && self.navigator.connection.saveData) return;
-  const code = [];
+  const code = [versioned("css/plan.css")]; // styl grupy „plany” (js/plan-ui.js dołącza go po włączeniu planów)
   const groups = self.ELM.pliki.GRUPY;
   Object.keys(groups).forEach(function (g) { if (!/^tresc-/.test(g)) groups[g].forEach(function (f) { code.push(versioned(f)); }); });
   // Treści otwierane w poprzedniej wersji: pobieramy ich nowe kopie, żeby po aktualizacji nadal działały bez internetu

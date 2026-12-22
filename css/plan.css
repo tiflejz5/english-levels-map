@@ -1,0 +1,55 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
+/* plan.css — ekrany planów (js/plan-ui.js). Plik dołącza się tylko przy włączonych planach; tokeny z css/style.css. */
+
+.plan-demo-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+.plan-demo-note .icon { flex-shrink: 0; }
+
+/* Porównanie planów */
+.plan-table { width: 100%; margin-bottom: var(--space-5); border-collapse: collapse; font-size: var(--fs-sm-plus); }
+.plan-table th, .plan-table td { padding: var(--space-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.plan-table tbody th { width: 40%; padding-left: 0; font-weight: 500; }
+.plan-table thead th { border-bottom-color: var(--line-control); }
+.plan-name { display: block; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; }
+.plan-price, .plan-current, .plan-soon { display: block; font-size: var(--fs-xs-plus); font-weight: 400; color: var(--ink-muted); }
+.plan-current { font-weight: 600; color: var(--accent); }
+.plan-yes { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 500; }
+.plan-yes .icon { color: var(--success); }
+.plan-no { color: var(--ink-muted); }
+.plan-table .plan-group { padding-top: var(--space-5); font-weight: 600; }
+
+/* Pytania */
+.plan-faq { max-width: var(--w-text); margin-top: var(--space-7); }
+.plan-faq h3 { margin: var(--space-5) 0 var(--space-1); font-size: var(--fs-md); font-weight: 600; }
+.plan-faq p { max-width: var(--measure); color: var(--ink-muted); }
+
+/* Karta „To część planu Plus” i „Mój plan” */
+.plan-card, .plan-status { max-width: var(--w-text); }
+.plan-inside-title { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-md); font-weight: 600; }
+.plan-inside { margin: 0 0 var(--space-5); padding-left: 1.25em; }
+.plan-inside li + li { margin-top: var(--space-1); }
+.plan-card .tool-actions, .plan-status .tool-actions { margin: var(--space-5) 0 var(--space-4); }
+.plan-status .tool-note:empty { display: none; }
+.plan-demo { max-width: var(--w-text); padding-top: var(--space-5); border-top: 1px dashed var(--line-control); }
+.plan-demo .tool-note { margin: var(--space-1) 0 var(--space-4); }
+
+/* Telefon: nazwa funkcji nad trzema kolumnami */
+@media (max-width: 640px) {
+  .plan-table, .plan-table thead, .plan-table tbody { display: block; }
+  .plan-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .plan-table th, .plan-table td { padding: var(--space-2) var(--space-2) var(--space-3) 0; border-bottom: 0; }
+  .plan-table tbody th { grid-column: 1 / -1; width: auto; padding-bottom: 0; }
+  .plan-table .plan-corner { display: none; }
+  .plan-card, .plan-status { padding: var(--space-5) var(--space-4); }
+  .plan-card .btn, .plan-status .btn { white-space: normal; }
+}
