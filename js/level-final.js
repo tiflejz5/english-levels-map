@@ -175,6 +175,7 @@ window.ELM = window.ELM || {};
     const percent = set.passPercent || PASS;
     const passed = F().isPassed(s.score, s.total, percent);
     const saved = pd().saveFinalResult(level, { score: s.score, total: s.total, passed: passed });
+    ELM.motywacja.sync(); // stempel krainy w paszporcie
     return {
       passed: passed, saved: saved, percent: percent, needed: pointsNeeded(s.total, percent),
       breakdown: F().breakdown(run.items.map(function (p) { return { item: p.item, res: p.res }; }), categoryOf)
@@ -215,7 +216,9 @@ window.ELM = window.ELM || {};
     const weak = fin.breakdown.topics.slice(0, 6);
     const names = weak.slice(0, 3).map(function (t) { const i = topicInfo(t.topic); return i ? i.title : t.topic; });
     const sets = el("p", { class: "tool-note lf-sets", hidden: true });
+    const capsule = passed && ELM.motywacja.stanKapsuly(level) === "ready";
     const actions = el("div", { class: "tool-actions" }, [
+      capsule ? el("a", { class: "btn btn-primary", href: ELM.motywacja.HASH + "/kapsula/" + level.toLowerCase() }, "Otwórz kapsułę czasu") : null,
       el("button", { type: "button", class: "btn " + (passed ? "btn-secondary" : "btn-primary"), "data-fk": "again", onclick: function () { start(level, set); } }, ELM.ui.withIcon("rotate-ccw", "Zrób test jeszcze raz")),
       el("a", { class: "btn btn-secondary", href: levelHash(level) }, "Wróć do poziomu " + level),
       passed ? el("a", { class: "btn btn-link", href: "#/dzis" }, ELM.ui.withIcon("arrow-right", "Zobacz Szlak")) : null

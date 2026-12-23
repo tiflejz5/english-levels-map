@@ -213,6 +213,7 @@ window.ELM = window.ELM || {};
   //   stare adresy #/fiszki…, #/bledy[/powtorki] przekierowuje ELM.trasy.przekieruj
   //   "#/cwiczenia/zestaw|mix/<id>", "#/cwiczenia/sesja" → sesja zadań (js/exercise-engine.js)
   //   "#/laboratorium-czasow[/…]" → Laboratorium czasów (js/tense-lab.js)
+  //   "#/paszport[/pocztowki | /kapsula/<a1…c2>]" → Paszport wędrowca (js/paszport.js)
   //   "#/statystyki"      → Statystyki (js/stats-page.js)
   //   "#/notatki"         → Moje notatki (js/notes.js)
   //   "#/pisanie[/…]"     → Pisanie: wzorce z komentarzami (js/pisanie.js)
@@ -489,7 +490,7 @@ window.ELM = window.ELM || {};
   /** Bieżąca kraina (js/today.js), plakietka powtórek i pieczątki testów w lewym panelu. */
   function loadPanel() {
     const groups = hasProfiles() ? ["dzis", "profil"] : ["dzis"];
-    ELM.pliki.need(groups).then(function () { ELM.render.renderSidebar(); }, function (e) { console.warn(e.message); });
+    ELM.pliki.need(groups).then(function () { ELM.render.renderSidebar(); if (hasProfiles()) ELM.motywacja.check(); }, function (e) { console.warn(e.message); });
   }
 
   /** Lupa, „/” i Ctrl + K, zanim wczyta się js/search.js (potem obsługuje je sam). */
@@ -514,6 +515,7 @@ window.ELM = window.ELM || {};
   function refreshLearning() {
     ELM.render.renderToolsNav();
     if (ELM.day) ELM.day.check();
+    if (ELM.pliki.has("profil")) ELM.motywacja.check(); // stemple i wyprawa
   }
 
   /** Odświeża liczniki i paski postępu bez przerysowania treści (fokus zostaje). */
@@ -573,6 +575,7 @@ window.ELM = window.ELM || {};
     if (ELM.celebrate) ELM.celebrate.check(); // kamienie milowe „Umiem” i poziomów
     refreshProgress();
     if (ELM.day) ELM.day.check(); // „Umiem” może zaliczyć przystanek z planu dnia
+    if (ELM.pliki.has("profil")) ELM.motywacja.check();
   }
 
   // =====================================================================
@@ -667,7 +670,7 @@ window.ELM = window.ELM || {};
     if (ELM.celebrate) ELM.celebrate.baseline();
     if (!state.content) return;
     renderAll();
-    if (hasProfiles() && !ELM.pliki.has("profil")) loadPanel();
+    if (hasProfiles()) loadPanel(); // panel i jednorazowe stemple za dotychczasową naukę
   }
 
   /** Liczba zaznaczonych „Umiem” w profilu (tylko istniejące, niepuste punkty). */

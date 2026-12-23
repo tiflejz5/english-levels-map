@@ -38,7 +38,8 @@ window.ELM = window.ELM || {};
     sesja: ["js/sesja.js"],
     profil: ["js/fiszki-harmonogram.js", "js/fiszki-logic.js", "js/fiszki-store.js", "dane/fiszki/fiszki-indeks.js", "js/fiszki.js",
       "js/szlak-logic.js", "js/szlak-store.js", "szlak/szlak-dane.js", "js/szlak.js", "js/reviews.js", "js/powtorki.js", "js/day-logic.js", "js/day.js",
-      "js/final-logic.js", "js/level-final.js", "js/paszport-logic.js", "js/paszport-store.js"],
+      "js/final-logic.js", "js/level-final.js", "js/paszport-logic.js", "js/paszport-store.js", "js/motywacja.js", "js/dzwiek.js", "css/paszport.css"],
+    paszport: ["js/paszport.js"],
     kroki: ["css/lekcja.css", "js/lekcja-logic.js", "js/lekcja.js"], // lekcja w krokach: #/szlak/<przystanek>
     dziennik: ["js/journal.js"],
     silnik: ["js/exercise-logic.js", "js/exercise-engine.js", "js/journal.js", "js/sesja.js"],
@@ -155,6 +156,13 @@ window.ELM = window.ELM || {};
       return /^[abc][12]-\d+$/.test(m[1] || "") ? { kind: "lesson", id: m[1] } : { kind: "trail", open: m[1] || null };
     },
 
+    /** Paszport wędrowca: stemple, pocztówki, kapsuła czasu krainy. */
+    paszport: function (hash) {
+      const m = /^#\/paszport(?:\/(pocztowki|kapsula\/([abcABC][12])))?\/?$/.exec(hash || "");
+      if (!m) return null;
+      return m[2] ? { kind: "capsule", level: m[2].toUpperCase() } : { kind: m[1] ? "postcards" : "stamps" };
+    },
+
     pisanie: function (hash) {
       const m = /^#\/pisanie(?:\/(.*))?$/.exec(hash || "");
       if (!m) return null;
@@ -206,7 +214,7 @@ window.ELM = window.ELM || {};
 
   // Kolejność ma znaczenie: pierwsza pasująca trasa wygrywa (egzaminy z rejestru i podstrony sprawdzamy na końcu)
   const TRASY = [["leveltest", T.test], ["start", T.start], ["today", T.dzis], ["powtorki", T.powtorki], ["journal", T.dziennik], ["exercises", T.cwiczenia],
-    ["lab", T.lab], ["stats", T.statystyki], ["notes", T.notatki], ["fiszki", T.fiszki], ["legal", T.prawne], ["szlak", T.szlak],
+    ["lab", T.lab], ["stats", T.statystyki], ["notes", T.notatki], ["fiszki", T.fiszki], ["legal", T.prawne], ["szlak", T.szlak], ["paszport", T.paszport],
     ["pisanie", T.pisanie], ["c1", T.c1], ["zadanie", T.zadanie], ["nauczyciel", T.nauczyciel], ["lekcja", T.lekcja]];
 
   function rozpoznaj(hash) {
@@ -253,6 +261,7 @@ window.ELM = window.ELM || {};
     stats: function () { return ["profil", "silnik", "statystyki"]; },
     notes: function () { return ["notatki"]; },
     szlak: function (r) { return r.kind === "lesson" ? ["profil", "silnik", "kroki", "nagrody", "tresc-" + r.id.slice(0, 2)] : ["profil"]; },
+    paszport: function () { return ["profil", "paszport", "nagrody"]; },
     legal: function () { return ["prawne"]; },
     pisanie: function () { return ["pisanie", "profil", "talie", "tresc-c1-certyfikat"]; },
     zadanie: function () { return ["zadania", "silnik", "profil"]; },
@@ -279,7 +288,7 @@ window.ELM = window.ELM || {};
   };
 
   /** Widoki, które bez profilu pokazują kartę powitalną (js/profiles.js) — jak PERSONAL_VIEWS w js/render.js. */
-  const OSOBISTE = ["today", "powtorki", "journal", "fiszki", "stats", "notes", "leveltest", "szlak"];
+  const OSOBISTE = ["today", "powtorki", "journal", "fiszki", "stats", "notes", "leveltest", "szlak", "paszport"];
 
   function planOf(where, hasProfile) {
     const extra = withPlans() ? ["plany"] : []; // przed rysowaniem: ELM.planUI.gate() w js/render.js

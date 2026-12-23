@@ -108,9 +108,10 @@ window.ELM = window.ELM || {};
       const p = document.createElement("div");
       p.className = "ses-steps"; p.setAttribute("role", "progressbar"); p.setAttribute("aria-label", "Postęp sesji"); p.setAttribute("aria-valuemin", "0");
       bar.appendChild(x); bar.appendChild(p);
+      if (ELM.dzwiek && ELM.app.getActiveProfile()) bar.appendChild(ELM.dzwiek.przelacznik("ses-sound"));
       view.parentNode.insertBefore(bar, view);
     }
-    const p = bar.lastChild, c = counts();
+    const p = bar.querySelector(".ses-steps"), c = counts();
     p.hidden = !c || c.total < 1;
     if (p.hidden) return;
     const n = Math.min(c.total, 12); // długa sesja: 12 odcinków, każdy to kilka zadań

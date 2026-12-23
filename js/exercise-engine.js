@@ -376,6 +376,7 @@ window.ELM = window.ELM || {};
     card.classList.remove("is-pop", "is-shake");
     void card.offsetWidth;
     card.classList.add(ok ? "is-pop" : "is-shake");
+    if (ok && ELM.dzwiek) ELM.dzwiek.dobrze();
   }
 
   let focusTimer = null;

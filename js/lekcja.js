@@ -108,10 +108,12 @@ window.ELM = window.ELM || {};
     cur.state = L().answer(cur.state, res);
     if (!before && L().checksDone(cur.state)) {
       const r = L().result(cur.state), n = cur.info.node, ST = ELM.szlakStore;
+      ELM.motywacja.sync(); // stemple sprzed tego wyniku
       const trailBefore = ELM.szlak.trailNow();
       if (r.mode === "quiz") ST.recordQuiz(n.id, r.score);
       else if (r.mode === "set") pd().saveSetScore(n.stop.set, r.score, r.total);
       else if (r.passed) ST.recordSelf(n.id);
+      ELM.motywacja.sync(); // stempel zapisany, zanim ruszy animacja
       if (r.passed) cur.state.reward = ELM.nagrodyLogic.rozpoznaj(trailBefore, ELM.szlak.trailNow(), n.id);
     }
     save();

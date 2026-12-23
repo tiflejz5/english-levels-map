@@ -98,6 +98,12 @@ window.ELM = window.ELM || {};
   // KRAINA: okno na cały ekran
   // =====================================================================
 
+  /** Pocztówka krainy w formacie pocztowka(). date: dzień na pocztówce. */
+  function pocztowkaKrainy(level, date) {
+    return { level: level, title: ELM.ui.LANDS[level].name + " za mną", date: date, file: "pocztowka-" + level.toLowerCase() + ".png",
+      groups: ["tresc-" + level.toLowerCase()], lines: function () { return NL().zdaniaKrainy(ELM.SZLAK, level, ELM.NIEZBEDNIK.pages, 3); } };
+  }
+
   let open = null;
   function closeLand() { if (open) open.close(); }
 
@@ -110,7 +116,7 @@ window.ELM = window.ELM || {};
     const save = el("button", { type: "button", class: "btn btn-secondary", onclick: function () {
       save.disabled = true;
       status.textContent = "";
-      postcard(o, name.checked && profile ? profile.name : "").then(function () { status.textContent = "Pocztówka zapisana."; }, function (e) {
+      pocztowka(pocztowkaKrainy(level, ELM.learn.today()), name.checked && profile ? profile.name : "").then(function () { status.textContent = "Pocztówka zapisana."; }, function (e) {
         console.warn(e);
         status.textContent = "Nie udało się zapisać pocztówki. Spróbuj jeszcze raz.";
       }).then(function () { save.disabled = false; });
@@ -179,15 +185,15 @@ window.ELM = window.ELM || {};
     }).finally(function () { probe.remove(); });
   }
 
-  function dateText() { return new Date(ELM.learn.today() + "T12:00:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }); }
+  function dateText(day) { return new Date(day + "T12:00:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }); }
 
   function draw(o, name) {
     const W = 1080, H = 1350, SCENE = 640, X = 80;
-    const level = o.reward.level;
+    const level = o.level;
     const root = getComputedStyle(document.documentElement);
     const display = root.getPropertyValue("--font-display"), text = root.getPropertyValue("--font");
     const fonts = document.fonts ? Promise.all(["700 100px " + display, "600 44px " + text, "400 34px " + text].map(function (f) { return document.fonts.load(f, "Wzgórza ąęł"); })).catch(function () { }) : Promise.resolve();
-    const content = ELM.pliki.need("tresc-" + level.toLowerCase()).catch(function () { });
+    const content = ELM.pliki.need(o.groups).catch(function () { });
     return Promise.all([sceneImage(level, W, SCENE), fonts, content]).then(function (r) {
       const c = r[0].colors;
       const canvas = el("canvas", { width: W, height: H });
@@ -199,22 +205,23 @@ window.ELM = window.ELM || {};
       g.fillStyle = c["--lvl-tint"];
       g.fillRect(0, 0, W, H);
       g.drawImage(r[0].img, 0, 0, W, SCENE);
-      line("700 112px " + display, c["--lvl-text"], o.reward.land + " za mną", SCENE + 136);
-      line("400 34px " + text, c["--ink"], [name, "poziom " + level, dateText()].filter(Boolean).join(" · "), SCENE + 200);
-      NL().zdaniaKrainy(ELM.SZLAK, level, ELM.NIEZBEDNIK.pages, 3).forEach(function (s, i) { line("600 44px " + text, c["--ink"], s, SCENE + 310 + i * 76); });
+      line("700 112px " + display, c["--lvl-text"], o.title, SCENE + 136);
+      line("400 34px " + text, c["--ink"], [name, "poziom " + level, dateText(o.date)].filter(Boolean).join(" · "), SCENE + 200);
+      o.lines().forEach(function (s, i) { line("600 44px " + text, c["--ink"], s, SCENE + 310 + i * 76); });
       line("700 36px " + display, c["--lvl-text"], "English Levels Map", H - 112);
       line("400 30px " + text, c["--ink-muted"], ADDRESS, H - 66);
       return canvas;
     });
   }
 
-  function postcard(o, name) {
+  /** Zapisuje pocztówkę. o: { level, title, date, file, groups: grupy z treścią, lines() → do 3 zdań }; name: podpis albo "". */
+  function pocztowka(o, name) {
     return draw(o, name).then(function (canvas) {
       return new Promise(function (resolve, reject) {
         canvas.toBlob(function (blob) {
           if (!blob) { reject(new Error("Pusty obraz pocztówki.")); return; }
           const url = URL.createObjectURL(blob);
-          const a = el("a", { href: url, download: "pocztowka-" + o.reward.level.toLowerCase() + ".png" });
+          const a = el("a", { href: url, download: o.file });
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -229,6 +236,7 @@ window.ELM = window.ELM || {};
 
   function ekran(o) {
     const size = o.reward.size, big = size !== "stop";
+    if (o.fresh) ELM.dzwiek[big ? "stempel" : "zamalowanie"]();
     // .ex-result: silnik ustawia tu fokus na przycisku „Dalej”
     const box = el("section", { class: "ex-result ng ng-" + (big ? "unit" : "stop") + " lvl-" + o.reward.level }, big ? unitScreen(o) : stopScreen(o));
     if (size === "land" && o.fresh) {
@@ -242,5 +250,5 @@ window.ELM = window.ELM || {};
     return skippable(box, o.fresh);
   }
 
-  ELM.nagrody = { ekran: ekran };
+  ELM.nagrody = { ekran: ekran, pocztowka: pocztowka, pocztowkaKrainy: pocztowkaKrainy, dateText: dateText };
 })(window.ELM);

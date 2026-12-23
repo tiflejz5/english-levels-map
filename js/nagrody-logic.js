@@ -9,6 +9,7 @@
  *   zdanieZQuizu(items)                pierwsze pytanie z luką, uzupełnione dobrą odpowiedzią, albo ""
  *   czyWspolna(data, page)             czy kilka przystanków prowadzi do tej samej podstrony (np. a1/slownictwo)
  *   zdaniaKrainy(data, level, pages, n)   n zdań z różnych miejsc krainy (pocztówka)
+ *   zdaniaPrzystankow(data, ids, pages, n)   n zdań z podanych przystanków, w ich kolejności (pocztówka tygodnia)
  *
  * Nagroda wynika z zapisanego postępu, więc zamknięcie karty w trakcie animacji niczego nie gubi.
  */
@@ -97,5 +98,15 @@ window.ELM = window.ELM || {};
     return Array.from({ length: n }, function (x, i) { return all[Math.round(i * (all.length - 1) / Math.max(1, n - 1))]; });
   }
 
-  ELM.nagrodyLogic = { rozpoznaj: rozpoznaj, dobreOdpowiedzi: dobreOdpowiedzi, zdanie: zdanie, zdanieZQuizu: zdanieZQuizu, czyWspolna: czyWspolna, zdaniaKrainy: zdaniaKrainy };
+  function zdaniaPrzystankow(data, ids, pages, n) {
+    const page = {}, out = [];
+    data.levels.forEach(function (lv) { stopsOf(lv).forEach(function (s) { page[s.id] = s.page; }); });
+    ids.forEach(function (id) {
+      const z = page[id] ? zdanie(pages[page[id] + ".md"]) : "";
+      if (z && z.length <= 48 && out.length < n && out.indexOf(z) === -1) out.push(z);
+    });
+    return out;
+  }
+
+  ELM.nagrodyLogic = { zdaniaPrzystankow: zdaniaPrzystankow, rozpoznaj: rozpoznaj, dobreOdpowiedzi: dobreOdpowiedzi, zdanie: zdanie, zdanieZQuizu: zdanieZQuizu, czyWspolna: czyWspolna, zdaniaKrainy: zdaniaKrainy };
 })(window.ELM);

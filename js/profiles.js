@@ -245,6 +245,15 @@ window.ELM = window.ELM || {};
       });
     }
 
+    // Dźwięk (js/dzwiek.js) jest w grupie „profil”: przełącznik pojawia się, gdy jest wczytana
+    if (activeId && ELM.pliki.has("profil")) parts.push(el("button", {
+      type: "button", class: "menu-action menu-switch", role: "switch", "aria-checked": ELM.dzwiek.wlaczony() ? "true" : "false", "data-menu-item": "", "data-switch": "sound",
+      onclick: function () { ELM.dzwiek.ustaw(!ELM.dzwiek.wlaczony()); renderMenu(); focusInMenu('[data-switch="sound"]'); }
+    }, [
+      el("span", { class: "menu-switch-text" }, "Dźwięki w lekcjach i powtórkach"),
+      el("span", { class: "switch-track", "aria-hidden": "true" }, el("span", { class: "switch-thumb" }))
+    ]));
+
     // Sekcja „Moje”: strony wyjęte z lewego paska (adresy bez zmian)
     if (activeId) {
       parts.push(el("div", { class: "menu-sep", role: "separator" }));

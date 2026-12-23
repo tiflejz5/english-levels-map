@@ -449,6 +449,8 @@ window.ELM = window.ELM || {};
     // Ukończona sesja (≥ 5 pozycji) = dzień nauki w istniejącym mechanizmie serii
     if (session.done >= 5 && ELM.markActivity) ELM.markActivity();
     if (session.done && ELM.day) ELM.day.check(); // odhacza powtórki w planie dnia
+    // Do wyprawy tygodnia: 5 pozycji albo cała krótsza kolejka, raz na sesję (też po „Cofnij”)
+    if (!session.counted && (session.done >= 5 || (session.done && !session.current))) { session.counted = true; ELM.motywacja.policzSesje(); ELM.motywacja.check(); }
   }
 
   function cardIsTyped(card) {
@@ -489,6 +491,7 @@ window.ELM = window.ELM || {};
     saveState();
     session.grades[g]++;
     session.kinds[kindOfId(id)]++;
+    if ((g === "good" || g === "easy") && !/^ex:/.test(id)) ELM.dzwiek.dobrze(); // zadanie: dźwięk daje silnik
     if (g === "again") session.againById[id] = (session.againById[id] || 0) + 1;
     session.done++;
     const i = session.pool.indexOf(id);
