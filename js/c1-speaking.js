@@ -97,7 +97,7 @@ window.ELM = window.ELM || {};
 
     view.appendChild(c1().crumb(found.section.label));
     view.appendChild(el("h1", { class: "c1-title", text: "Trening Speaking" }));
-    view.appendChild(el("p", { class: "c1-lead", text: "Ćwicz na głos z timerem. Najlepiej z partnerem – albo nagraj się i odsłuchaj." }));
+    view.appendChild(el("p", { class: "c1-lead", text: "Ćwicz na głos z timerem. Najlepiej z partnerem albo nagraj się i odsłuchaj." }));
 
     view.appendChild(el("div", { class: "c1-speak-bar" }, [
       el("div", { class: "segmented", role: "tablist", "aria-label": "Część egzaminu" }, [["2", "Part 2"], ["3", "Part 3 + 4"]].map(function (p) {

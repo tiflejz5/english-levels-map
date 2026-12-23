@@ -143,9 +143,9 @@ async function main() {
       await page.click(".start-skip");
       await pick(page, level);
       await pick(page, "5 min");
-      await page.waitForFunction(function () { return !!document.querySelector(".ex-card .ex-option, .ex-intro, .fc-card, .fc-session") || /zestaw/.test(location.hash); });
+      await page.waitForFunction(function () { return !!document.querySelector(".ex-card .ex-option, .lk-card, .ex-intro, .fc-card, .fc-session") || /zestaw/.test(location.hash); });
       const h = await hash(page);
-      ok(/^#\/(cwiczenia\/(sesja|zestaw\/)|powtorki\/sesja)/.test(h), level + ": " + h);
+      ok(/^#\/(szlak\/[abc][12]-\d|cwiczenia\/(sesja|zestaw\/)|powtorki\/sesja)/.test(h), level + ": " + h);
       await page.waitForTimeout(400);
       ok(await page.locator("#view button:not([disabled])").count() > 0 && !/Nie udało|już się skończyła/.test(await text(page)), level + ": brak zadania");
       await close(page);
@@ -162,7 +162,7 @@ async function main() {
     await page.click("#view .btn-primary");
     for (let i = 0; i < 12; i++) { await page.click(".lt-option >> nth=0"); await page.click(".lt-next"); }
     await page.click("button:has-text('Zacznij pierwszą lekcję')");
-    await page.waitForFunction(function () { return /cwiczenia|powtorki\/sesja/.test(location.hash); });
+    await page.waitForFunction(function () { return /^#\/szlak\/[abc][12]-\d/.test(location.hash) && document.querySelector(".ex-card, .lk-card"); });
     await close(page);
   });
   test("Wstecz pamięta wybory, zła nazwa ma komunikat, wyjście w połowie nic nie zapisuje", async function () {
@@ -213,16 +213,20 @@ async function main() {
     ok(/Wróć do nauki/.test(t) && /To be i have got/.test(t), "następny krok: " + t.slice(0, 200));
     ok(!/Zacznij naukę|Spróbuj od razu/.test(t), "treści dla gościa");
     await page.click(".home-back .btn-primary");
-    await page.waitForFunction(function () { return location.hash === "#/a1/gramatyka-to-be-have-got"; });
+    await page.waitForFunction(function () { return /^#\/szlak\/a1-\d+$/.test(location.hash) && document.querySelector(".ex-card"); });
     await page.goto(server.url + "#/start");
     await page.waitForFunction(function () { return location.hash === "#/dzis"; });
     await close(page);
   });
+  /** Po długiej przerwie „Dziś” pokazuje najpierw sam kafel powrotu (spec v11 17, sekcja 7). */
+  async function showPlan(page) { await page.click(".ps-back .today-ready"); await page.waitForSelector(".day-card"); }
+
   test("Dziś: propozycja celu zamiast kreatora, przerwa w serii bez zera; dane starego profilu bez zmian", async function () {
     const page = await open("#/dzis", oldProfile());
+    await showPlan(page);
     await page.waitForSelector(".day-card.is-goal");
     const t = await text(page);
-    ok(/Razem 3 dni nauki/.test(t) && !/Seria · 0/.test(t), "seria po przerwie: " + t.slice(0, 600));
+    ok(/Razem 3 dni na szlaku/.test(t) && !/Seria · 0/.test(t), "seria po przerwie: " + t.slice(0, 600));
     ok(await stored(page, "elm_daily_v1") === null, "zapis bez decyzji ucznia");
     await page.click(".day-minutes .option-btn:has-text('10 min')");
     await page.waitForSelector(".day-tasks");
@@ -236,6 +240,7 @@ async function main() {
   });
   test("stary plik eksportu (bez celu dziennego) wczytuje się i zostawia cel z tej przeglądarki; reset czyści", async function () {
     const page = await open("#/dzis", oldProfile());
+    await showPlan(page);
     await page.click(".day-minutes .option-btn:has-text('10 min')");
     const res = await page.evaluate(function () {
       const file = JSON.parse(JSON.stringify(ELM.profileData.exportData()));
@@ -256,12 +261,17 @@ async function main() {
     await page.click(".start-skip"); await page.click(".start-skip");
     await pick(page, "A1");
     await pick(page, "5 min");
-    await solve(page, 4);
-    await page.waitForSelector(".toast:has-text('Przystanek odhaczony')");
+    // Lekcja w krokach do ekranu wyniku: pytania dobrze, karty przyciskiem na dole
+    for (let i = 0; i < 25 && !(await page.locator(".lk-card.is-result").count()); i++) {
+      await page.waitForSelector(".lk-card, .ex-card");
+      if (await page.locator(".lk-card").count()) { await page.click(".lk-dock .btn-primary"); await page.waitForTimeout(80); } else await solve(page, 1);
+    }
+    await page.waitForSelector(".lk-card.is-result");
+    await page.waitForSelector(".ng-plan:has-text('Przystanek odhaczony')");
     await page.goto(server.url + "#/dzis");
     await page.waitForSelector(".day-task.is-done");
     ok(await page.locator(".day-task.is-done").count() === 1, await text(page, ".day-card"));
-    await page.click(".day-task.is-next .btn-primary");
+    await page.click(".day-task.is-next .btn");
     await page.waitForSelector(".fc-session, .fc-card");
     // Nauka nowej fiszki wraca w tej samej sesji, więc ocen jest więcej niż 4
     for (let i = 0; i < 20 && !(await page.locator(".toast:has-text('Na dziś wystarczy')").count()); i++) {
@@ -283,6 +293,7 @@ async function main() {
   });
   test("quiz dnia: 5 zadań odhacza quiz", async function () {
     const page = await open("#/dzis", oldProfile());
+    await showPlan(page);
     await page.click(".day-minutes .option-btn:has-text('10 min')");
     await page.click(".day-task:has-text('1 quiz') .btn");
     await page.waitForFunction(function () { return location.hash === "#/cwiczenia/sesja" && document.querySelector(".ex-card"); });
@@ -300,7 +311,8 @@ async function main() {
     for (const width of [320, 390]) {
       for (const c of [["", null], ["#/start", null], ["", oldProfile()], ["#/dzis", oldProfile()]]) {
         const page = await open(c[0], c[1], { width: width, height: 780 });
-        await page.waitForSelector(".try-card, .start-box, .home-back, .day-card");
+        await page.waitForSelector(".try-card, .start-box, .home-back, .ps-back");
+        if (c[0] === "#/dzis") await showPlan(page);
         await page.waitForTimeout(300);
         for (let step = 0; step < (c[0] === "#/start" ? 4 : 1); step++) {
           const r = await page.evaluate(function () {

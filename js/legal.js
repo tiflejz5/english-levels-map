@@ -19,7 +19,7 @@ window.ELM = window.ELM || {};
 
   const AUTHOR = "Adam Bogacz";
   const EMAIL = "bogaczadam19@gmail.com";
-  const SINCE = "Obowiązuje od: 18 grudnia 2026";
+  const SINCE = "Obowiązuje od: 23 grudnia 2026";
   const HASH = { privacy: "#/prywatnosc", copyright: "#/prawa-autorskie" };
   const GITHUB_PRIVACY = "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement";
 
@@ -42,7 +42,7 @@ window.ELM = window.ELM || {};
     docTitle: "Polityka prywatności",
     sections: [
       ["1. Kto prowadzi aplikację", [["Aplikację English Levels Map tworzy i prowadzi " + AUTHOR + ", osoba prywatna. Kontakt: ", MAIL, "."]]],
-      ["2. Twoje dane zostają u Ciebie", [["Aplikacja nie ma kont ani własnego serwera. Wszystko, co w niej robisz – nazwy profili, zaznaczenia „Umiem”, wyniki ćwiczeń i testów, fiszki, notatki, dziennik błędów i ustawienia – zapisuje się wyłącznie w pamięci Twojej przeglądarki (localStorage) na tym urządzeniu. Te dane nie są wysyłane do autora ani nikomu innemu i autor nie ma do nich dostępu."]]],
+      ["2. Twoje dane zostają u Ciebie", [["Aplikacja nie ma kont ani własnego serwera. Wszystko, co w niej robisz – nazwy profili, zaznaczenia „Umiem”, wyniki ćwiczeń i testów, fiszki, notatki, dziennik błędów, stemple i pocztówki z paszportu, wybraną wyprawę tygodnia, teksty z kapsuły czasu i ustawienia – zapisuje się wyłącznie w pamięci Twojej przeglądarki (localStorage) na tym urządzeniu. Te dane nie są wysyłane do autora ani nikomu innemu i autor nie ma do nich dostępu."], ["Kapsuła czasu przechowuje tekst, który sam napiszesz. Nikt go nie ocenia ani nie czyta. Pocztówka powstaje w Twojej przeglądarce i trafia tylko do pobranego pliku, a Twoje imię jest na niej wyłącznie wtedy, gdy to zaznaczysz."]]],
       ["3. Nazwa profilu", [["Profil może mieć dowolną nazwę, np. pseudonim. Nie musisz podawać imienia, nazwiska, adresu e-mail ani żadnych innych danych osobowych."]]],
       ["4. Hosting", [["Strona jest udostępniana przez GitHub Pages (GitHub, Inc.). Jak każdy serwer, GitHub może przetwarzać techniczne dane połączenia, np. adres IP, żeby dostarczyć stronę i chronić ją przed nadużyciami. Zasady tego przetwarzania opisuje polityka prywatności GitHub: ", { url: GITHUB_PRIVACY }]]],
       ["5. Cookies, analityka i zasoby zewnętrzne", [["Aplikacja nie używa cookies śledzących, narzędzi analitycznych ani reklam. Aplikacja nie pobiera zasobów z innych serwerów."]]],
@@ -84,8 +84,8 @@ window.ELM = window.ELM || {};
     });
 
     view.appendChild(el("article", { class: "legal-page" }, [
-      ELM.ui.pageHead({ eyebrow: "Informacje", title: doc.title }),
-      el("p", { class: "legal-since" }, el("time", { datetime: "2026-12-18", text: SINCE })),
+      ELM.ui.pageHead({ title: doc.title }),
+      el("p", { class: "legal-since" }, el("time", { datetime: "2026-12-23", text: SINCE })),
       body
     ]));
   }

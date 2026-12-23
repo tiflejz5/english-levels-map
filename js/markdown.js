@@ -197,7 +197,24 @@ window.ELM = window.ELM || {};
       if (/^`[^`]+`$/.test(part)) frag.appendChild(el("code", { text: part.slice(1, -1) }));
       else if (part) appendWikiLinks(frag, part);
     });
+    if (/[\u274C\u2705]/.test(text)) marks(frag);
     return frag;
+  }
+
+  /** Znaki błędu i poprawnej formy z treści lekcji rysujemy ikonami (pliki .md zostają bez zmian). */
+  function marks(frag) {
+    const walk = document.createTreeWalker(frag, 4); // 4 = tylko tekst
+    const nodes = [];
+    while (walk.nextNode()) if (/[\u274C\u2705]/.test(walk.currentNode.data)) nodes.push(walk.currentNode);
+    nodes.forEach(function (n) {
+      const out = document.createDocumentFragment();
+      n.data.split(/([\u274C\u2705])\uFE0F?/).forEach(function (p) {
+        const ok = p === "\u2705";
+        if (!ok && p !== "\u274C") { if (p) out.appendChild(document.createTextNode(p)); return; }
+        out.appendChild(el("span", { class: "md-mark " + (ok ? "is-ok" : "is-bad") }, [ELM.icon(ok ? "check" : "x", { size: 14 }), el("span", { class: "visually-hidden", text: ok ? "poprawnie:" : "błędnie:" })]));
+      });
+      n.replaceWith(out);
+    });
   }
 
   /**

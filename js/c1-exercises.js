@@ -262,7 +262,7 @@ window.ELM = window.ELM || {};
         if (type === "multiple-choice-cloze") {
           Array.prototype.forEach.call(s.control.options, function (o) {
             if (!o.value) return;
-            o.textContent = o.value + " – " + g.options[o.value] + ((wrong || showAnswers) && o.value === g.answer ? "  ✓ poprawna" : "");
+            o.textContent = o.value + " – " + g.options[o.value] + ((wrong || showAnswers) && o.value === g.answer ? " (poprawna)" : "");
           });
         }
         items.push(el("li", { value: g.n }, [

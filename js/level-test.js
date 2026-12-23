@@ -113,7 +113,7 @@ window.ELM = window.ELM || {};
   }
 
   function focusLater(selector) {
-    setTimeout(function () { const b = document.querySelector(selector); if (b) b.focus(); }, 0);
+    setTimeout(function () { const b = document.querySelector(selector); if (b) b.focus({ preventScroll: selector.indexOf(".lt-result") === 0 }); }, 0); // wynik czyta się od góry
   }
 
   // =====================================================================
@@ -125,7 +125,7 @@ window.ELM = window.ELM || {};
   function header() {
     return el("header", { class: "tool-head" }, [
       el("h1", { class: "tool-title", text: "Szybki test poziomu" }),
-      el("p", { class: "tool-lead", text: "12 pytań, ok. 6 minut: gramatyka, słownictwo i krótkie teksty do czytania. Pytania dopasowują się do Twoich odpowiedzi: po dobrej odpowiedzi następne jest trudniejsze, po błędnej – łatwiejsze." })
+      el("p", { class: "tool-lead", text: "12 pytań, ok. 6 minut: gramatyka, słownictwo i krótkie teksty do czytania. Pytania dopasowują się do Twoich odpowiedzi: po dobrej odpowiedzi następne jest trudniejsze, a po błędnej łatwiejsze." })
     ]);
   }
 
@@ -135,7 +135,7 @@ window.ELM = window.ELM || {};
     const last = pd().lastTest();
     view.appendChild(el("section", { class: "card lt-card" }, [
       count
-        ? el("p", { text: "Możesz zaznaczyć „Nie wiem” – to lepsze niż zgadywanie. Po każdej odpowiedzi zobaczysz krótkie wyjaśnienie." })
+        ? el("p", { text: "Możesz zaznaczyć „Nie wiem”. To lepsze niż zgadywanie. Po każdej odpowiedzi zobaczysz krótkie wyjaśnienie." })
         : el("p", { text: "Brak pytań testu (niezbednik/test-poziomu-dane.js). Uruchom: node tools/zbuduj-niezbednik.js" }),
       el("p", { class: "tool-note", text: DISCLAIMER }),
       el("div", { class: "tool-actions" }, [
@@ -147,9 +147,13 @@ window.ELM = window.ELM || {};
       view.appendChild(el("p", { class: "tool-note lt-last" }, [
         "Ostatni wynik (" + datePl(last.date) + "): ",
         el("strong", { text: last.level }),
-        " – orientacyjnie."
+        ", orientacyjnie."
       ]));
     }
+    // Test wskazuje miejsce na szlaku: sześć krain, od najłatwiejszej do najtrudniejszej
+    view.appendChild(el("ol", { class: "land-strips", "aria-label": "Możliwe wyniki" }, ELM.LEVEL_IDS.map(function (l) {
+      return el("li", { class: "land-strip lvl-" + l }, [ELM.sceny.scena(l, { lazy: true }), el("span", { class: "land-strip-name", text: ELM.ui.landLabel(l) })]);
+    })));
   }
 
   function renderQuestion(view) {
@@ -209,7 +213,7 @@ window.ELM = window.ELM || {};
       body.push(el("div", { class: "lt-feedback " + (last.correct ? "is-ok" : "is-bad"), role: "status" }, [
         el("p", { class: "lt-verdict" }, [
           el("span", { class: "c1-mark " + (last.correct ? "is-ok" : "is-bad"), "aria-hidden": "true" }, ELM.icon(last.correct ? "check" : "x", { size: 14 })),
-          el("strong", { text: last.correct ? "Dobrze!" : last.chosen === -1 ? "Nie szkodzi – poprawna odpowiedź to " + LETTERS[q.correct] + "." : "Niestety nie. Poprawna odpowiedź to " + LETTERS[q.correct] + "." })
+          el("strong", { text: last.correct ? "Dobrze!" : last.chosen === -1 ? "Nie szkodzi. Poprawna odpowiedź to " + LETTERS[q.correct] + "." : "Niestety nie. Poprawna odpowiedź to " + LETTERS[q.correct] + "." })
         ]),
         q.explanation ? el("p", { text: q.explanation }) : null
       ]));
@@ -223,9 +227,9 @@ window.ELM = window.ELM || {};
   }
 
   function renderResult(view) {
-    view.appendChild(header());
     const saved = run.saved;
     if (!saved) { run = null; return renderIntro(view); }
+    view.appendChild(el("header", { class: "tool-head" }, el("h1", { class: "tool-title", text: "Wynik testu poziomu" })));
     const level = saved.level;
     const levelData = ELM.state.content.levels.find(function (l) { return l.id === level; });
     const desc = levelData && levelData.description ? levelData.description.split("\n")[0] : "";
@@ -264,7 +268,7 @@ window.ELM = window.ELM || {};
     });
 
     view.appendChild(el("section", { class: "card lt-card" }, [
-      el("h2", { class: "section-title", text: wrong.length ? "Pytania z błędem (" + wrong.length + ")" : "Bez błędów – brawo!" }),
+      el("h2", { class: "section-title", text: wrong.length ? "Pytania z błędem (" + wrong.length + ")" : "Bez błędów. Brawo!" }),
       wrong.length ? el("ol", { class: "lt-wrong" }, wrong.map(function (x) {
         const link = x.q.itemId && ELM.journal ? ELM.journal.itemLink(x.q.itemId) : null;
         return el("li", null, [
@@ -303,7 +307,7 @@ window.ELM = window.ELM || {};
           g.n >= 3 ? el("span", { class: "lt-skills-pct num", text: Math.round(g.ok / g.n * 100) + "%" }) : null
         ]);
       })),
-      rows.some(function (s) { return per[s[0]].n < 3; }) ? el("p", { class: "tool-note", text: "Przy mniej niż 3 pytaniach bez procentów – to za mało, żeby coś ocenić." }) : null
+      rows.some(function (s) { return per[s[0]].n < 3; }) ? el("p", { class: "tool-note", text: "Przy mniej niż 3 pytaniach bez procentów. To za mało, żeby coś ocenić." }) : null
     ]);
   }
 

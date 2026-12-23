@@ -197,7 +197,7 @@ window.ELM = window.ELM || {};
       }
       const i = rest[Math.floor(Math.random() * rest.length)];
       markSeen(unit, idOf(unit, i));
-      if (restarted) ELM.ui.toast({ text: "Przerobiłeś wszystkie karty – zaczynamy od nowa.", icon: "check" });
+      if (restarted) ELM.ui.toast({ text: "Przerobiłeś wszystkie karty. Zaczynamy od nowa.", icon: "check" });
       ui.cur[unit.key] = i;
       return i;
     }
@@ -227,10 +227,10 @@ window.ELM = window.ELM || {};
         view.appendChild(el("p", { class: "sp-note-banner", role: "note", text: D.note }));
         view.appendChild(el("p", { class: "c1-lead", text: "Losujesz kartę, mówisz przez minutę–półtorej, odsłuchujesz się i oceniasz. Pełne zdania i powód „because…” to najlepszy trening także do pisania." }));
       } else {
-        view.appendChild(el("p", { class: "c1-lead", text: "Cztery części jak na egzaminie: losujesz pytania, kartę albo zadanie i mówisz na czas. Po sesji oceń się według czterech kryteriów – wynik zapisze się w historii Twojego profilu." }));
+        view.appendChild(el("p", { class: "c1-lead", text: "Cztery części jak na egzaminie: losujesz pytania, kartę albo zadanie i mówisz na czas. Po sesji oceń się według czterech kryteriów. Wynik zapisze się w historii Twojego profilu." }));
       }
       if (D.note && fmt === "matura") view.appendChild(el("p", { class: "tool-note", text: D.note }));
-      view.appendChild(el("p", { class: "tool-note sp-privacy" }, [ELM.icon("info", { size: 16 }), " Nagranie zostaje tylko w tej karcie przeglądarki – nic nie jest zapisywane ani wysyłane."]));
+      view.appendChild(el("p", { class: "tool-note sp-privacy" }, [ELM.icon("info", { size: 16 }), " Nagranie zostaje tylko w tej karcie przeglądarki. Nic nie jest zapisywane ani wysyłane."]));
 
       const tabDefs = units.map(function (u, i) { return { id: u.key, label: u.tab, unit: u, index: i }; });
       if (hasFull) tabDefs.push({ id: "full", label: "Cały egzamin", index: units.length });
@@ -299,7 +299,7 @@ window.ELM = window.ELM || {};
       return el("div", { class: "fc-check sp-switch" }, [
         input,
         el("label", { for: id, text: "Egzaminator czyta pytania" }),
-        ok ? null : el("p", { class: "tool-note", text: "Ta przeglądarka nie ma głosu angielskiego – przełącznik jest nieaktywny." })
+        ok ? null : el("p", { class: "tool-note", text: "Ta przeglądarka nie ma głosu angielskiego. Przełącznik jest nieaktywny." })
       ]);
     }
 
@@ -589,7 +589,7 @@ window.ELM = window.ELM || {};
         const fields = { exam: cfg.examId, part: part, scores: scores };
         if (full) fields.full = true;
         const saved = pd() && pd().addSpeakingSession(fields);
-        status.textContent = saved ? "Zapisano w historii sesji." : "Nie zapisano – wybierz albo utwórz profil.";
+        status.textContent = saved ? "Zapisano w historii sesji." : "Nie zapisano. Wybierz albo utwórz profil.";
         if (saved && onSaved) onSaved();
       });
       open.addEventListener("click", function () {

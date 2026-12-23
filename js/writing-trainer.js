@@ -51,7 +51,7 @@ window.ELM = window.ELM || {};
       let ok = false;
       try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
       tmp.remove();
-      status.textContent = ok ? "Skopiowano" : "Nie udało się skopiować – zaznacz tekst i użyj Ctrl+C";
+      status.textContent = ok ? "Skopiowano" : "Nie udało się skopiować. Zaznacz tekst i użyj Ctrl+C";
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { status.textContent = "Skopiowano"; }, fallback);
@@ -201,7 +201,7 @@ window.ELM = window.ELM || {};
       // E8: podpunkty do odhaczenia już w trakcie pisania
       if (cfg.examExtras && task.bullets && task.bullets.length) {
         view.appendChild(el("section", { class: "card wt-bullets", "aria-labelledby": "wt-bullets-title" }, [
-          el("h2", { class: "c1-check-title", id: "wt-bullets-title", text: "Podpunkty zadania – odhacz, gdy są w tekście" }),
+          el("h2", { class: "c1-check-title", id: "wt-bullets-title", text: "Podpunkty zadania. Odhacz, gdy są w tekście" }),
           el("ul", { class: "task-list" }, task.bullets.map(function (b) {
             return el("li", { class: "task-item" }, el("label", null, [el("input", { type: "checkbox" }), el("span", { text: b })]));
           }))
@@ -363,7 +363,7 @@ window.ELM = window.ELM || {};
         checklist.replaceChildren();
         U.appendChildren(checklist, [
           el("h2", { class: "section-title", text: "Sprawdź przed oddaniem" }),
-          el("p", { class: "c1-lead", text: "Twój tekst: " + cfg.wordsLabel(n) + ". Odhacz to, co jest w porządku – reszta to rzeczy do poprawy." }),
+          el("p", { class: "c1-lead", text: "Twój tekst: " + cfg.wordsLabel(n) + ". Odhacz to, co jest w porządku. Reszta to rzeczy do poprawy." }),
           cfg.examExtras ? null : checkGroup("Punkty polecenia", task.points),
           cfg.examExtras ? checkGroup("Podpunkty zadania", task.bullets) : null,
           checkGroup(cfg.genreTitle ? cfg.genreTitle(task) : "Gatunek", task.genreChecklist),

@@ -270,7 +270,7 @@ window.ELM = window.ELM || {};
 
   function header(active, route) {
     return [
-      ELM.ui.pageHead({ eyebrow: "Nauka · Laboratorium czasów", title: "Laboratorium czasów", lead: "Zobacz czasy na osi, porównaj je i dobierz właściwy do sytuacji.", className: "lab-head" }),
+      ELM.ui.pageHead({ title: "Laboratorium czasów", lead: "Zobacz czasy na osi, porównaj je i dobierz właściwy do sytuacji.", className: "lab-head" }),
       tabs(active, route)
     ];
   }
@@ -323,7 +323,7 @@ window.ELM = window.ELM || {};
           const t = all.find(function (x) { return x.group === g.id && x.aspect === a.id && !isForm(x); });
           return el("li", null, [
             el("span", { class: "lab-aspect", text: a.label }),
-            t ? tile(t) : el("span", { class: "lab-tile is-empty" }, [el("span", { class: "lab-tile-name", text: g.label + " " + a.label }), el("span", { class: "lab-tile-pl", text: "Rzadki – na razie bez karty." })])
+            t ? tile(t) : el("span", { class: "lab-tile is-empty" }, [el("span", { class: "lab-tile-name", text: g.label + " " + a.label }), el("span", { class: "lab-tile-pl", text: "Rzadki. Na razie bez karty." })])
           ]);
         }))
       ]);
@@ -476,7 +476,7 @@ window.ELM = window.ELM || {};
       pathStack.length ? el("button", { type: "button", class: "btn btn-link", onclick: function () { pathStack = []; renderAgain("#lab-q"); } }, ELM.ui.withIcon("rotate-ccw", "Zacznij od nowa")) : null
     ]));
     view.appendChild(el("section", { class: "card lab-pick", "aria-live": "polite" }, [crumbs].concat(body)));
-    view.appendChild(el("p", { class: "tool-note", text: "To reguły zapisane w danych, nie sztuczna inteligencja – ta sama ścieżka zawsze daje ten sam wynik." }));
+    view.appendChild(el("p", { class: "tool-note", text: "To reguły zapisane w danych, nie sztuczna inteligencja. Ta sama ścieżka zawsze daje ten sam wynik." }));
   }
 
   function renderAgain(focusSel) {

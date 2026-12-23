@@ -269,7 +269,7 @@ window.ELM = window.ELM || {};
     list.appendChild(group("Skróty", SHORTCUTS.map(function (s) {
       return option("result", { route: s.route }, [el("span", { class: "search-opt-title" }, [ELM.icon(s.icon, { size: 16 }), " " + s.title])]);
     })));
-    status.textContent = "Wpisz hasło – polskie znaki są opcjonalne.";
+    status.textContent = "Wpisz hasło. Polskie znaki są opcjonalne.";
   }
 
   function plural(n, one, few, many) { return ELM.c1 ? ELM.c1.plural(n, one, few, many) : many; }

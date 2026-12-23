@@ -128,7 +128,7 @@ window.ELM = window.ELM || {};
       el("p", { class: "ex-set-score" + (score ? "" : " is-empty") }, score
         ? [el("span", null, ["Najlepszy: ", el("strong", { class: "num", text: score.best.score + "/" + score.best.total })]), el("span", null, ["Ostatni: ", el("span", { class: "num", text: score.last.score + "/" + score.last.total })])]
         : "Jeszcze nie rozwiązany"),
-      el("a", { class: "btn btn-primary btn-small", href: ex().BASE + "/mix/" + m.id, "aria-label": "Zacznij: " + m.title }, ELM.ui.withIcon("play", "Zacznij"))
+      el("a", { class: "btn btn-secondary btn-small", href: ex().BASE + "/mix/" + m.id, "aria-label": "Zacznij: " + m.title }, "Zacznij")
     ]);
   }
 
@@ -295,7 +295,7 @@ window.ELM = window.ELM || {};
     const view = document.getElementById("view");
     view.className = "view tool-view hub-view";
     view.dataset.file = ex().BASE;
-    view.replaceChildren(ELM.ui.pageHead({ eyebrow: "Nauka · Ćwiczenia", title: "Centrum ćwiczeń", lead: "Zestawy zadań do tematów, gotowe zestawy mieszane i losowanie własnego zestawu. Wybór formy, układanie zdań, szukanie błędów, luki do wpisania, dopasowanie par, transformacje, tłumaczenie i dyktando – w trybie Nauki albo Egzaminu. Wyniki liczą się w punktach." }));
+    view.replaceChildren(ELM.ui.pageHead({ title: "Centrum ćwiczeń", lead: "Zestawy zadań do tematów, gotowe zestawy mieszane i losowanie własnego zestawu. Wybór formy, układanie zdań, szukanie błędów, luki do wpisania, dopasowanie par, transformacje, tłumaczenie i dyktando. W trybie Nauki albo Egzaminu. Wyniki liczą się w punktach." }));
     document.title = "Centrum ćwiczeń · English Levels Map";
     ex().loadIndex().then(function (index) {
       const now = ex().parseRoute(location.hash);
@@ -304,7 +304,7 @@ window.ELM = window.ELM || {};
         topicSets(index),
         el("section", { class: "hub-section", id: "mieszane", "aria-labelledby": "hub-mixes" }, [
           el("h2", { class: "section-title", id: "hub-mixes", text: "Zestawy mieszane" }),
-          el("p", { class: "tool-note", text: "Zadania z kilku tematów naraz – bez podpowiedzi, który czas albo konstrukcja jest potrzebna." }),
+          el("p", { class: "tool-note", text: "Zadania z kilku tematów naraz, bez podpowiedzi, który czas albo konstrukcja jest potrzebna." }),
           index.mixes.length ? el("div", { class: "ex-set-grid" }, index.mixes.map(function (m) { return mixCard(m, index); })) : null,
           generator(index)
         ]),

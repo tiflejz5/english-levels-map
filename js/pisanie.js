@@ -91,7 +91,7 @@ window.ELM = window.ELM || {};
   // =====================================================================
 
   function head(title, lead) {
-    return ELM.ui.pageHead({ eyebrow: "Nauka · Pisanie", title: title, lead: lead });
+    return ELM.ui.pageHead({ title: title, lead: lead });
   }
 
   function noteCount(task) { return ((task.modelNotes && task.modelNotes.annotations) || []).length; }
@@ -111,10 +111,10 @@ window.ELM = window.ELM || {};
   }
 
   function renderList(view) {
-    view.appendChild(head("Pisanie – wzorcowe wypracowania", "Teksty modelowe z komentarzami na marginesie: co realizuje polecenie, jak działają łączniki i rejestr, co podnosi zakres językowy i co można zrobić lepiej."));
+    view.appendChild(head("Pisanie: wzorcowe wypracowania", "Teksty modelowe z komentarzami na marginesie: co realizuje polecenie, jak działają łączniki i rejestr, co podnosi zakres językowy i co można zrobić lepiej."));
     view.appendChild(el("p", { class: "card wz-phrases-link" }, [
       el("a", { href: HASH + "/zwroty", class: "wz-card-title", text: "Bank zwrotów do pisania" }),
-      el("span", { class: "tool-note", text: " – zwroty według funkcji (opinia, kontrargument, prośby…), z filtrem poziomu, rejestru i gatunku." })
+      el("span", { class: "tool-note", text: ". Zwroty według funkcji (opinia, kontrargument, prośby…), z filtrem poziomu, rejestru i gatunku." })
     ]));
     const body = el("div", { class: "wz-list", "aria-live": "polite" }, el("p", { class: "tool-note", role: "status", text: "Wczytuję wzorce…" }));
     view.appendChild(body);
@@ -152,7 +152,7 @@ window.ELM = window.ELM || {};
       const r = rows.find(function (x) { return x.exam.id === examId; });
       if (!r) return;
       box.appendChild(el("h2", { class: "section-title", id: "wz-ps-" + examId, text: "Wzorce z komentarzami" }));
-      box.appendChild(el("p", { class: "tool-note", text: "Teksty modelowe z komentarzami na marginesie – zobacz, co w nich działa i co można poprawić." }));
+      box.appendChild(el("p", { class: "tool-note", text: "Teksty modelowe z komentarzami na marginesie. Zobacz, co w nich działa i co można poprawić." }));
       box.appendChild(el("ul", { class: "wz-ps-list" }, r.tasks.map(function (t) {
         return el("li", null, [el("a", { href: hrefModel(r.exam.id, t.id), text: t.title || t.id }), el("span", { class: "tool-note", text: " · " + genreLabel(t.genre) })]);
       })));

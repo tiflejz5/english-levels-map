@@ -213,6 +213,7 @@ window.ELM = window.ELM || {};
   //   stare adresy #/fiszki…, #/bledy[/powtorki] przekierowuje ELM.trasy.przekieruj
   //   "#/cwiczenia/zestaw|mix/<id>", "#/cwiczenia/sesja" → sesja zadań (js/exercise-engine.js)
   //   "#/laboratorium-czasow[/…]" → Laboratorium czasów (js/tense-lab.js)
+  //   "#/paszport[/pocztowki | /kapsula/<a1…c2>]" → Paszport wędrowca (js/paszport.js)
   //   "#/statystyki"      → Statystyki (js/stats-page.js)
   //   "#/notatki"         → Moje notatki (js/notes.js)
   //   "#/pisanie[/…]"     → Pisanie: wzorce z komentarzami (js/pisanie.js)
@@ -409,7 +410,7 @@ window.ELM = window.ELM || {};
     const show = function () { root.classList.remove("fonty-po-starcie"); };
     if (!document.fonts || !document.fonts.load) { show(); return; }
     setTimeout(function () {
-      Promise.all(["400 16px 'Inter Variable'", "620 24px 'Fraunces Variable'"].map(function (f) { return document.fonts.load(f, "aą"); })).then(show, show);
+      Promise.all(["400 17px 'Atkinson Variable'", "700 24px 'National Park Variable'"].map(function (f) { return document.fonts.load(f, "aą"); })).then(show, show);
     }, 100);
   }
 
@@ -489,7 +490,7 @@ window.ELM = window.ELM || {};
   /** Bieżąca kraina (js/today.js), plakietka powtórek i pieczątki testów w lewym panelu. */
   function loadPanel() {
     const groups = hasProfiles() ? ["dzis", "profil"] : ["dzis"];
-    ELM.pliki.need(groups).then(function () { ELM.render.renderSidebar(); }, function (e) { console.warn(e.message); });
+    ELM.pliki.need(groups).then(function () { ELM.render.renderSidebar(); if (hasProfiles()) ELM.motywacja.check(); }, function (e) { console.warn(e.message); });
   }
 
   /** Lupa, „/” i Ctrl + K, zanim wczyta się js/search.js (potem obsługuje je sam). */
@@ -514,6 +515,7 @@ window.ELM = window.ELM || {};
   function refreshLearning() {
     ELM.render.renderToolsNav();
     if (ELM.day) ELM.day.check();
+    if (ELM.pliki.has("profil")) ELM.motywacja.check(); // stemple i wyprawa
   }
 
   /** Odświeża liczniki i paski postępu bez przerysowania treści (fokus zostaje). */
@@ -573,6 +575,7 @@ window.ELM = window.ELM || {};
     if (ELM.celebrate) ELM.celebrate.check(); // kamienie milowe „Umiem” i poziomów
     refreshProgress();
     if (ELM.day) ELM.day.check(); // „Umiem” może zaliczyć przystanek z planu dnia
+    if (ELM.pliki.has("profil")) ELM.motywacja.check();
   }
 
   // =====================================================================
@@ -603,12 +606,13 @@ window.ELM = window.ELM || {};
    * fiszki ({ <profileId>: stan }) albo null. Dane nauki i fiszki profili, których już nie ma, są usuwane.
    * Wymaga wczytanej grupy „profil” (js/trasy.js) — dba o to js/data-menu.js.
    */
-  function replaceProfiles(profilesData, learning, fiszki, szlak) {
+  function replaceProfiles(profilesData, learning, fiszki, szlak, paszport) {
     state.profiles = profilesData;
     const ids = profilesData.profiles.map(function (p) { return p.id; });
     if (ELM.profileData) ELM.profileData.applyImport(learning || null, ids);
     ELM.fiszkiStore.applyImport(fiszki || null, ids);
     ELM.szlakStore.applyImport(szlak || null, ids);
+    ELM.paszportStore.applyImport(paszport || null, ids);
     if (!fiszki) ELM.fiszkiStore.clearMigrationFlags(); // stary plik: Dziennik z pliku dostaje karty „Moje błędy”
     ELM.reviews.resetMigrationMemo();
     profilesChanged();
@@ -666,7 +670,7 @@ window.ELM = window.ELM || {};
     if (ELM.celebrate) ELM.celebrate.baseline();
     if (!state.content) return;
     renderAll();
-    if (hasProfiles() && !ELM.pliki.has("profil")) loadPanel();
+    if (hasProfiles()) loadPanel(); // panel i jednorazowe stemple za dotychczasową naukę
   }
 
   /** Liczba zaznaczonych „Umiem” w profilu (tylko istniejące, niepuste punkty). */

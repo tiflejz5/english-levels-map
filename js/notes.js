@@ -40,7 +40,7 @@ window.ELM = window.ELM || {};
     const b = el("button", {
       type: "button", class: "btn btn-secondary btn-small notes-btn" + (has ? " has-note" : ""),
       "aria-expanded": "false", "aria-controls": "notes-panel",
-      "aria-label": has ? "Notatki – ta strona ma notatkę" : "Notatki",
+      "aria-label": has ? "Notatki (ta strona ma notatkę)" : "Notatki",
       "data-note-key": key,
       onclick: function () {
         if (current && current.key === key && panel && !panel.hidden) { close(true); return; }
@@ -58,7 +58,7 @@ window.ELM = window.ELM || {};
   function refreshButton(b, has) {
     if (!b) return;
     b.classList.toggle("has-note", has);
-    b.setAttribute("aria-label", has ? "Notatki – ta strona ma notatkę" : "Notatki");
+    b.setAttribute("aria-label", has ? "Notatki (ta strona ma notatkę)" : "Notatki");
   }
 
   // =====================================================================
@@ -70,7 +70,7 @@ window.ELM = window.ELM || {};
     area = el("textarea", {
       class: "field notes-area", id: "notes-area", rows: "10", maxlength: String(max()),
       "aria-labelledby": "notes-title notes-page", "aria-describedby": "notes-status",
-      placeholder: "Twoje notatki do tej strony – tylko dla Ciebie, zapisują się same.",
+      placeholder: "Twoje notatki do tej strony. Są tylko dla Ciebie i zapisują się same.",
       oninput: function () { dirty = true; setStatus("Zapisywanie…"); updateCount(); clearTimeout(timer); timer = setTimeout(flush, DEBOUNCE); }
     });
     statusEl = el("span", { class: "notes-status", id: "notes-status", role: "status", "aria-live": "polite" });
@@ -125,7 +125,7 @@ window.ELM = window.ELM || {};
     dirty = false;
     const saved = pd().setNote(current.key, area.value, { title: current.title, route: current.route });
     refreshButton(current.button, !!saved);
-    setStatus(saved ? "Zapisano" : "Pusta notatka – usunięta");
+    setStatus(saved ? "Zapisano" : "Pusta notatka usunięta");
   }
 
   function setStatus(text) { if (statusEl) statusEl.textContent = text; }
@@ -157,12 +157,12 @@ window.ELM = window.ELM || {};
     view.dataset.file = HASH;
     view.replaceChildren();
     document.title = "Moje notatki · English Levels Map";
-    view.appendChild(ELM.ui.pageHead({ eyebrow: "Twoje postępy · Moje notatki", title: "Moje notatki", lead: "Notatki z podstron, egzaminów, Laboratorium czasów i zestawów ćwiczeń. Widzisz je tylko Ty, w tym profilu." }));
+    view.appendChild(ELM.ui.pageHead({ title: "Moje notatki", lead: "Notatki z podstron, egzaminów, Laboratorium czasów i zestawów ćwiczeń. Widzisz je tylko Ty, w tym profilu." }));
     const all = pd().noteList();
     if (!all.length) {
       view.appendChild(ELM.ui.emptyState({
         art: "pusty-notes", title: "Nie masz jeszcze notatek.",
-        hint: "Na każdej stronie z treścią jest przycisk „Notatki”. Kliknij go, wpisz swoje uwagi – zapiszą się same i pojawią tutaj."
+        hint: "Na każdej stronie z treścią jest przycisk „Notatki”. Kliknij go, wpisz swoje uwagi. Zapiszą się same i pojawią tutaj."
       }));
       return;
     }

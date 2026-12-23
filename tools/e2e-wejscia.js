@@ -15,10 +15,10 @@ const { browserOrNull, start } = require("./serwer-testowy.js");
 const WELCOME = "Ta strona potrzebuje profilu";
 const ADRESY = [
   ["", "Wróć do nauki", "Angielski krok po kroku"],
-  ["#/start", "Przebyta mapa", "Krok 1 z 4"],
-  ["#/dzis", "Przebyta mapa", WELCOME],
+  ["#/start", "Następny przystanek na Polanie", "Krok 1 z 4"],
+  ["#/dzis", "Następny przystanek na Polanie", WELCOME],
   ["#/szlak", "Szlak", WELCOME],
-  ["#/a1", "Początkujący"],
+  ["#/a1", "Polana"],
   ["#/a1/czasy-present-simple", "Present Simple"],
   ["#/c2/sciaga", "C2"],
   ["#/a1/nie-ma-takiej", ""],
@@ -31,10 +31,13 @@ const ADRESY = [
   ["#/powtorki/talie/import", "Import", WELCOME],
   ["#/powtorki/sesja", "", WELCOME],
   ["#/powtorki/moje-slowa", "Moje słowa", WELCOME],
+  ["#/paszport", "Paszport wędrowca", WELCOME],
+  ["#/paszport/pocztowki", "Pierwszą pocztówkę", WELCOME],
+  ["#/paszport/kapsula/a1", "Kapsuła czasu", WELCOME],
   ["#/fiszki", "Talie", WELCOME],
   ["#/bledy", "Moje błędy", WELCOME],
-  ["#/cwiczenia", "Ćwiczenia"],
-  ["#/cwiczenia/mieszane", "Ćwiczenia"],
+  ["#/cwiczenia", "Centrum ćwiczeń"],
+  ["#/cwiczenia/mieszane", "Centrum ćwiczeń"],
   ["#/cwiczenia/zestaw/a1-present-simple", ""],
   ["#/cwiczenia/slabe", ""],
   ["#/laboratorium-czasow", "Lab"],
@@ -153,7 +156,7 @@ async function main() {
     await page.waitForTimeout(100);
     await page.evaluate(function () { location.hash = "#/a2"; });
     await page.waitForTimeout(1000);
-    ok(/^A2/.test(await page.textContent("#view h1")), "spóźniony widok nadpisał treść");
+    ok(/^Las/.test(await page.textContent("#view h1")), "spóźniony widok nadpisał treść");
     await page.context().close();
   });
 

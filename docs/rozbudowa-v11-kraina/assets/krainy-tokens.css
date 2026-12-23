@@ -1,0 +1,14 @@
+/* Kolory scen krain. Generowane przez scripts/build_grafiki.py */
+:root .kraina-a1{--sc-niebo1:#fdeeb5;--sc-niebo2:#fbd98a;--sc-daleko:#b9dd8f;--sc-srodek:#7cc46a;--sc-blisko:#3fa653;--sc-grunt:#2c8f47;--sc-detal:#176335;--sc-swiatlo:#fff8dc;}
+:root .kraina-a2{--sc-niebo1:#d3eefb;--sc-niebo2:#a9dcf4;--sc-daleko:#8cc6de;--sc-srodek:#4f9fc4;--sc-blisko:#22739f;--sc-grunt:#1a5f88;--sc-detal:#0e3f60;--sc-swiatlo:#ffffff;}
+:root .kraina-b1{--sc-niebo1:#ffe3b0;--sc-niebo2:#fbbf8c;--sc-daleko:#c79ad6;--sc-srodek:#9a6bc4;--sc-blisko:#7146a8;--sc-grunt:#5c3592;--sc-detal:#3d2069;--sc-swiatlo:#fff3d6;}
+:root .kraina-b2{--sc-niebo1:#ffd9c2;--sc-niebo2:#f79ea2;--sc-daleko:#d8688f;--sc-srodek:#b9487c;--sc-blisko:#8f2f66;--sc-grunt:#a83c72;--sc-detal:#5c1a45;--sc-swiatlo:#fff0dd;}
+:root .kraina-c1{--sc-niebo1:#ffe9bf;--sc-niebo2:#ffc163;--sc-daleko:#f0a04b;--sc-srodek:#dd7420;--sc-blisko:#a94a12;--sc-grunt:#b9540f;--sc-detal:#6d2c0a;--sc-swiatlo:#fffaf0;}
+:root .kraina-c2{--sc-niebo1:#0f3a52;--sc-niebo2:#17687a;--sc-daleko:#1c8f94;--sc-srodek:#137579;--sc-blisko:#0c565e;--sc-grunt:#0b4c55;--sc-detal:#06323b;--sc-swiatlo:#e9fffb;}
+:root[data-theme="dark"] .kraina-a1{--sc-niebo1:#1c3a3a;--sc-niebo2:#2b5546;--sc-daleko:#2f6b4c;--sc-srodek:#27613f;--sc-blisko:#1f5236;--sc-grunt:#1a472f;--sc-detal:#0e2f20;--sc-swiatlo:#f4e3a1;}
+:root[data-theme="dark"] .kraina-a2{--sc-niebo1:#132c47;--sc-niebo2:#1b4262;--sc-daleko:#1f4f73;--sc-srodek:#1a4365;--sc-blisko:#143754;--sc-grunt:#102e48;--sc-detal:#091d30;--sc-swiatlo:#cfe8f7;}
+:root[data-theme="dark"] .kraina-b1{--sc-niebo1:#38244f;--sc-niebo2:#5a3563;--sc-daleko:#5c3f86;--sc-srodek:#4c3275;--sc-blisko:#3e2763;--sc-grunt:#332054;--sc-detal:#201338;--sc-swiatlo:#fbd9a0;}
+:root[data-theme="dark"] .kraina-b2{--sc-niebo1:#3a1a3c;--sc-niebo2:#6b2a4f;--sc-daleko:#7a2f5b;--sc-srodek:#66254e;--sc-blisko:#4f1c3f;--sc-grunt:#571f45;--sc-detal:#330f2a;--sc-swiatlo:#ffcfa8;}
+:root[data-theme="dark"] .kraina-c1{--sc-niebo1:#3a2019;--sc-niebo2:#6d3718;--sc-daleko:#8a4a1e;--sc-srodek:#743a17;--sc-blisko:#572a12;--sc-grunt:#4c2511;--sc-detal:#2c140a;--sc-swiatlo:#ffdca8;}
+:root[data-theme="dark"] .kraina-c2{--sc-niebo1:#07192b;--sc-niebo2:#0d3a4c;--sc-daleko:#13626b;--sc-srodek:#0e4d57;--sc-blisko:#0a3a44;--sc-grunt:#082f39;--sc-detal:#041c24;--sc-swiatlo:#d6fff6;}
+:root[data-theme="dark"] .kraina-a1{--sc-kwiat:#d9d3a4;--sc-kwiat2:#c79336;--sc-kwiat3:#b5533f;}

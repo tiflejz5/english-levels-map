@@ -6,10 +6,10 @@
  *   npm run zasoby        (albo: node tools/zbuduj-zasoby.js)
  *
  * Co trafia do assets/:
- *   fonts/   — Fraunces (display, osie wght + opsz) i Inter (tekst, oś wght),
- *              podzbiory latin i latin-ext (polskie znaki), woff2, przycięte do znaków używanych
- *              w aplikacji i grubości z css/style.css (z 256 KB do ok. 90 KB); wymaga paczki subset-font —
- *              bez niej zostają fonty, które już są w assets/fonts
+ *   fonts/   — National Park (nagłówki) i Atkinson Hyperlegible Next (tekst, też kursywa), oś wght, podzbiory latin
+ *              i latin-ext (polskie znaki), woff2, przycięte do znaków używanych w aplikacji i grubości z css/style.css.
+ *              Źródła: paczka docs/rozbudowa-v11-kraina/assets/fonts. Wymaga subset-font; bez niej zostają fonty,
+ *              które już są w assets/fonts
  *   ikony.js — dane używanych ikon Lucide (ELM.ICON_NODES), rysowane przez
  *              js/icons.js bez innerHTML; lista ikon: ICONS poniżej
  *   vendor/gsap.min.js — GSAP (ładowany na żądanie przez ELM.loadGsap)
@@ -27,12 +27,15 @@ const ROOT = path.join(__dirname, "..");
 const NM = path.join(ROOT, "node_modules");
 const OUT = path.join(ROOT, "assets");
 
+const FONT_SRC = path.join(ROOT, "docs", "rozbudowa-v11-kraina", "assets", "fonts");
 const FONTS = [
-  // [paczka, plik w paczce/files, nazwa docelowa, zakres grubości używany w css/style.css (szerszy = większy plik)]
-  ["@fontsource-variable/fraunces", "fraunces-latin-opsz-normal.woff2", "fraunces-latin.woff2", [500, 700]],
-  ["@fontsource-variable/fraunces", "fraunces-latin-ext-opsz-normal.woff2", "fraunces-latin-ext.woff2", [500, 700]],
-  ["@fontsource-variable/inter", "inter-latin-wght-normal.woff2", "inter-latin.woff2", [400, 750]],
-  ["@fontsource-variable/inter", "inter-latin-ext-wght-normal.woff2", "inter-latin-ext.woff2", [400, 750]]
+  // [plik w paczce, nazwa docelowa, zakres grubości używany w css/style.css (szerszy = większy plik)]
+  ["national-park-latin-wght-normal.woff2", "national-park-latin.woff2", [600, 750]],
+  ["national-park-latin-ext-wght-normal.woff2", "national-park-latin-ext.woff2", [600, 750]],
+  ["atkinson-hyperlegible-next-latin-wght-normal.woff2", "atkinson-latin.woff2", [400, 750]],
+  ["atkinson-hyperlegible-next-latin-ext-wght-normal.woff2", "atkinson-latin-ext.woff2", [400, 750]],
+  ["atkinson-hyperlegible-next-latin-wght-italic.woff2", "atkinson-kursywa-latin.woff2", [400, 750]],
+  ["atkinson-hyperlegible-next-latin-ext-wght-italic.woff2", "atkinson-kursywa-latin-ext.woff2", [400, 750]]
 ];
 
 /** Znaki fontów: cały zestaw latin-1 (własne słowa i notatki ucznia), polskie litery i wszystko, co występuje w aplikacji (np. IPA). */
@@ -57,8 +60,8 @@ const ICONS = [
   "flag", "info", "triangle-alert", "user-round", "external-link",
   "pin", "pin-off", "panel-left-open", "panel-left-close",
   "flame", "calendar-days", "map-pin", "list-checks", "sparkles", "notebook-text", "eye",
-  "flask-conical", "dumbbell", "volume-2", "shuffle", "arrow-left-right", "split", "layout-grid", "route",
-  "chart-column", "notebook", "clock", "corner-down-left", "file-text", "graduation-cap", "undo-2", "layers", "star"
+  "flask-conical", "dumbbell", "volume-2", "shuffle", "arrow-left-right", "layout-grid", "route",
+  "chart-column", "notebook", "clock", "file-text", "graduation-cap", "undo-2", "layers", "star", "tent", "footprints", "stamp", "volume-x"
 ];
 
 function need(file) {
@@ -75,25 +78,24 @@ fs.mkdirSync(path.join(OUT, "vendor"), { recursive: true });
 // ---------- Fonty ----------
 async function buildFonts() {
   let subset;
-  try { subset = require("subset-font"); } catch (e) {
-    console.log("Fonty: bez zmian (brak paczki subset-font; uruchom npm install, żeby je przyciąć od nowa)");
+  try { subset = (await import("subset-font")).default; } catch (e) { // import(), nie require: zależność ma top-level await
+    console.log("Fonty: bez zmian (" + (e.code === "ERR_MODULE_NOT_FOUND" ? "brak paczki subset-font; uruchom npm install, żeby je przyciąć od nowa" : e.message) + ")");
     return;
   }
   const text = usedChars();
   let before = 0, after = 0;
   for (const f of FONTS) {
-    const src = fs.readFileSync(need(path.join(NM, f[0], "files", f[1])));
-    const out = await subset(src, text, { targetFormat: "woff2", variationAxes: { wght: { min: f[3][0], max: f[3][1] } } });
-    fs.writeFileSync(path.join(OUT, "fonts", f[2]), out);
+    const src = fs.readFileSync(need(path.join(FONT_SRC, f[0])));
+    const out = await subset(src, text, { targetFormat: "woff2", variationAxes: { wght: { min: f[2][0], max: f[2][1] } } });
+    fs.writeFileSync(path.join(OUT, "fonts", f[1]), out);
     before += src.length;
     after += out.length;
   }
   console.log("Fonty: " + FONTS.length + " plików, " + Math.round(after / 1024) + " KB (przed przycięciem " + Math.round(before / 1024) + " KB)");
 }
 // Licencje fontów (SIL OFL) obok plików
-[["@fontsource-variable/fraunces", "Fraunces-LICENSE.txt"], ["@fontsource-variable/inter", "Inter-LICENSE.txt"]].forEach(function (l) {
-  const src = path.join(NM, l[0], "LICENSE");
-  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(OUT, "fonts", l[1]));
+[["LICENSE-national-park.txt", "NationalPark-LICENSE.txt"], ["LICENSE-atkinson.txt", "Atkinson-LICENSE.txt"]].forEach(function (l) {
+  fs.copyFileSync(need(path.join(FONT_SRC, l[0])), path.join(OUT, "fonts", l[1]));
 });
 
 // ---------- Ikony ----------

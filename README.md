@@ -10,7 +10,7 @@ Czysty HTML + CSS + JavaScript. Bez frameworków i bez kroku budowania; npm słu
 - **Podstrony niezbędnika** (110 punktów): zasada, tabele, przykłady, typowe błędy, ćwiczenie z ukrytymi odpowiedziami.
 - **Strona główna** z opisem i tabelą poziomów.
 - **Certyfikat C1:** strategie do każdej części egzaminu, 19 zestawów Use of English, które sprawdzają się same, trener Writing (timer, licznik słów) i trener Speaking (timery, nagrywanie). Trener mówienia jest też dla matury ustnej i B2 First, a dla E8 jako trening dodatkowy.
-- **Dziś** (`#/dzis`, na górze lewego panelu): powtórki na dziś, seria nauki („Dni z rzędu”, „Najdłuższa seria”), ostatnie 7 dni, postęp na poziomach A1–C2, „Kontynuuj” (ostatnio otwarta podstrona), odliczanie do egzaminu C1 i skrót „Dodaj błąd”.
+- **Dziś** (`#/dzis`, na górze lewego panelu): powtórki na dziś, seria nauki, bieżący tydzień, wyprawa tygodnia, postęp na poziomach A1–C2, „Kontynuuj” (ostatnio otwarta podstrona), odliczanie do egzaminu C1 i skrót „Dodaj błąd”.
 - **Szybki test poziomu** (`#/test-poziomu`): 12 pytań adaptacyjnych z puli 60 (gramatyka, słownictwo, czytanie), szacowany poziom (orientacyjnie), lista błędnych pytań z linkami do niezbędnika.
 - **Fiszki i błędy** (`#/powtorki`): jedna kolejka powtórek (fiszki z talii, „Moje błędy” z Dziennika i słabe punkty z ćwiczeń), jedna plakietka w pasku, zakładki Na dziś / Talie / Moje błędy / Moje słowa i wspólna sesja `#/powtorki/sesja`. Błędy z ćwiczeń Certyfikatu C1 i z testu poziomu można dodać jednym przyciskiem.
 - **Menu profilu** (prawy górny róg): lista profili z przełączaniem, zmiana nazwy (✎), usuwanie z potwierdzeniem (✕), „+ Dodaj profil” oraz sekcja **Dane** (Eksportuj / Importuj / Resetuj).
@@ -24,7 +24,7 @@ Czysty HTML + CSS + JavaScript. Bez frameworków i bez kroku budowania; npm słu
 
 Kliknij dwukrotnie `index.html`. Strona działa bezpośrednio z dysku (`file://`) i na GitHub Pages (https://tiflejz5.github.io/english-levels-map/). Nie trzeba niczego instalować.
 
-**Wygląd i zasoby:** zasady wizualne (tokeny, krainy A1–C2, typografia, ruch, dostępność, mikrotreści) opisuje [DESIGN.md](DESIGN.md). Fonty (Fraunces, Inter), ikony (Lucide) i GSAP pochodzą z npm, ale strona ich nie pobiera z sieci — kopie leżą w `assets/`. Po `npm install` lub aktualizacji paczek uruchom:
+**Wygląd i zasoby:** zasady wizualne (tokeny, krainy A1–C2, typografia, ruch, dostępność, mikrotreści) opisuje [DESIGN.md](DESIGN.md). Fonty (National Park, Atkinson Hyperlegible Next), ikony (Lucide) i GSAP pochodzą z npm, ale strona ich nie pobiera z sieci — kopie leżą w `assets/`. Po `npm install` lub aktualizacji paczek uruchom:
 
 ```bash
 npm run zasoby
@@ -33,11 +33,11 @@ npm run zasoby
 Kontrola kontrastu: `node tools/kontrast.js` sprawdza motyw jasny, ciemny i oba warianty sekcji Certyfikat C1.
 
 **Kierunek wizualny w skrócie** (szczegóły w [DESIGN.md](DESIGN.md)):
-- **Mapa podróży.** Poziomy to krainy w swoich kolorach, a postęp to szlak A1 → C2. Treść jest w typografii redakcyjnej: Fraunces w nagłówkach, Inter w tekście.
+- **Kraina.** Poziomy to sześć krain z własną sceną i kolorami, a postęp to jeden szlak od A1 do C2. National Park w nagłówkach, Atkinson Hyperlegible Next w tekście.
 - **Tokeny.** Wszystkie kolory, rozmiary, promienie i czasy są zmiennymi CSS na początku `css/style.css`. Poza nimi nie ma kolorów wpisanych na sztywno. Zakładka C1 ma własne tokeny (`html[data-section="certyfikat"]`): kość słoniowa z granatem i złotem za dnia, północny granat ze złotem w nocy.
-- **Ruch.** Proste rzeczy robi CSS. Zmiana strony to przejście z kierunkiem (View Transitions, `js/motion.js`), które rusza dopiero po wczytaniu plików nowego widoku. GSAP ładuje się na żądanie („Dziś”, wyniki, Szlak po zaliczeniu przystanku, Lab czasów, gratulacje). Przy `prefers-reduced-motion` nie ma ruchu, a widok od razu pokazuje stan końcowy.
+- **Ruch.** Proste rzeczy robi CSS. Zmiana strony to przejście z kierunkiem (View Transitions, `js/motion.js`), które rusza dopiero po wczytaniu plików nowego widoku. GSAP ładuje się na żądanie (wyniki, Lab czasów, gratulacje). Przy `prefers-reduced-motion` nie ma ruchu, a widok od razu pokazuje stan końcowy.
 - **Dostępność.** WCAG AA w obu motywach, widoczny fokus, cele ≥ 44 px, kolor nigdy nie jest jedynym nośnikiem informacji, a nazwy dostępne zgadzają się z widocznym tekstem.
-- **Biblioteki i licencje.** Fraunces i Inter (SIL OFL 1.1), Lucide (ISC), GSAP z wtyczkami DrawSVG i MotionPath (standardowa licencja GreenSock, bezpłatna). Wszystkie są kopiowane do `assets/`, bez CDN.
+- **Biblioteki i licencje.** National Park i Atkinson Hyperlegible Next (SIL OFL 1.1), Lucide (ISC), GSAP z wtyczką DrawSVG (standardowa licencja GreenSock, bezpłatna). Wszystkie są kopiowane do `assets/`, bez CDN.
 - **Callouty w treściach.** Sekcje takie jak „Najczęstsza pułapka”, „Na egzaminie C1”, „Kluczowe myśli”, „Co dalej” czy „Przykłady” są wyróżniane na podstawie tekstu nagłówka, a pliki `.md` zostają bez zmian. Nowy typ to wpis w `CALLOUT_RULES` w `js/callouts.js` i klasa `.callout-<typ>` w CSS (instrukcja w DESIGN.md, sekcja 3.7).
 
 Do przebudowania danych podstron (po zmianie plików `.md`/`.json` w `niezbednik/`) potrzebny jest Node.js:
@@ -71,7 +71,7 @@ Instrukcja obsługi dla nauczyciela (po polsku): [docs/INSTRUKCJA.md](docs/INSTR
 
 **Strona główna** (`#/`, `js/home.js`): gość widzi obietnicę, „Zacznij naukę”, „Sprawdź swój poziom”, trzy przykładowe zadania bez profilu i bez zapisu, mapę krain, egzaminy i „Dla nauczycieli”; dawna instrukcja jest pod rozwijanym nagłówkiem. Osoba z profilem ma na górze „Wróć do nauki” z następnym krokiem. Liczby treści i przykłady pochodzą z `dane/liczby.js` (`node tools/zbuduj-liczby.js`, część `npm run dane` i `npm run build`); po zmianie treści przebuduj dane, inaczej `npm test` zgłosi różnicę.
 
-**Pierwsze uruchomienie** (`#/start`, `js/start.js`): imię, cel, poziom, minuty dziennie; każdy krok i całość można pominąć. Profil powstaje dopiero na końcu. Efekt: start Szlaku, talie do poziomu, przypięty egzamin z datą i od razu pierwsza lekcja (quiz albo zestaw przystanku, a gdy przystanek ich nie ma: 5 fiszek z poziomu). Kto ma już profil, trafia z `#/start` na `#/dzis`.
+**Pierwsze uruchomienie** (`#/start`, `js/start.js`): imię, cel, poziom, minuty dziennie; każdy krok i całość można pominąć. Profil powstaje dopiero na końcu. Efekt: start Szlaku, talie do poziomu, przypięty egzamin z datą i od razu pierwsza lekcja w krokach. Kto ma już profil, trafia z `#/start` na `#/dzis`.
 
 **Plan na dziś** (`js/day-logic.js` czysta logika, `js/day.js` widok i zapis): minuty zamieniają się w powtórki, przystanki i quizy, odhaczane w trakcie; na końcu „Na dziś wystarczy”. Plan powstaje raz na dzień i nie rośnie od zaległości, a przerwa w serii niczego nie odbiera.
 
@@ -89,7 +89,18 @@ Instrukcja obsługi dla nauczyciela (po polsku): [docs/INSTRUKCJA.md](docs/INSTR
 
 Dzień nauki to dzień z co najmniej jedną aktywnością: zmiana „Umiem”, sprawdzone ćwiczenie C1, ukończona sesja powtórek, dodany wpis do dziennika, „Skończyłem” w trenerze Writing, timer trenera odliczony do końca albo ukończony test poziomu. Każde z tych miejsc wywołuje jedną funkcję `ELM.markActivity()`.
 
-Zapisujemy wyłącznie listę dni aktywności profilu. Serię liczy `ELM.learn.streak()`: jeśli dziś jeszcze nie było aktywności, a wczoraj była, seria nadal trwa.
+Zapisujemy wyłącznie listę dni aktywności profilu. Serię liczy `ELM.learn.streak()`: jeśli dziś jeszcze nie było aktywności, a wczoraj była, seria nadal trwa. Dwa dni przerwy w tygodniu (poniedziałek–niedziela) jej nie przerywają i nie zwiększają (`ELM.learn.REST_DAYS`); na „Dziś” to namiot z podpisem „odpoczynek”. Trzecia przerwa w tym samym tygodniu zaczyna serię od nowa, a karta pokazuje wtedy „Razem 23 dni na szlaku”.
+
+## Paszport, wyprawa i kapsuła czasu (paczka v11)
+
+- **Paszport** (`#/paszport`, `js/paszport.js`): stempel za każdy odcinek Szlaku, za test końcowy krainy i za komplet zestawów egzaminu. Stemple przyznaje czysta funkcja `ELM.paszportLogic.zdobyte` ze stanu Szlaku, testów i ćwiczeń; `ELM.motywacja.sync` zapisuje je przed animacją, więc zamknięcie karty niczego nie gubi. Profil z postępem dostaje je raz, z jednym komunikatem.
+- **Blaknięcie:** stempel jest wyraźny 3, 7, 21, 60 albo 120 dni (zależnie od `strength` 0–4), potem ma krycie 45% i podpis „blaknie”. „Odśwież stempel” to 6 pytań; od 4 dobrych `strength` rośnie o 1. Stempla nie da się stracić. Najwyżej jedna propozycja dziennie, w planie na „Dziś”.
+- **Pocztówki** (`#/paszport/pocztowki`): za ukończoną wyprawę tygodnia i za przebytą krainę, do pobrania jako PNG 1080 × 1350.
+- **Wyprawa tygodnia:** Spacer (2 przystanki, 2 sesje), Wycieczka (4 i 3) albo Wyprawa (6 i 5). Nieukończona znika w poniedziałek bez komentarza.
+- **Powrót:** po co najmniej 4 dniach bez nauki „Dziś” pokazuje jeden kafel z rozgrzewką. Zaległe powtórki pokazują się po 15 dziennie, terminy fiszek się nie zmieniają.
+- **Kapsuła czasu** (`#/paszport/kapsula/a1`): tekst na początku krainy, drugi po teście końcowym, oba obok siebie. Do 1500 znaków, wyświetlane tylko jako tekst.
+- **Dźwięk** (`js/dzwiek.js`): trzy krótkie dźwięki z WebAudio, domyślnie wyłączone. Przełącznik jest w sesji i w menu profilu.
+- **Kod:** logika bez DOM `js/paszport-logic.js` (dzień zawsze jako parametr), zapis `js/paszport-store.js`, połączenie z aplikacją i kafle na „Dziś” `js/motywacja.js`, style `css/paszport.css`.
 
 **Daty** to zawsze lokalny dzień użytkownika `RRRR-MM-DD` (bez godzin). Dzisiejszy dzień zwraca jedna funkcja `ELM.learn.today()`, którą w testach można podmienić.
 
@@ -137,9 +148,10 @@ Zapisujemy wyłącznie listę dni aktywności profilu. Serię liczy `ELM.learn.s
 ## Szlak i tryb gościa (paczka v7)
 
 - **Szlak** (`#/szlak`, `js/szlak.js`, logika `js/szlak-logic.js`, stan `js/szlak-store.js`): jedna droga przez krainy A1 → C2, 118 przystanków i 24 powtórki z `szlak/szlak.json`, odnogi egzaminów, arkusz przystanku (Przeczytaj, Sprawdź się, Zaliczone / Pomiń). Przystanek zalicza quiz ≥ 3/4, komplet „Umiem” albo zestaw tematyczny ≥ 80% (także gdy przystanek ma quiz). Quiz nigdy sam nie zaznacza „Umiem”. Krainy przed punktem startu (test poziomu albo wybór ręczny) są „pominięte”. Postęp krainy na mapie „Dziś” to zaliczone przystanki, na stronie poziomu zostaje checklista „Umiem”.
+- **Lekcja w krokach** (`#/szlak/<przystanek>`, `js/lekcja.js`, `js/lekcja-logic.js`): zgadywanka, karty z zasadą i pułapką z pliku Markdown, 4 pytania, jedno pytanie z wcześniejszego przystanku i poprawka błędów. Zalicza 3 z 4 za pierwszym razem. Przystanki bez quizu korzystają z zestawu albo z ćwiczenia ze strony z samooceną (`via: "self"`). Przerwana lekcja czeka do końca dnia (`sessionStorage`, `elm_lekcja.<profil>.<przystanek>`). Pełna strona tematu zostaje pod linkiem „Cała lekcja”.
 - **Dane:** `szlak/szlak.json` i `szlak/quizy/<poziom>/*.json` (quizy A1–B1; B2–C2 w kolejnych paczkach: nowy plik i pole `quiz` przy przystanku, bez zmian w kodzie, lista w `docs/braki-tresci.md`). `node tools/zbuduj-szlak.js` generuje `szlak/szlak-dane.js` i `szlak/quizy-<poziom>.js` (ładowane na żądanie). Walidacja: `npm run validate` uruchamia `scripts/validate_szlak.py` (pokrycie checklisty, strony, quizy).
 - **Tryb gościa:** treści publiczne działają bez profilu. Akcje zapisujące (`ELM.app.withProfile`) otwierają okno „Utwórz profil…” i po utworzeniu profilu same się wykonują. Strony osobiste (Dziś, Fiszki i błędy, Dziennik, Statystyki, Notatki, test poziomu, Szlak) bez profilu pokazują kartę powitalną pod tym samym adresem.
-- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-pierwsze.js`: nowy gość, pominięcie wszystkiego, powrót starego profilu, plan dnia; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-plany.js`: plany wyłączone i podgląd demo; `tools/e2e-zadania.js`: zadanie od nauczyciela od utworzenia do tabeli klasy i lekcji; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
+- **Testy przeglądarkowe:** `npm run e2e` (`tools/e2e-start.js`; `tools/e2e-pierwsze.js`: nowy gość, pominięcie wszystkiego, powrót starego profilu, plan dnia; `tools/e2e-wejscia.js`: wejście na każdy typ adresu z pustą pamięcią; `tools/e2e-plany.js`: plany wyłączone i podgląd demo; `tools/e2e-zadania.js`: zadanie od nauczyciela od utworzenia do tabeli klasy i lekcji; `tools/e2e-paszport.js`: paszport, seria, wyprawa, powrót, kapsuła i trzy scenariusze z podstawionym czasem; `tools/e2e-offline.js`: bez internetu i nowa wersja). Wymagają `playwright-core` i przeglądarki; bez nich się pomijają.
 - **Pomiar szybkości:** `npm run wydajnosc` (telefon 390 px, wolne 4G, procesor 4x wolniejszy). `-- --zapisz=nazwa` dopisuje wynik do `docs/wydajnosc.json`. Inne obciążenie komputera zmienia LCP o 0,2–0,4 s, więc porównuj pomiary z jednej chwili.
 
 ## Zadania od nauczyciela (v10)
@@ -206,7 +218,7 @@ Specyfikacja: `docs/rozbudowa-v6/spec/16-sciagi-i-zycie-i-egzamin.md` (sekcja 1)
 - **Treść:** `niezbednik/sciagi/<a1|a2|b1|b2|c1|c2>.md` (frontmatter: `id: sciaga-a2`, `level`, `title`, `summary`). Stałe nagłówki, bo steruje nimi układ druku: `## Czasy i formy` (na C1–C2 `## Struktury`) – tabela wzorów, maks. 8 wierszy; `## Gramatyka` – 4–8 punktów; `## Zwroty` – 10–16 par EN–PL; `## Słowa-sygnały` – tabela, maks. 10 wierszy; `## Uwaga na` – 5 błędów (✗ → ✓). Treść wynika wyłącznie z podstron tego poziomu; link `[[id]]` do podstrony na ekranie jest chipem, w druku znika. Walidacja: `python3 docs/rozbudowa-v6/scripts/validate_v6.py . --only sciagi`.
 - **Build:** `node tools/zbuduj-niezbednik.js` dołącza ściągi do `niezbednik/tresci/<poziom>.js` (tytuły do `niezbednik-dane.js`), a `node tools/zbuduj-szukaj.js` indeksuje je w wyszukiwarce jako „Ściąga A2”.
 - **Druk wszystkich stron treści** (`css/print.css`, ładowany tylko do druku, oraz `js/print.js`): ukryty interfejs (panel, górny pasek, wyszukiwarka, przyciski, „Umiem”, notatki, „Sprawdź się”, toasty i okna), biały papier i czarny tekst – na czas druku `js/print.js` przełącza jasny motyw (także gdy w aplikacji jest ciemny), `@page` A4 z marginesem 12 mm, tabele i nagłówki bez rozrywania, linki bez adresów, odpowiedzi ukryte pod „Pokaż odpowiedzi” drukują się na końcu strony pod nagłówkiem „Odpowiedzi” mniejszym krojem.
-- **Układ ściągi w druku:** dwie kolumny (odstęp 6 mm), nagłówek na całą szerokość z kodem poziomu (Fraunces), tabele bez przewijania, tekst 9,5–10 pt. Wymóg odbioru: **1 strona A4** na każdą ściągę; gdy treść się nie mieści, skracaj ją, nie zmniejszaj kroju poniżej 9,5 pt.
+- **Układ ściągi w druku:** dwie kolumny (odstęp 6 mm), nagłówek na całą szerokość z kodem poziomu, tabele bez przewijania, tekst 9,5–10 pt. Wymóg odbioru: **1 strona A4** na każdą ściągę; gdy treść się nie mieści, skracaj ją, nie zmniejszaj kroju poniżej 9,5 pt.
 - **Kontrola jednej strony:** `node tools/sciagi-pdf.js` (narzędzie deweloperskie, **nie** część `npm run build`) drukuje każdą ściągę do PDF (domyślnie `tmp/sciagi-pdf/`, poza repozytorium), liczy strony i sprawdza najmniejszy krój. Wymaga Playwrighta (`npm i -D playwright-core` albo `npx playwright install chromium`) i przeglądarki Chromium, Edge lub Chrome; opcje: poziomy (`node tools/sciagi-pdf.js a2 b1`), `--out <folder>`, `--browser msedge|chrome`. Kod wyjścia 1, gdy któraś ściąga ma więcej niż 1 stronę.
 
 ## Życie i egzamin (rozbudowa v6, etap 7)
@@ -350,7 +362,10 @@ Nazwa profilu: spacje na początku i końcu są obcinane, najwyżej 30 znaków, 
 | `elm_learnprefs_v1` | ustawienia nauki **per profil**: `{ autoJournal: true / false }` (menu profilu → Ustawienia nauki) |
 | `elm_notes_v1`    | notatki **per profil**: `{ items: { <klucz strony>: { text, updatedAt, title, route } } }`, zwykły tekst ≤ 10 000 znaków |
 | `elm_exams_v1`    | egzaminy z rejestru (nie C1) **per profil**: `{ exams: { <id egzaminu>: { examDate, drafts: { <zadanie>: tekst }, tasks: { <strona>: { <nr>: true } } } }, my?: { <id egzaminu, także C1>: "pinned" \| "hidden" } }` (w eksporcie, imporcie i resecie). Pole `my` jest opcjonalne: ręczne przypięcie albo odpięcie egzaminu na stronie głównej i Dziś; jego brak = automat („Moje egzaminy”: ustawiona data albo ukończony zestaw), stary plik bez pola wczytuje się bez zmian |
-| `elm.<profil>.szlak` | stan Szlaku **per profil** (paczka v7, spec 13): `{ version: 1, start: { level, source: "test" \| "manual" \| "default", at } \| null, stops: { <id przystanku>: { done, via: "quiz" \| "umiem" \| "skip" \| "set", best?, at } }, reviews: { <id powtórki>: { best, of, at } } }`; w eksporcie (część `szlak` kopii), imporcie (stary plik bez niej nie kasuje Szlaku), resecie i przy usunięciu profilu; zaliczenie „Umiem” liczy się na bieżąco z checklisty, nie jest kopiowane |
+| `elm.<profil>.szlak` | stan Szlaku **per profil** (paczka v7, spec 13): `{ version: 1, start: { level, source: "test" \| "manual" \| "default", at } \| null, stops: { <id przystanku>: { done, via: "quiz" \| "umiem" \| "skip" \| "set" \| "self", best?, at } }, reviews: { <id powtórki>: { best, of, at } } }`; w eksporcie (część `szlak` kopii), imporcie (stary plik bez niej nie kasuje Szlaku), resecie i przy usunięciu profilu; zaliczenie „Umiem” liczy się na bieżąco z checklisty, nie jest kopiowane |
+| `elm.<profil>.paszport` | stemple **per profil** (paczka v11, spec 17): `{ version: 1, since, stamps: { "a1-u1" \| "kraina-a1" \| "egzamin-<id>": { at, lastAt, strength: 0–4 } }, offer: { day, id, done } \| null, news, sound }`; dni jako `"RRRR-MM-DD"`; w eksporcie, imporcie (stary plik bez tej części działa), resecie i przy usunięciu profilu |
+| `elm.<profil>.wyprawa` | wyprawa tygodnia **per profil**: `{ version: 1, current: { week, kind: "spacer" \| "wycieczka" \| "wyprawa", base, stops, sessions, done } \| null, cards: [ { week, kind, at, level, stops } ] }`; eksport, import, reset i usuwanie jak wyżej |
+| `elm.<profil>.kapsula` | kapsuła czasu **per profil**: `{ version: 1, lands: { "A1": { start?: { text, at }, end?: { text, at }, skipped? } } }`, tekst do 1500 znaków; eksport, import, reset i usuwanie jak wyżej |
 | `elm_search_recent_v1` | ostatnie wyszukiwania `{ version: 1, items: [...] }` (globalnie dla urządzenia, poza eksportem, czyszczone przez „Resetuj dane”) |
 
 Wpis dziennika: `{ id, createdAt: "RRRR-MM-DD", context, myAnswer, correct, rule, source, category, itemId, ref, review: { stage, due, mastered } }`. Przy zapisie i imporcie pola są sprawdzane i przycinane (np. kontekst do 2000 znaków, odpowiedzi do 1000, źródło do 200). Wpisy bez kontekstu albo poprawnej odpowiedzi są odrzucane. Usunięcie profilu usuwa też jego dziennik, serię i wynik testu.
@@ -377,12 +392,15 @@ Format pliku eksportu:
     daily: { /* elm_daily_v1 */ },
     fiszki:   { "<id profilu>": { /* elm.<profil>.fiszki */ } },
     szlak:    { "<id profilu>": { /* elm.<profil>.szlak */ } },
+    paszport: { "<id profilu>": { /* elm.<profil>.paszport */ } },
+    wyprawa:  { "<id profilu>": { /* elm.<profil>.wyprawa */ } },
+    kapsula:  { "<id profilu>": { /* elm.<profil>.kapsula */ } },
     c1:       { examDate, best, drafts, tasks }   // elm_c1_v1; część opcjonalna, pomijana, gdy C1 jest nieużywane
   }
 }
 ```
 
-Części `fiszki`, `szlak` i `c1` są opcjonalne: gdy pliku ich brakuje, dane w przeglądarce zostają. Import przyjmuje też kopie w wersji 1 (bez części `learning`): wtedy dziennik, seria i wynik testu zostają dla profili o tych samych identyfikatorach. Działają też starsze pliki `kind: "content"` i `kind: "progress"` oraz same „gołe” dane. Plik postępu w najstarszym formacie (bez profili) trafia do aktywnego profilu.
+Części `fiszki`, `szlak`, `paszport`, `wyprawa`, `kapsula` i `c1` są opcjonalne: gdy pliku ich brakuje, dane w przeglądarce zostają. Import przyjmuje też kopie w wersji 1 (bez części `learning`): wtedy dziennik, seria i wynik testu zostają dla profili o tych samych identyfikatorach. Działają też starsze pliki `kind: "content"` i `kind: "progress"` oraz same „gołe” dane. Plik postępu w najstarszym formacie (bez profili) trafia do aktywnego profilu.
 
 Kształt treści:
 
@@ -528,6 +546,11 @@ english-levels-map/
 │  ├─ nauczyciel.js      tworzenie zadania (link, QR) i wyniki klasy
 │  ├─ tryb-lekcji.js     zadanie na rzutniku; wygląd wszystkich czterech w css/zadania.css
 │  ├─ sidebar.js         lewy panel (pasek / rozwinięcie / szuflada, przypinanie)
+│  ├─ nagrody.js         ekrany nagród na końcu lekcji i po quizie przystanku (logika: nagrody-logic.js, style: css/nagrody.css)
+│  ├─ paszport-logic.js   stemple, blaknięcie, wyprawa, powrót, kapsuła (bez DOM); zapis: paszport-store.js
+│  ├─ motywacja.js       łączy paszport z aplikacją: przyznawanie stempli, kafle na „Dziś”, odświeżanie stempla
+│  ├─ paszport.js        widoki #/paszport, pocztówek i kapsuły (style: css/paszport.css)
+│  ├─ dzwiek.js          trzy krótkie dźwięki z WebAudio, domyślnie wyłączone
 │  ├─ celebrate.js       gratulacje kamieni milowych
 │  ├─ exercise-logic.js  silnik zadań bez DOM: ocena, tasowanie, losowanie mixów
 │  ├─ exercise-engine.js sesja zadań, wynik, „Sprawdź się” na stronach tematów
@@ -560,7 +583,7 @@ english-levels-map/
 ├─ dane/                 mapa zestawów, mixy, Laboratorium czasów (lab-dane.js generowany)
 ├─ scripts/              skrypty z paczki rozbudowy (walidator i generatory w Pythonie)
 ├─ tools/zbuduj-zasoby.js   kopiuje fonty, ikony, GSAP i bibliotekę QR z node_modules do assets/
-├─ assets/               fonty, ikony, GSAP, favicony, wzór warstwic (kopie, bez CDN); krainy.js (symbole krain A1–C2) i stany-puste.js (ilustracje stanów pustych) z paczki v7, bez zmian
+├─ assets/               fonty, ikony, GSAP, favicony (kopie, bez CDN); krainy.js (symbole krain A1–C2) i stany-puste.js (ilustracje stanów pustych) z paczki v7, bez zmian
 ├─ DESIGN.md             zasady wyglądu, tokeny, komponenty, wyniki przeglądów
 ├─ docs/INSTRUKCJA.md    obsługa dla nauczyciela
 ├─ README.md

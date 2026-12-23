@@ -74,13 +74,13 @@ async function main() {
       return { names: names, urls: urls, v: ELM.pliki.VERSION };
     });
     ok(s.names.length === 1 && s.names[0] === "elm-pliki-" + s.v, "pamięci: " + s.names.join(", ") + " przy wersji " + s.v);
-    ["css/style.css?v=", "js/app.js?v=", "js/szlak.js?v=", "assets/fonts/inter-latin.woff2", "niezbednik/tresci/a2.js?v="].forEach(function (f) {
+    ["css/style.css?v=", "js/app.js?v=", "js/szlak.js?v=", "assets/fonts/atkinson-latin.woff2", "niezbednik/tresci/a2.js?v="].forEach(function (f) {
       ok(s.urls.some(function (u) { return u.indexOf(BASE + f) === 0; }), "brak w pamięci: " + f);
     });
     ok(s.urls.every(function (u) { return u.indexOf(BASE) === 0; }), "adres spoza strony");
   });
   online = false;
-  [["#/", "Wróć do nauki"], ["#/dzis", "Przebyta mapa"], ["#/a2/czasy-past-simple", "Past Simple"], ["#/szlak", "Szlak"], ["#/powtorki", "Fiszki i błędy"], ["#/statystyki", "Statystyki"]].forEach(function (a) {
+  [["#/", "Wróć do nauki"], ["#/dzis", "Następny przystanek na Polanie"], ["#/a2/czasy-past-simple", "Past Simple"], ["#/szlak", "Szlak"], ["#/powtorki", "Fiszki i błędy"], ["#/statystyki", "Statystyki"]].forEach(function (a) {
     page.todo = (page.todo || []).concat([a]);
   });
   for (const a of page.todo) {

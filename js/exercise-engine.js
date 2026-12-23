@@ -228,6 +228,7 @@ window.ELM = window.ELM || {};
       if (res.correct) creditReview(p);
       else if (run.mode !== "exam") toJournal(p, !run.isMix && !run.isWeak); // Egzamin: dopiero po zakończeniu sesji
     }
+    if (run.hooks && run.hooks.checked) run.hooks.checked(p); // lekcja w krokach zapisuje odpowiedź od razu, przed „Dalej”
     if (run.mode === "exam") return next();
     render();
     animate(res.correct);
@@ -308,8 +309,8 @@ window.ELM = window.ELM || {};
     if (ELM.app.refreshLearning) ELM.app.refreshLearning();
     if (!withToast) return;
     const text = r.action === "create" ? "Dodano do dziennika błędów"
-      : r.action === "reopen" ? "Opanowany błąd wrócił do dziennika – powtórka jutro"
-        : "Ten błąd jest już w dzienniku – powtórka jutro";
+      : r.action === "reopen" ? "Opanowany błąd wrócił do dziennika. Powtórka jutro"
+        : "Ten błąd jest już w dzienniku. Powtórka jutro";
     ELM.ui.toast({
       text: text, icon: "notebook-pen",
       action: { label: "Cofnij", onClick: function () {
@@ -317,7 +318,7 @@ window.ELM = window.ELM || {};
         run.journal.added = run.journal.added.filter(function (x) { return x !== rec; });
         p.journal = null;
         if (ELM.app.refreshLearning) ELM.app.refreshLearning();
-        ELM.ui.toast({ text: "Cofnięto – wpis nie trafił do dziennika.", duration: 3000 });
+        ELM.ui.toast({ text: "Cofnięto. Wpis nie trafił do dziennika.", duration: 3000 });
       } }
     });
   }
@@ -362,7 +363,7 @@ window.ELM = window.ELM || {};
     if (run.hooks && run.hooks.afterFinish) run.hooks.afterFinish(run); // np. gratulacje za zaliczony poziom
     render();
     U.setScroll(0);
-    focusLater(".ex-result .btn-primary, .ex-result .btn");
+    if (run.key !== "single:") focusLater(".ex-result .btn-primary, .ex-result .btn"); // pojedyncze zadanie: ekran po nim rysuje moduł, który je podał
   }
 
   /** Zadanie bez pełnej liczby punktów (pominięte dyktando się nie liczy). */
@@ -375,6 +376,7 @@ window.ELM = window.ELM || {};
     card.classList.remove("is-pop", "is-shake");
     void card.offsetWidth;
     card.classList.add(ok ? "is-pop" : "is-shake");
+    if (ok && ELM.dzwiek) ELM.dzwiek.dobrze();
   }
 
   let focusTimer = null;
@@ -484,7 +486,7 @@ window.ELM = window.ELM || {};
     const st = shared ? run.listen : p.st;
     const done = shared ? run.items.every(function (q) { return !!q.res; }) : !!p.res;
     // Zadanie ze wspólnym nagraniem poza swoim zestawem (np. w powtórce błędów) — bez nagrania
-    if (!script) return el("p", { class: "tool-note ex-listen-note", text: "Nagranie do tego zadania jest w pełnym zestawie – odpowiedz z pamięci albo otwórz zestaw." });
+    if (!script) return el("p", { class: "tool-note ex-listen-note", text: "Nagranie do tego zadania jest w pełnym zestawie. Odpowiedz z pamięci albo otwórz zestaw." });
     const max = p.item.maxPlays || 2;
     st.plays = st.plays || 0;
     const playing = speaking && speaking.p === owner;
@@ -507,7 +509,7 @@ window.ELM = window.ELM || {};
           }, ELM.ui.withIcon("play", st.plays ? "Odtwórz ponownie" : "Odtwórz")),
         el("span", { class: "ex-listen-count", "aria-live": "polite", text: "Odsłuchy: " + Math.min(st.plays, max) + "/" + max })
       ]));
-      nodes.push(el("p", { class: "tool-note ex-listen-note", text: (shared ? "Jedno nagranie do wszystkich zadań zestawu. " : "") + "Głos syntezowany w przeglądarce. To trening rozumienia – nagranie z egzaminu brzmi inaczej." }));
+      nodes.push(el("p", { class: "tool-note ex-listen-note", text: (shared ? "Jedno nagranie do wszystkich zadań zestawu. " : "") + "Głos syntezowany w przeglądarce. To trening rozumienia. Nagranie z egzaminu brzmi inaczej." }));
     }
     if (st.readMode || done) {
       const lines = String(script || "").split("\n").map(function (l) { return el("p", { text: l }); });
@@ -675,7 +677,7 @@ window.ELM = window.ELM || {};
     const selected = r ? item.tokens.slice(r[0], r[1] + 1).join(" ") : "";
     const nodes = [
       el("p", { class: "visually-hidden", id: "ex-prompt", text: "Znajdź błąd w zdaniu: " + item.tokens.join(" ") }),
-      el("div", { class: "ex-sentence", role: "group", "aria-label": "Wyrazy zdania – kliknij błędny" }, tokens)
+      el("div", { class: "ex-sentence", role: "group", "aria-label": "Wyrazy zdania: kliknij błędny" }, tokens)
     ];
     if (!done) {
       nodes.push(el("p", { class: "tool-note", text: r
@@ -937,7 +939,7 @@ window.ELM = window.ELM || {};
       done ? null : el("div", { class: "ex-tools" }, [
         item.hint ? el("button", { type: "button", class: "btn btn-link btn-small", "aria-expanded": st.hint ? "true" : "false", "aria-controls": "ex-hint",
           onclick: function () { st.hint = !st.hint; repaint("hint"); }, "data-fk": "hint" }, ELM.ui.withIcon("circle-question-mark", st.hint ? "Ukryj podpowiedź" : "Podpowiedź")) : null,
-        el("span", { class: "tool-note", text: "Enter sprawdza, Shift+Enter – nowa linia." })
+        el("span", { class: "tool-note", text: "Enter sprawdza, Shift+Enter dodaje nową linię." })
       ]),
       item.hint && (st.hint || done) ? el("p", { class: "ex-hint", id: "ex-hint" }, [el("span", { class: "review-label", text: "Podpowiedź: " }), el("span", { lang: "en", text: item.hint })]) : null
     ];
@@ -1001,7 +1003,7 @@ window.ELM = window.ELM || {};
       ]),
       el("label", { class: "field-label", for: "ex-answer", text: "Zapisz, co słyszysz" }),
       area,
-      done ? null : el("p", { class: "tool-note ex-keys-hint", text: "Enter sprawdza, Shift+Enter – nowa linia." })
+      done ? null : el("p", { class: "tool-note ex-keys-hint", text: "Enter sprawdza, Shift+Enter dodaje nową linię." })
     ];
   }
 
@@ -1041,7 +1043,7 @@ window.ELM = window.ELM || {};
     if (item.type === "transformation") return [item.before, item.answers[0], item.after].filter(Boolean).join(" ");
     if (item.type === "translate") return item.accepted[0];
     if (item.type === "dictation") return item.text;
-    if (item.noError) return "Zdanie jest poprawne – nie ma w nim błędu.";
+    if (item.noError) return "Zdanie jest poprawne. Nie ma w nim błędu.";
     const t = item.tokens.slice();
     const fix = item.fixes[0];
     t.splice(item.errorRange[0], item.errorRange[1] - item.errorRange[0] + 1, fix);
@@ -1111,18 +1113,18 @@ window.ELM = window.ELM || {};
       else if (!res.rangeOk) verdict = "Błąd był w innym miejscu: „" + item.tokens.slice(item.errorRange[0], item.errorRange[1] + 1).join(" ") + "”.";
       else verdict = "Dobry fragment, ale poprawka nie pasuje.";
     }
-    if (item.type === "reorder" && !res.correct && res.diffAt >= 0) verdict = "Niestety nie – ułożenie różni się od wyrazu nr " + (res.diffAt + 1) + ".";
+    if (item.type === "reorder" && !res.correct && res.diffAt >= 0) verdict = "Niestety nie. Ułożenie różni się od wyrazu nr " + (res.diffAt + 1) + ".";
     if (!res.correct && res.points > 0) verdict = "Częściowo dobrze.";
-    if (!res.correct && res.spelling && (item.type === "translate" || item.type === "dictation")) verdict = "Prawie – uwaga na pisownię.";
-    if (res.skipped) verdict = "Pominięte – bez głosu angielskiego to zadanie nie liczy się do wyniku.";
+    if (!res.correct && res.spelling && (item.type === "translate" || item.type === "dictation")) verdict = "Prawie. Uwaga na pisownię.";
+    if (res.skipped) verdict = "Pominięte. Bez głosu angielskiego to zadanie nie liczy się do wyniku.";
     lines.push(el("p", { class: "lt-verdict" }, [
       el("span", { class: "c1-mark " + (res.correct ? "is-ok" : "is-bad"), "aria-hidden": "true" }, ELM.icon(res.correct ? "check" : res.skipped ? "arrow-right" : "x", { size: 14 })),
       el("strong", { text: verdict }),
       res.max > 1 ? el("span", { class: "ex-points num", text: " " + res.points + " / " + res.max + " pkt" }) : null
     ]));
-    if (item.type === "short-answer" && res.spelling) lines.push(el("p", { class: "ex-spelling", text: "Uwaga na pisownię – brakuje jednej litery albo jedna jest inna." }));
+    if (item.type === "short-answer" && res.spelling) lines.push(el("p", { class: "ex-spelling", text: "Uwaga na pisownię: brakuje jednej litery albo jedna jest inna." }));
     if (item.type === "gap-fill") {
-      res.gaps.forEach(function (g, i) { if (g.spelling) lines.push(el("p", { class: "ex-spelling", text: "Luka " + (i + 1) + ": uwaga na pisownię – brakuje jednej litery albo jedna jest inna." })); });
+      res.gaps.forEach(function (g, i) { if (g.spelling) lines.push(el("p", { class: "ex-spelling", text: "Luka " + (i + 1) + ": uwaga na pisownię: brakuje jednej litery albo jedna jest inna." })); });
     }
     if (item.type === "transformation") {
       if (res.msg) lines.push(el("p", { class: "ex-spelling", text: res.msg }));
@@ -1141,7 +1143,7 @@ window.ELM = window.ELM || {};
       lines.push(el("p", { class: "journal-row is-right" }, [el("span", { class: "review-label", text: res.skipped ? "Tekst: " : "Poprawnie: " }), el("strong", { lang: sentence ? "en" : null, text: model })]));
     }
     if (p.reviewed) lines.push(el("p", { class: "ex-journal-note is-ok" }, [ELM.icon("check", { size: 14 }), " Zaliczona powtórka z dziennika"]));
-    if (p.journalLimit) lines.push(el("p", { class: "ex-journal-note", text: "Dziennik jest pełny na dziś – ten błąd zapisałem tylko w statystykach." }));
+    if (p.journalLimit) lines.push(el("p", { class: "ex-journal-note", text: "Dziennik jest pełny na dziś. Ten błąd zapisałem tylko w statystykach." }));
     if (item.explanation) lines.push(el("p", { text: item.explanation }));
     if (item.trap) {
       lines.push(el("div", { class: "ex-trap" }, [
@@ -1218,6 +1220,7 @@ window.ELM = window.ELM || {};
   function renderItem(view) {
     const p = run.items[run.i];
     const done = !!p.res;
+    view.appendChild(el("h1", { class: "visually-hidden", text: run.title })); // w sesji nagłówek z paskiem jest schowany
     view.appendChild(el("header", { class: "tool-head ex-head" }, [
       el("p", { class: "tool-eyebrow" }, el("a", { href: backLink().href }, run.title)),
       run.hooks && run.hooks.progress ? run.hooks.progress() : progressDots() // powtórki (js/fiszki.js): jeden pasek postępu całej sesji
@@ -1248,10 +1251,11 @@ window.ELM = window.ELM || {};
       ]));
     }
     view.appendChild(el("section", {
-      class: "card ex-card ex-type-" + p.item.type + (done ? (p.res.correct ? " is-correct" : " is-wrong") : ""), "aria-labelledby": "ex-type",
+      class: "card ex-card ex-type-" + p.item.type + (done ? (p.res.correct ? " is-correct" : " is-wrong") : ""), "aria-labelledby": "ex-type", "data-level": p.item.level || null,
       style: /^[ABC][12]$/.test(p.item.level || "") ? "--mark:var(--lvl-" + p.item.level.toLowerCase() + "-glow)" : null
     }, [
-      el("h2", { class: "ex-type", id: "ex-type", text: TYPE_LABEL[p.item.type] || "Zadanie" }),
+      el("h2", { class: "ex-type", id: "ex-type", text: (run.hooks && run.hooks.label) || TYPE_LABEL[p.item.type] || "Zadanie" }),
+      run.hooks && run.hooks.lead ? el("p", { class: "ex-lead", text: run.hooks.lead }) : null,
       el("div", { class: "ex-body" }, body),
       el("div", { class: "ex-status" + (done ? " lt-feedback " + (p.res.correct ? "is-ok" : "is-bad") : ""), role: "status", "aria-live": "polite" }, done ? feedback(p) : null),
       el("div", { class: "tool-actions ex-actions" }, [
@@ -1264,7 +1268,7 @@ window.ELM = window.ELM || {};
 
   const COMMENTS = [
     [100, "Komplet! Ten temat masz w małym palcu."],
-    [80, "Świetnie – zostały drobiazgi do dopracowania."],
+    [80, "Świetnie. Zostały drobiazgi do dopracowania."],
     [50, "Dobra robota. Przejrzyj błędy poniżej i spróbuj jeszcze raz."],
     [0, "Dobry początek. Wróć do tematu, a potem powtórz błędne zadania."]
   ];
@@ -1309,7 +1313,7 @@ window.ELM = window.ELM || {};
     }
 
     view.appendChild(el("section", { class: "card ex-review" }, [
-      el("h2", { class: "section-title", text: wrong.length ? "Do poprawki (" + wrong.length + ")" : "Bez błędów – brawo!" }),
+      el("h2", { class: "section-title", text: wrong.length ? "Do poprawki (" + wrong.length + ")" : "Bez błędów. Brawo!" }),
       wrong.length ? el("ol", { class: "ex-wrong" }, wrong.map(function (p) {
         const mine = userAnswer(p);
         return el("li", null, [
@@ -1338,7 +1342,7 @@ window.ELM = window.ELM || {};
     const s = run.suggest;
     if (!s) return null;
     if (s.state === "done") return el("div", { class: "ex-umiem is-done", role: "status" }, [ELM.icon("check", { size: 18 }), el("p", { text: "Zaznaczono „Umiem”. Brawo!" })]);
-    if (s.state === "later") return el("div", { class: "ex-umiem", role: "status" }, el("p", { class: "tool-note", text: "W porządku – nie zapytam o ten punkt przez 14 dni." }));
+    if (s.state === "later") return el("div", { class: "ex-umiem", role: "status" }, el("p", { class: "tool-note", text: "W porządku. Nie zapytam o ten punkt przez 14 dni." }));
     return el("div", { class: "ex-umiem", role: "status" }, [
       el("span", { class: "ex-umiem-icon", "aria-hidden": "true" }, ELM.icon("sparkles", { size: 20 })),
       el("div", { class: "ex-umiem-body" }, [
@@ -1369,7 +1373,7 @@ window.ELM = window.ELM || {};
     if (created) lines.push("Dodano " + created + " " + plural(created, "błąd", "błędy", "błędów") + " do dziennika.");
     if (updated) lines.push(updated + " " + plural(updated, "błąd był", "błędy były", "błędów było") + " już w dzienniku – " + (updated === 1 ? "jego powtórka" : "ich powtórki") + " jutro.");
     if (j.reviewed) lines.push("Zaliczone powtórki z dziennika: " + j.reviewed + ".");
-    if (j.limit) lines.push("Dziennik jest pełny na dziś – kolejne błędy zapisuję tylko w statystykach.");
+    if (j.limit) lines.push("Dziennik jest pełny na dziś. Kolejne błędy zapisuję tylko w statystykach.");
     const off = !pd().prefs().autoJournal && run.items.some(function (p) { return p.res && isWrong(p); });
     if (!lines.length && !off) return null;
     const box = el("div", { class: "ex-journal" }, [
@@ -1385,7 +1389,7 @@ window.ELM = window.ELM || {};
             run.items.forEach(function (p) { p.journal = null; });
             if (ELM.app.refreshLearning) ELM.app.refreshLearning();
             repaint(null);
-            ELM.ui.toast({ text: "Cofnięto – błędy z tej sesji nie trafiły do dziennika.", duration: 3000 });
+            ELM.ui.toast({ text: "Cofnięto. Błędy z tej sesji nie trafiły do dziennika.", duration: 3000 });
           } }, ELM.ui.withIcon("rotate-ccw", "Cofnij wszystkie"))
         ]) : null
       ])
@@ -1537,13 +1541,15 @@ window.ELM = window.ELM || {};
   /**
    * Jedno zadanie w sesji „Fiszki i błędy” (js/fiszki.js, paczka v8): zadanie ze słabych punktów w widoku silnika
    * (sprawdzenie, wyjaśnienie, dziennik podejść). cfg: { item, back: { href, label }, progress(), onDone({ correct, skipped }) }.
+   * Lekcja w krokach (js/lekcja.js) podaje też title (źródło wpisu w dzienniku), lesson: true (podejście liczone jak w quizie)
+   * i hooks: label, lead, checked(p), noLog, noActivity.
    * Po „Dalej” silnik oddaje wynik przez onDone i nie rysuje własnego ekranu wyniku.
    */
   function startSingle(cfg) {
     let reported = false;
     newRun({
-      key: "single:", title: cfg.back.label, items: [cfg.item], mode: "learn", isMix: true, isWeak: true, back: cfg.back,
-      hooks: {
+      key: "single:", title: cfg.title || cfg.back.label, items: [cfg.item], mode: "learn", isMix: true, isWeak: !cfg.lesson, back: cfg.back,
+      hooks: Object.assign({
         progress: cfg.progress, nextLabel: "Dalej", noJournal: !!cfg.noJournal,
         finish: function (r, s) { return { correct: s.total > 0 && s.score === s.total, skipped: !!(r.items[0].res && r.items[0].res.skipped) }; },
         renderDone: function (view, r) {
@@ -1551,7 +1557,7 @@ window.ELM = window.ELM || {};
           reported = true;
           cfg.onDone(r.final);
         }
-      }
+      }, cfg.hooks)
     });
     run.phase = "item";
     run.fixedRoute = { kind: "single" };
@@ -1705,7 +1711,7 @@ window.ELM = window.ELM || {};
       el("p", { class: "ex-set-score" + (score ? "" : " is-empty") }, score
         ? [el("span", null, ["Najlepszy: ", el("strong", { class: "num", text: scoreText(score.best) })]), el("span", null, ["Ostatni: ", el("span", { class: "num", text: scoreText(score.last) })])]
         : "Jeszcze nie rozwiązany"),
-      el("a", { class: "btn btn-primary btn-small", href: BASE + "/zestaw/" + meta.id, "aria-label": (score ? "Zacznij ponownie: " : "Zacznij: ") + meta.title }, ELM.ui.withIcon("play", score ? "Zacznij ponownie" : "Zacznij"))
+      el("a", { class: "btn btn-secondary btn-small", href: BASE + "/zestaw/" + meta.id, "aria-label": (score ? "Jeszcze raz: " : "Zacznij: ") + meta.title }, score ? "Jeszcze raz" : "Zacznij")
     ]);
   }
 

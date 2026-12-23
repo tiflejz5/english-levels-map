@@ -125,12 +125,6 @@ window.ELM = window.ELM || {};
   function pageHead(o) {
     const h = document.createElement("header");
     h.className = "tool-head" + (o.className ? " " + o.className : "");
-    if (o.eyebrow) {
-      const p = document.createElement("p");
-      p.className = "eyebrow";
-      p.textContent = o.eyebrow;
-      h.appendChild(p);
-    }
     const t = document.createElement("h1");
     t.className = "tool-title";
     t.textContent = o.title;

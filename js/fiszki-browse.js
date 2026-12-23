@@ -97,7 +97,7 @@ window.ELM = window.ELM || {};
       study,
       el("span", { class: "tool-note", text: studyNow
         ? "Poza planem dnia, bez limitów: " + studyNow + " " + (studyNow === 1 ? "karta" : (studyNow % 10 >= 2 && studyNow % 10 <= 4 && (studyNow % 100 < 12 || studyNow % 100 > 14)) ? "karty" : "kart") + " (nowe, w nauce i zaległe)."
-        : "Nic do nauki teraz – pozostałe karty wrócą w swoich terminach." })
+        : "Nic do nauki teraz. Pozostałe karty wrócą w swoich terminach." })
     ]));
     view.appendChild(el("div", { class: "fc-actions" }, actions));
     view.appendChild(opts);

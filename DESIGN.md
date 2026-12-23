@@ -11,14 +11,34 @@ Plan prac wizualnych:
 
 ---
 
-## 1. Kierunek: „Mapa podróży” z typografią redakcyjną
+## 1. Kierunek: „Kraina”
 
-- **Metafora.** Nauka to wędrówka po mapie od A1 do C2. Poziomy to „krainy” w swoich kolorach, a postęp to szlak. Gradient marki biegnie przez kolory krain w kolejności A1 → C2.
-- **Nastrój.** Spokojny, ciepły i dorosły, z odrobiną przygody. Nie dziecinny i nie korporacyjny. Inspiracją jest papier starego atlasu (krem, atrament) za dnia i mapa nocą (głęboki granat) po zmroku.
-- **Typografia.** Nagłówki, kody poziomów i duże liczby są w kroju display z charakterem (Fraunces, szeryf o zmiennym rozmiarze optycznym). Tekst jest w czytelnym kroju bezszeryfowym (Inter).
-- **Kolor.** Kolor ma znaczenie, nie jest dekoracją. Barwa krainy pojawia się tam, gdzie chodzi o dany poziom: kropka, pasek, tło karty poziomu, znacznik „Umiem”. Chrom interfejsu (przyciski, linki, ramki) jest neutralny: atrament plus jeden akcent.
-- **Grywalizacja.** Tylko przy kamieniach milowych (etap 3). Poza nimi aplikacja jest spokojna.
-- **Czego unikamy.** Białych kart z szarą ramką jako jedynego środka wyrazu, tęczy bez znaczenia, ciężkich efektów (WebGL, cząsteczki), wygładzania przewijania i szablonowego „dashboardu SaaS”.
+Wzór: `docs/rozbudowa-v11-kraina/makieta/makieta.html` (zrzuty w tym samym folderze). Gdy ten plik i makieta się różnią, pierwszeństwo ma makieta.
+
+- **Metafora.** Nauka to wędrówka szlakiem przez sześć krain: Polana (A1), Las (A2), Wzgórza (B1), Jezioro (B2), Góry (C1), Szczyt (C2). Każda ma własną scenę, porę dnia i zestaw kolorów. Kraina ma być rozpoznawalna bez czytania nazwy.
+- **Kolor niesie miejsce.** Na stronach krainy tło jest w jej odcieniu (`--lvl-tint`), a przycisk w jej kolorze (`--lvl-btn`). Poza krainami tło jest szałwiowe (`--bg`), a przycisk atramentowy.
+- **Białe bloki zamiast ramek.** Treść leży na białych blokach bez obrysu i cienia. Hierarchię dają wielkość pisma, odstęp i kolor tła.
+- **Żółty drogowskazu (`--sign`) znaczy tylko „tu jesteś”, aktywną zakładkę i pułapkę w lekcji.** Nie jest kolorem ozdobnym ani ostrzeżeniem systemowym.
+- **Jedna scena, jeden główny przycisk** na ekranie.
+
+### 1.1 Znak szlaku
+
+Trzy poziome pasy: biały, kolor krainy, biały. Pojawia się tylko tu:
+
+1. przystanek na Szlaku (kwadrat 64 px, promień 14 px);
+2. pasek postępu sesji (odcinki w trzech pasach);
+3. zaliczenie: środkowy pas zamalowuje się od lewej do prawej;
+4. słupek w scenach krain;
+5. ikona aplikacji i ekran startowy PWA (paczka v11, etap 4).
+
+### 1.2 Zakazy
+
+- Bez kart w kartach i bez cienkich ramek wokół wszystkiego.
+- Bez tej samej siatki trzech kafli z ikoną na kolejnych ekranach. Zbiór podobnych rzeczy (zestawy, wzorce, talie, egzaminy) to lista w jednym białym bloku.
+- Bez gradientów fioletowo-niebieskich, poświat i rozmytych plam.
+- Bez etykiet wersalikami nad każdym nagłówkiem. `ELM.ui.pageHead` nie ma już pola `eyebrow`.
+- Bez emoji i symboli ✓ ✗ → jako ikon. Ikony tylko z `ELM.icon`. Znaki ❌ i ✅ z plików lekcji rysuje jako ikony `js/markdown.js` (`.md-mark`).
+- Bez półpauz łączących dwa zdania w tekstach interfejsu.
 
 ## 2. Tokeny
 
@@ -28,36 +48,49 @@ Wszystkie wartości są zmiennymi CSS na początku `css/style.css`. Motyw wybier
 
 | Token | Jasny | Ciemny | Do czego |
 |---|---|---|---|
-| `--bg` | `#faf6ee` | `#0e1526` | tło strony |
-| `--surface` | `#fffdf9` | `#151e33` | karty, pola, menu |
-| `--surface-2` | `#f3ede0` | `#1c2742` | lewy panel, delikatne wypełnienia |
-| `--surface-3` | `#e9e1cf` | `#263352` | tory, chipy |
-| `--surface-raised` | `#fffefb` | `#19233b` | karta uniesiona (hover) |
-| `--ink` | `#1d2433` | `#eaf0fa` | tekst główny |
-| `--ink-muted` | `#545d6e` | `#a3aec2` | tekst drugorzędny (≥ 4.5:1 także na `surface-2/3`) |
-| `--ink-faint` | `#69707f` | `#8792a8` | placeholdery |
-| `--line` | `#e6dfcf` | `#27334f` | linie dekoracyjne |
-| `--line-strong` | `#d4c9b2` | `#34426a` | wyraźniejsze ramki (np. przycisk drugorzędny) |
-| `--line-control` | `#8c8471` | `#6d7a99` | obramowania pól i kontrolek (≥ 3:1) |
+| `--bg` | `#dfe7e1` | `#0d1a15` | tło stron poza krainą (szałwia / ciemny las) |
+| `--surface` | `#ffffff` | `#16261f` | karty, pola, menu |
+| `--surface-2` | `#edf2ee` | `#1e3229` | lewy panel, wydzielony fragment wewnątrz karty |
+| `--surface-3` | `#d3ddd6` | `#294237` | tory, chipy |
+| `--ink` | `#14261f` | `#edf5ef` | tekst główny |
+| `--ink-muted` | `#4c5f56` | `#a9bcb1` | tekst drugorzędny (≥ 4,5:1 także na `surface-2` i na tłach krain) |
+| `--ink-faint` | `#5f7168` | `#8fa398` | placeholdery |
+| `--line` | `#cfdad2` | `#294237` | linia między wierszami listy |
+| `--line-strong` | `#b2c2b7` | `#3b5a4c` | wyraźniejszy podział |
+| `--line-control` | `#6b7d73` | `#768e82` | obrysy pól i kontrolek (≥ 3:1) |
 
-`--ink-muted` przyciemniłem względem punktu startowego briefu (`#5B6475` → `#545d6e`), żeby miał 4.5:1 także na `--surface-3`.
+Linia służy do rozdzielania wierszy i do pól formularza. Nie obrysowuje kart.
 
-### 2.2 Akcent i stany
+W krainie `.main` dostaje `--bg: var(--lvl-xx-tint)`: na stronie poziomu, tematu i w sesji (`.main:has(> .view.lvl-X)` albo klasa `lvl-X` z `js/sesja.js`).
 
-- `--accent` (`#2c55c4` jasny / `#8db0ff` ciemny): linki, fokus, wyróżnienia.
-- Przycisk główny ma kolor atramentu (`--accent-bg`: `#1d2433` / `#eaf0fa`) z tekstem `--on-accent`. Daje to redakcyjny, „drukowany” charakter, a kolor zostaje dla krain.
-- Stany `--success`, `--warning` i `--danger` (z wariantami `-soft`, `-border`, `-fill`, `-bg`) są **zarezerwowane**. Nie są kolorami poziomów, zawsze idą w parze z ikoną lub słowem.
+### 2.2 Akcent, drogowskaz i stany
+
+- `--accent` (`#17604a` / `#8fd8b4`): linki i wyróżnienia. W krainie przyjmuje jej kolor.
+- `--sign` (`#ffd34d`, tekst `--on-sign` `#14261f`, tak samo w obu motywach): tylko trzy zastosowania z sekcji 1.
+- **Przycisk główny:** poza krainą `--accent-bg` (atrament), w krainie `--lvl-btn` z krawędzią `--lvl-edge`.
+- Stany `--success`, `--warning` i `--danger` (z wariantami) są zarezerwowane. Nie są kolorami poziomów i zawsze idą w parze z ikoną lub słowem.
 
 ### 2.3 Krainy (poziomy A1–C2)
 
-Każdy poziom ma cztery tokeny, osobno dla obu motywów:
+**Kolory interfejsu krainy (v11):** biały tekst na `-btn` i `-text` na `-tint` mają ≥ 4,5:1.
+
+| Token | Do czego |
+|---|---|
+| `--lvl-xx-btn` | przycisk główny, wybrana opcja, środkowy pas znaku szlaku |
+| `--lvl-xx-edge` | dolna krawędź przycisku, tabliczki z białym tekstem na scenie |
+| `--lvl-xx-tint` | tło strony i sesji |
+| `--lvl-xx-text` | kolorowy tekst na `-tint` |
+| `--sc-*` | kolory sceny (niebo, plany, grunt, detal, światło) i nazwy na niebie (`--sc-title`) |
+
+Sceny (`ELM.sceny.scena(poziom)`, pliki `assets/sceny/*.js`) są kopiami z paczki v11 i wczytują się na żądanie. Kadr na wąskim ekranie jest przesunięty w prawo, żeby słońce, księżyc i szczyty nie wchodziły pod nazwę krainy. Karta ze sceną ma proporcję 535 : 230, a do 600 px szerokości stałą wysokość 180 px.
+
+**Kolory znaczników**, osobno dla obu motywów:
 
 | Token | Do czego |
 |---|---|
 | `--lvl-xx` | kolor główny (kropka, pasek, wypełnienie) |
 | `--lvl-xx-soft` | tło / tor paska |
 | `--lvl-xx-ink` | tekst na tle `-soft` (AA ≥ 4.5:1, w praktyce > 8:1) |
-| `--lvl-xx-glow` | poświata (ciemny motyw, wyróżnienia) |
 
 | Poziom | Barwa | Jasny | Ciemny |
 |---|---|---|---|
@@ -68,8 +101,8 @@ Każdy poziom ma cztery tokeny, osobno dla obu motywów:
 | C1 | pomarańcz | `#e06d00` | `#e06d00` |
 | C2 | turkus | `#06999a` | `#12a7a7` |
 
-- Element z klasą `.lvl-A1` … `.lvl-C2` dostaje zmienne kontekstowe `--lvl`, `--lvl-soft`, `--lvl-ink` i `--lvl-glow`. Komponenty używają tylko ich.
-- **Paleta jest policzona, nie dobrana na oko.** Sprawdza ją walidator palet kategorialnych (skill `dataviz`) dla jasnego tła `#fffdf9`/`#faf6ee` i ciemnego `#151e33`/`#0e1526`. Wynik:
+- Element z klasą `.lvl-A1` … `.lvl-C2` dostaje zmienne kontekstowe `--lvl`, `--lvl-soft`, `--lvl-ink`, `--lvl-btn`, `--lvl-edge`, `--lvl-tint`, `--lvl-text` i `--sc-*`. Komponenty używają tylko ich.
+- **Paleta jest policzona, nie dobrana na oko.** Sprawdza ją walidator palet kategorialnych (skill `dataviz`) dla teł sprzed v11; po zmianie teł kontrast znaczników sprawdza `tools/kontrast.js`. Wynik:
   - jasność w paśmie, nasycenie ≥ 0.10;
   - sąsiednie pary przy symulacji protanopii i deuteranopii ΔE ≥ 11.6 (cel 8);
   - normalne widzenie ΔE ≥ 17.6 (próg 15);
@@ -82,36 +115,30 @@ Każdy poziom ma cztery tokeny, osobno dla obu motywów:
 
 ### 2.4 Gradient marki
 
-`--brand-gradient`: liniowy przez `--lvl-a1` → `--lvl-c2`. Używany **oszczędnie**: znak logo, pierścień postępu, ewentualnie pojedynczy akcent kamienia milowego. Nigdy jako tło tekstu ani tło całych sekcji.
+`--brand-gradient`: liniowy przez `--lvl-a1` → `--lvl-c2`. Tylko w pasku łączącym wszystkie krainy (`.progress.is-brand`). Nigdy jako tło tekstu, przycisku ani sekcji.
 
 ### 2.5 Typografia
 
 | Token | Wartość |
 |---|---|
-| `--font-display` | `"Fraunces Variable"`, zapasowo Iowan / Palatino / Georgia |
-| `--font` | `"Inter Variable"`, zapasowo fonty systemowe |
+| `--font-display` | `"National Park Variable"`, zapasowo Trebuchet MS / Segoe UI |
+| `--font` | `"Atkinson Variable"` (Atkinson Hyperlegible Next), zapasowo fonty systemowe |
 | `--font-mono` | systemowy monospace |
 
-- **Skala płynna (`clamp`).**
-  - `--fs-xs` 12 px, `--fs-sm` 14 px, `--fs-md` 16 px, `--fs-lg` 18 px;
-  - `--fs-xl` 20–24 px (sekcja), `--fs-2xl` 26–36 px (tytuł strony), `--fs-3xl` 36–56 px, `--fs-4xl` 44–72 px (kod poziomu, wynik).
-- **Duże nagłówki:** `--tracking-display` (−0.02 em), `--lh-tight`.
-- **Etykiety wersalikami:** `--tracking-caps` (0.08 em).
-- **Długość linii w treściach:** `--measure` 70ch.
-- **Statystyki i liczniki:** `font-variant-numeric: tabular-nums` (klasa `.num` i reguły komponentów).
-- **Fraunces:** waga 560–650 w nagłówkach, oś `opsz` automatycznie (`font-optical-sizing: auto`), więc duże litery są ciaśniejsze i wyrazistsze.
-- **Pliki:** self-hosted (`assets/fonts/`), tylko podzbiory `latin` i `latin-ext` (ą ć ę ł ń ó ś ź ż), `font-display: swap`.
-- **Preload:** tylko Inter latin i latin-ext (tekst widoczny od razu) oraz Fraunces latin (nagłówki).
+- **National Park:** nagłówki, nazwy krain, przyciski i duże liczby. Waga 650–750.
+- **Atkinson Hyperlegible Next:** cały tekst, także kursywa. Tekst podstawowy ma 17 px (`--fs-md`).
+- **Skala:** `--fs-xs` 13, `--fs-sm` 15, `--fs-md` 17, `--fs-lg` 20 px; `--fs-xl` 22–26 (sekcja), `--fs-2xl` 30–40 (tytuł strony), `--fs-3xl` 40–60, `--fs-4xl` 44–72 px.
+- **Odstęp liter:** prawie naturalny (`--tracking-display` −0,005 em, `--tracking-caps` 0). Bez wersalików.
+- **Długość linii w treściach:** `--measure`. **Liczniki:** `tabular-nums` (klasa `.num`).
+- **Pliki:** `assets/fonts/`, podzbiory `latin` i `latin-ext` przycięte przez `npm run zasoby`. Font zastępczy ma dopasowane metryki, więc podmiana nie przesuwa układu.
 
 ### 2.6 Odstępy, promienie, cienie
 
 - **Odstępy:** `--space-1` … `--space-8` (4, 8, 12, 16, 24, 32, 48, 64 px).
-- **Promienie (miękkie):** `--radius-xs` 6, `--radius-sm` 10, `--radius` 14, `--radius-lg` 20, `--radius-xl` 28, `--radius-pill`.
+- **Promienie:** `--radius-xs` 6, `--radius-sm` 10, `--radius` i `--radius-lg` 14 (karta, przycisk, opcja), `--radius-xl` 20 (scena), `--radius-pill`.
 - **Szerokości (v7 A1):** `--w-text` 720 px (kolumna stron do czytania, wyrównana do lewej) i `--w-wide` 1000 px (kontener każdego widoku, `.view`). Lewa krawędź nagłówka h1 jest taka sama na każdym ekranie; `--measure` dla akapitów zostaje.
-- **Przyciski (v7 A2):** `.btn` ma `--radius-sm`; pigułka tylko dla chipów, filtrów i przełączników. Poziomy: `.btn-primary` (jeden na widok), `.btn-secondary` (obrys), `.btn-link` (alias `.btn-ghost`). Okruszki i linki powrotu to `.crumb` (ikona `chevron-left`).
-- **Cienie wielowarstwowe** (`--shadow-sm`, `--shadow`, `--shadow-hover`, `--shadow-lg`):
-  - jasny: ciepłe, brązowawe, bardzo delikatne;
-  - ciemny: głęboki cień plus subtelna krawędź i poświata akcentu przy hover.
+- **Przyciski (v7 A2):** `.btn` ma `--radius`; pigułka tylko dla chipów, filtrów i przełączników. Poziomy: `.btn-primary` (jeden na widok), `.btn-secondary` (obrys), `.btn-link` (alias `.btn-ghost`). Okruszki i linki powrotu to `.crumb` (ikona `chevron-left`).
+- **Cienie:** karty nie mają cienia (`--shadow-sm` i `--shadow` są puste). `--shadow-lg` mają tylko warstwy nad stroną: menu, okno, rozwinięty panel, toast.
 
 ### 2.7 Ruch
 
@@ -129,9 +156,7 @@ Szczegóły zasad: sekcja 4.
 
 - `--selection`: kolor zaznaczenia tekstu.
 - `--scrollbar`, `--scrollbar-hover`: subtelny pasek przewijania.
-- `--topo-color` i `--topo-opacity` (4–5%): wzór warstwic za nagłówkami.
 - `--topbar-h`: wysokość górnego paska (pod nim są elementy „sticky”).
-- `--topo-mask`: wzór warstwic jako maska (wspólny dla nagłówków i hero „Dziś”).
 - `--cat-uoe`, `--cat-reading`, `--cat-writing`, `--cat-listening`, `--cat-speaking`, `--cat-grammar`, `--cat-vocab`, `--cat-other`: paski kategorii dziennika.
 - `--c1-cream`, `--c1-cream-muted`: tekst na granacie (kafel egzaminu).
 
@@ -155,27 +180,29 @@ W zakładce C1 `js/app.js` ustawia `data-section="certyfikat"` na `<html>` (poza
 
 | Komponent | Klasa / funkcja | Zasady |
 |---|---|---|
-| Karta | `.card` (+ `.is-interactive` dla klikalnych) | Warstwa `--surface` na `--bg`, ramka `--line`, cień `--shadow-sm`. Karta w kontekście poziomu (`.lvl-XX`) ma ramkę z domieszką koloru krainy. Klikalna unosi się (`translateY(-2px)` + `--shadow-hover`) bez przesunięcia układu. |
-| Przycisk | `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`, `.btn-danger-solid`, `.btn-small` | Pigułka. Główny ma kolor atramentu, drugorzędny `--surface` z ramką `--line-strong`, ghost tylko akcent. Wciśnięcie: `scale(.98)`. Min. 44 px na ekranach dotykowych. |
-| „Umiem” | `.umiem` (+ `.umiem-lg`) | Pigułka z okrągłym polem. Po zaznaczeniu tło `--lvl-soft`, kolor `--lvl-ink`, pole wypełnione `--lvl`, ptaszek „pstryka” (`--ease-spring`). Poza poziomem: kolory sukcesu. |
+| Karta | `.card` (+ `.is-interactive`) | Biały blok `--surface`, promień 14 px, bez ramki i bez cienia. Wydzielony fragment w środku ma tło `--surface-2`, nie drugą kartę. |
+| Przycisk | `.btn-primary`, `.btn-secondary`, `.btn-link`, `.btn-danger`, `.btn-danger-solid`, `.btn-small` | Główny ma dolną krawędź 5 px (`--btn-edge`) i przy wciśnięciu opada o 4 px. W krainie jest w jej kolorze, poza nią atramentowy, a na egzaminach w barwie egzaminu. Drugorzędny: biały z wewnętrznym obrysem 2 px. Jeden główny na widok. Min. 44 px. |
+| Scena z tytułem | `.land-hero` (+ `.today-hero`) | Scena krainy, na niej nazwa i krótki nadtytuł w `--sc-title`. Tekst na gruncie sceny stoi na tabliczce `--lvl-edge`. |
+| Lista | `.ex-set-grid`, `.wz-card-list`, `.fc-deck-list`, `.home-exams-grid` | Jeden biały blok, wiersze rozdzielone linią `--line`, akcja po prawej. |
+| „Umiem” | `.umiem` (+ `.umiem-lg`) | Biała pigułka z okrągłym polem, bez ramki. Po zaznaczeniu tło `--lvl-soft`, kolor `--lvl-ink`, pole wypełnione `--lvl`, ptaszek „pstryka” (`--ease-spring`). Poza poziomem: kolory sukcesu. |
 | Chip | `.chip` (+ `.c1-chip`) | Mała pigułka `--surface-3` / `--ink-muted`. W kontekście poziomu: `--lvl-soft` / `--lvl-ink`. |
 | Podpowiedź | `[data-tooltip]` | Czysty CSS, pojawia się przy hover **i** focus-visible. Treść jest też w `aria-label`, bo podpowiedź jest tylko wizualna. |
 | Pasek postępu | `.progress` > `.progress-fill` (funkcja `progressBar` w `js/render.js`) | Wypełnianie przez `transform: scaleX` (`--dur-slow`). Kolor `--lvl` albo `--brand-gradient` (`.is-brand`). Tor `--lvl-soft`. |
-| Pierścień postępu | `ELM.ui.progressRing(percent, opts)` (`js/ui.js`) | SVG, łuk przez `stroke-dashoffset`, kolor poziomu albo gradient marki, liczba w środku (`tabular-nums`). Rola `progressbar` z `aria-valuenow`. |
+| Pierścień postępu | `ELM.ui.progressRing(percent, opts)` (`js/ui.js`) | SVG, łuk przez `stroke-dashoffset`, kolor poziomu, liczba w środku (`tabular-nums`). Rola `progressbar` z `aria-valuenow`. |
 | Ikona | `ELM.icon(name, opts)` (`js/ui.js`), w HTML `<span data-icon="nazwa">` | Lucide, obrys 1.75 px, `currentColor`, domyślnie `aria-hidden`. Rysowana przez `createElementNS` (bez innerHTML). |
-| Logo | `ELM.logo()` (w HTML `[data-logo]`), `assets/favicon.svg`, `assets/favicon-180.png` | Znak: kompas w okręgu ze szlakiem kropek, okrąg i północ igły w gradiencie marki. Napis „English Levels Map” Fraunces w kolorze `--ink`. Gradient jest tylko w znaku, bo jasne krainy (zielony, pomarańcz, turkus) dają w tekście kontrast poniżej 4.5:1. |
+| Logo | `ELM.logo()` (w HTML `[data-logo]`) | W aplikacji: kompas w okręgu ze szlakiem kropek, jednolity w `--ink`. Napis w kroju display. |
+| Ikona aplikacji | `assets/favicon.svg` → `node tools/zbuduj-ikony-pwa.js` | Znak szlaku (1.1): biały, zielony, biały na `--lvl-a1-edge`. Z jednego SVG powstają 180, 192, 512, maskable i obrazek podglądu linku. |
 | Focus | `:focus-visible` | Obrys 2 px `--focus-color`, odstęp 2 px, na każdym tle. |
-| Tło warstwicowe | `::before` nagłówków `.level-header`, `.tool-head`, pierwszego `h1` strony głównej i `.c1-title` | Statyczny wzór warstwic (`assets/warstwice.svg`, w CSS jako maska `data:`, bo maski z pliku są blokowane przy `file://`) w `--topo-color` przy `--topo-opacity`, wygaszany w lewo. `.view` ma `overflow-x: clip`, więc wzór nigdy nie wywołuje przewijania w poziomie. |
 
 ### 3.1 Lewy panel (etap 2)
 
 - **v10 (podpisy i grupy, zmienia opis niżej):**
-  - Zwinięty pasek ma `--rail-w` 84 px. Pod ikonami narzędzi stoją krótkie podpisy (`.sb-short`, 11 px): Szlak, Dziś, Powtórki, Ćwiczenia, Lab czasów, Pisanie. Gdy podpis jest krótszy niż pełna nazwa, `aria-label` zawiera oba („Powtórki: fiszki i błędy”), żeby sterowanie głosem działało.
-  - Trzy grupy: narzędzia, **Krainy** (własne pole z ramką, pierścień 32 px i kod A1–C2 obok) i **Egzaminy**. Krótkie nazwy grup dopisuje CSS (`::before`), czytnik dostaje pełne z `index.html`.
+  - Zwinięty pasek ma `--rail-w` 84 px. Pod ikonami narzędzi stoją krótkie podpisy (`.sb-short`, 11 px): Szlak, Dziś, Powtórki, Paszport, Ćwiczenia, Lab czasów, Pisanie. Gdy podpis jest krótszy niż pełna nazwa, `aria-label` zawiera oba („Powtórki: fiszki i błędy”), żeby sterowanie głosem działało.
+  - Trzy grupy: narzędzia, **Krainy** (pierścień 32 px i kod A1–C2 obok) i **Egzaminy**. Krótkie nazwy grup dopisuje CSS (`::before`), czytnik dostaje pełne z `index.html`.
   - Wysokości wierszy i nazw grup są takie same w obu stanach: po najechaniu żadna pozycja nie ucieka spod kursora. Wiersz krainy ma `--lvl-row` 38 px przy myszy i 44 px na dotyku.
   - Przycisk rozwijania w zwiniętym pasku jest tylko na dotyku (mysz rozwija panel najechaniem, klawiatura fokusem). Przy oknie 860 px dłuższa lista egzaminów przewija się w pasku.
 - **v8 (pasek wg szkicu A):**
-  - Kolejność: Dziś, **Fiszki i błędy** (`#/powtorki`, ikona `layers`, jedna plakietka = `ELM.reviews.count()`: fiszki + Moje błędy + słabe punkty), Ćwiczenia, Lab czasów, Pisanie, linia, poziomy, linia, **Moje egzaminy**, „+N”, pinezka. Test poziomu, Statystyki i Moje notatki przeniesione do menu profilu, sekcja „Moje” nad „Dane”.
+  - Kolejność: Dziś, **Fiszki i błędy** (`#/powtorki`, ikona `layers`, jedna plakietka = `ELM.reviews.count()`: fiszki + Moje błędy + słabe punkty), Paszport (`#/paszport`, ikona `stamp`), Ćwiczenia, Lab czasów, Pisanie, linia, poziomy, linia, **Moje egzaminy**, „+N”, pinezka. Test poziomu, Statystyki i Moje notatki przeniesione do menu profilu, sekcja „Moje” nad „Dane”.
   - Kółka krain 36 px bez kodu pod spodem (nazwę niesie `aria-label`). Zaliczony poziom (`is-passed`): pełne tło `--lvl-soft` i pieczątka ✓ (`ELM.ui.stamp`). Bieżąca kraina (`is-current`, `ELM.today.currentLevelId()`): obwódka 2 px w kolorze krainy, krycie 0.35, odstęp 4 px, w `aria-label` „Bieżąca kraina”. Uwaga: przy kryciu 0.35 obwódka ma kontrast ok. 1.4–1.8:1 (poniżej 3:1 dla elementów graficznych); stan niosą też `aria-label` i „Tu jesteś” na Dziś.
   - Moje egzaminy: kafelek 44×44 z kodem i odliczaniem („15 d”, „dziś”), C1 granat i złoto; podział i kolejność w czystej `ELM.examLogic.navSplit` (brak moich = wszystkie jak dawniej, bez „+N”; otwarty egzamin zostaje w pasku). Chip C1 rysuje teraz `js/exam-core.js`, `js/c1-core.js` tylko sekcje.
   - „+N” (`#exam-more`, `aria-haspopup="dialog"`, `aria-label="Pokaż pozostałe egzaminy (N)"`): popover `.exam-pop` w `body` (`position: fixed`, na telefonie arkusz od dołu) z listą egzaminów, linkiem i przełącznikiem „Przypnij” (`ELM.examMy.pin/unpin`). Fokus wchodzi do listy, Esc i klik poza zamykają, Esc oddaje fokus przyciskowi; otwarty popover trzyma panel rozwinięty (`ELM.sidebar.hold`).
@@ -188,7 +215,7 @@ Pliki: `index.html` (znaczniki), `js/sidebar.js` (zachowanie), `js/render.js` (n
 
 | Stan | Kiedy | Wygląd |
 |---|---|---|
-| Wąski pasek | domyślnie od 768 px | `--rail-w` 84 px. Znak logo, przycisk rozwijania (dotyk), ikony z podpisami Dziś / Fiszki i błędy (plakietka) / Ćwiczenia / Lab czasów / Pisanie, sześć chipów poziomów z pierścieniem postępu w kolorze krainy i kodem w środku, chip „Certyfikat C1”, pinezka. |
+| Wąski pasek | domyślnie od 768 px | `--rail-w` 84 px. Znak logo, przycisk rozwijania (dotyk), ikony z podpisami Dziś / Fiszki i błędy (plakietka) / Paszport / Ćwiczenia / Lab czasów / Pisanie, sześć chipów poziomów z pierścieniem postępu w kolorze krainy i kodem w środku, chip „Certyfikat C1”, pinezka. |
 | Rozwinięty | najechanie myszą, fokus z klawiatury, przycisk rozwijania (tablet) | `--panel-w` 288 px, warstwa `position: fixed` **nad treścią** z `--shadow-lg`. Treść się nie przesuwa. Widać etykiety, nazwy poziomów, „X / Y umiem” z paskiem, napis pod logo i sekcje zakładki C1. |
 | Przypięty | pinezka | Pełny panel na stałe, bez cienia. Treść odsuwa się (`html[data-sidebar="pinned"] .main { margin-left: --panel-w }`, animowany margines). |
 | Szuflada | poniżej 768 px | „Więcej” w dolnym pasku (3.17). Panel wysuwa się z lewej nad przyciemnionym tłem, tapnięcie tła zamyka. Pinezki i rozwijania tu nie ma. |
@@ -220,83 +247,41 @@ Pliki: `index.html` (znaczniki), `js/sidebar.js` (zachowanie), `js/render.js` (n
 
 **Certyfikat C1:** chip w granacie i złocie (`--c1-navy`, `--c1-gold`, `--c1-soft`, `--c1-ink`, `--c1-edge`). Zewnętrzna krawędź `--c1-edge` (granat w jasnym motywie, złoto w ciemnym) ma ≥ 3:1 do panelu. Etap 4 dopracuje szczegóły.
 
-### 3.2 Strona „Dziś” — kokpit (etap 3)
+### 3.2 Strona „Dziś” (v11)
 
-**v7 (C2, C6):** Szlak jest mapą topograficzną: każda kraina to plama `--lvl-x-soft` z warstwicami `--lvl-x` (od 3 warstwic w A1 do 8 w C2), stacja to kółko z symbolem krainy, podpisem „A1 · Polana” i procentem; przebyta część szlaku ciągła, reszta kropkowana, róża wiatrów w rogu, pieczątka ✓ przy zaliczonym teście końcowym, układ pionowy poniżej 480 px. Ten sam komponent bez róży wiatrów jest na stronie głównej nad tabelą „Poziomy w skrócie” (`ELM.today.compactTrail`). Stany „Na dziś czysto” i „Pierwszy dzień serii” mają ilustracje z `ELM.ui.emptyState` (kompas z kafla zastąpiony).
+Pliki: `js/today.js`, `js/day.js`, `weekRow` w `js/szlak.js`, sekcja „v11 KRAINA” w `css/style.css`. Zastępuje kokpit bento, mapę topograficzną i szkic A (dawne 3.2 i 3.2a).
 
-**v7 (A4, A5):** hero bez warstwic. Kafle „Kontynuuj”, „Dodaj błąd” i podpowiedź testu zastąpiła jedna karta „Na skróty” (`.bento-shortcuts`, wiersze `.row` z ikoną, tytułem, opisem i chevronem). Kafle Fiszki i „Gotowy na test końcowy” zostały bez zmian.
+- **Kolejność:** scena, plan dnia, zadania od nauczyciela (jeśli są), rząd „Seria” i mój egzamin (albo „Na skróty”), wyprawa tygodnia, kapsuła czasu (gdy coś w niej do zrobienia), „Fiszki i błędy”. Po 4 dniach przerwy zamiast tego wszystkiego jeden kafel powrotu (3.22).
+- **Scena** bieżącej krainy: data i kod krainy, powitanie, tabliczka „Następny przystanek na Polanie” i jedyny `.btn-primary` strony: „Zaimki · 4 min”. Po ukończeniu krainy prowadzi do testu końcowego albo do następnej krainy (`nextStop`). „Gotowy na test końcowy X?” jest linkiem pod przyciskiem.
+- **Plan dnia:** następne zadanie ma `.btn-secondary`, pozostałe link. Pytanie o liczbę minut pada raz, później jest tylko „Zmień”.
+- **Seria:** „Seria · 6 dni”, po przerwie „Razem 23 dni na szlaku”. Pod nią tydzień od poniedziałku do niedzieli; dzień nauki ma ślad buta, dzień wolny namiot i podpis „odpoczynek”, a oba opis dla czytnika.
+- **Mapa sześciu krain** (`ELM.today.landMap`) jest na stronie głównej: sceny z linkiem do poziomu i tabliczką stanu („Tu jesteś · 2 z 22”, „Znasz to z testu”).
 
-Plik: `js/today.js`, sekcja „STRONA „DZIŚ” — kokpit” w `css/style.css`.
+### 3.3 Celebracje
 
-**Układ bento:** 12 kolumn na komputerze, 6 na tablecie (do 1023 px), 1 na telefonie (do 640 px).
+Pliki: `js/nagrody.js` z `css/nagrody.css` (ekrany nagród na końcu lekcji w krokach i po quizie przystanku) i `js/celebrate.js` (karty na dole ekranu).
 
-| Kafel | Kolumny (komputer) | Treść |
-|---|---|---|
-| Hero | 8 | Data, powitanie zależne od pory dnia („Dzień dobry” 5–12, „Miłego popołudnia” 12–18, „Dobry wieczór”), jedno zdanie zachęty zależne od stanu (szczegóły niżej), pierścień „Twoja mapa” (łączny postęp „Umiem”, gradient marki). Tło warstwicowe tylko tutaj. |
-| Powtórki | 4 | Duża liczba i „Zacznij powtórki”, a przy zerze kompas SVG i „Na dziś czysto”. |
-| Zachęta do testu | 12 | Tylko dla profilu bez postępów i bez wyniku testu. |
-| Szlak A1 → C2 | 12 | SVG: ścieżka przez sześć stacji i przebyty odcinek w gradiencie marki. Stacje to linki HTML z pierścieniem (procent „Umiem”, wszystkie kategorie) i nazwą. Pinezka „Tu jesteś” stoi na pierwszej stacji poniżej 100%. Gdy kafel ma poniżej 480 px szerokości, szlak jest pionowy. |
-| Seria | 5 | Płomień SVG (zapalony przy serii > 0), liczba dni, najdłuższa seria, 7 kropek (✓ w dniu nauki, dziś z obwódką). |
-| Egzamin | 4 | Tylko z datą ustawioną w Certyfikacie C1 (`c1.daysUntil` / `countdownText`). Granat i złoto. |
-| Dodaj błąd | 3 | Skrót do formularza dziennika. |
-| Kontynuuj | 4 (12 przy kaflu egzaminu) | Ostatnio otwarta podstrona. |
+- **Ekrany nagród** mają trzy wielkości. Przystanek: znak szlaku się zamalowuje, zdanie „Umiesz już”, wynik (do 1,2 s). Odcinek: scena, opadający stempel i podsumowanie (do 1,8 s). Kraina: okno na cały ekran, słońce zachodzi, widać następną krainę, pocztówka PNG (do 3 s).
+- Obok „Dalej” zawsze stoi „Na dziś wystarczy”. Dotknięcie albo klawisz przeskakuje animację, przy `prefers-reduced-motion` od razu jest stan końcowy.
 
-**Zdanie zachęty**, w kolejności sprawdzania:
-1. Dziś już była aktywność → „zaliczone, możesz odpocząć”.
-2. Są powtórki → „N błędów czeka – to dobry start”.
-3. Nic jeszcze nie zrobione → pierwszy punkt bieżącej stacji z linkiem do podstrony.
-4. W pozostałych przypadkach → „Propozycja na dziś: …”.
+- **Zaliczenie przystanku:** środkowy pas znaku zamalowuje się od lewej do prawej (`sz-paint`, tylko CSS). Przy `prefers-reduced-motion` od razu jest pełny.
+- **Kamienie milowe:** pierwsze „Umiem”; poziom 100%; seria 3 / 7 / 14 / 30 dni; pierwsza sesja powtórek. Każdy pokazujemy raz na profil (`elm_celebrated_v1`), a profil z wcześniejszym postępem dostaje osiągnięte bez pokazywania. Progi 10 / 25 / 50 / 100 „Umiem”, poziom 25 / 50 / 75% i ukończony test poziomu tylko się zapisują, bez karty. Na ekranie nagrody postęp planu dnia to wiersz pod przyciskami (`.ng-plan`), a nie dymek.
+- **Forma:** karta na dole ekranu z ikoną, tytułem i jednym zdaniem. Znika po 2,8 s, czeka pod kursorem, zamyka się kliknięciem lub Esc. `role="status"`, kolejka po jednej.
+- **Bez konfetti, poświat i cząsteczek.** Nagrodą jest pokolorowany szlak. Stempel odcinka i krainy trafia do paszportu (3.22), zapisany przed animacją.
+- **Teksty:** krótkie i konkretne („Tydzień z rzędu”, „A1 ukończony. Następny przystanek: A2.”).
 
-**Animacje** (`js/motion.js`):
-- Kafelki wchodzą kolejno (stagger 60 ms), duże liczby odliczają od zera.
-- Przebyty odcinek szlaku „rysuje się” (DrawSVG), pinezka dojeżdża do stacji (MotionPath).
-- Pierścienie wypełniają się przejściem CSS.
-- Kolejne wejścia w tej samej sesji to tylko krótkie odświeżenie (250 ms).
+### 3.4 Strony poziomów (v11)
 
-**Szczegóły techniczne szlaku:**
-- Środek pierścienia stacji leży dokładnie na punkcie ścieżki.
-- Pinezka jest na osobnej warstwie SVG nad stacjami (`pointer-events: none`). Jej wielkość i uniesienie (32 px) są stałe w pikselach ekranu, niezależnie od skali `viewBox`.
-
-### 3.3 Celebracje (etap 3)
-
-- **v7 (C5):** konfetti usunięte. Kamienie poziomu pokazują fragment Szlaku: kółko krainy z symbolem i pierścieniem animowanym od poprzedniego progu do nowego (przejście CSS ≤ 600 ms), przy zaliczonym teście końcowym pieczątka. Reduced motion: od razu stan końcowy.
-
-Plik: `js/celebrate.js`.
-- **Kamienie milowe:**
-  - pierwsze „Umiem”, 10 / 25 / 50 / 100 „Umiem”;
-  - poziom 25 / 50 / 75 / 100% (wszystkie kategorie);
-  - seria 3 / 7 / 14 / 30 dni;
-  - pierwsza sesja powtórek, ukończony test poziomu.
-- **Każdy kamień milowy pokazujemy raz na profil.** Zapis w `elm_celebrated_v1` = `{ version: 1, profiles: { id: { ids } } }`, objęty eksportem, importem, resetem i usuwaniem profilu.
-- **Profil z istniejącym postępem** przy pierwszym uruchomieniu (start aplikacji, zmiana profilu) dostaje zapis już osiągniętych kamieni bez pokazywania.
-- **Forma:** karta „toast” na dole ekranu:
-  - ikona w kolorze kontekstu (poziom albo akcent), tytuł fontem display i jedno zdanie;
-  - znika po 2,8 s, robi pauzę pod kursorem, zamyka się kliknięciem lub Esc;
-  - `role="status"` i `pointer-events` tylko na karcie, więc nie blokuje interfejsu;
-  - kolejka pokazuje jedną kartę naraz, a przy kilku nowych kamieniach do 2 najważniejszych.
-- **Konfetti:** 22 elementy DOM animowane GSAP przez około 1 s, w kolorze poziomu albo w kolorach krain, potem usuwane. Przy `prefers-reduced-motion` jest sama karta.
-- **Teksty:** krótkie i konkretne, bez przesady (np. „Tydzień z rzędu – Siedem dni nauki bez przerwy.”, „A1 ukończony – … Następny przystanek: A2.”).
-
-### 3.4 Strony poziomów (etap 3)
-
-- **v7 (C1, C3):** nad nagłówkiem „A1 · Polana” (nazwa krainy z `ELM.ui.LANDS`). Zaznaczone „Umiem” to okrągła pieczątka w kolorze krainy; „odbicie” (scale 1.25 → 1, rotate −10° → −6°, 220 ms) tylko przy zaznaczeniu przez użytkownika.
-
-- **v7 (A4–A6):** bez warstwic w nagłówkach i hero (warstwice tylko w Szlaku). Punkty to wiersze (`.ess-item`: „Umiem” 44 px po lewej, tekst, chevron po prawej; cienka linia, hover `--row-hover`). Filtr kategorii ma pierwszą opcję „Wszystkie” (`ui.categoryId = "all"`): grupy z podtytułami h3, bez chipów kategorii.
-
-- **Nagłówek:**
-  - słowo „Poziom” wersalikami;
-  - duży znak poziomu (`--fs-4xl`, `--lvl-ink`), nazwa i cel z opisu;
-  - pierścień postępu całego poziomu (aktualizowany w miejscu po „Umiem”);
-  - tło `linear-gradient(--lvl-soft → --surface)`.
-- **Akcent:** na stronie poziomu i jego podstronach (`.view.lvl-XX`) `--accent`, `--accent-soft`, `--focus-color` i `--focus-ring` przyjmują kolor krainy. Linki, chipy i fokus są w kolorze poziomu, a przycisk główny zostaje w kolorze atramentu.
-- **Kategorie:** filtr jako chipy (`.chip-btn`, `aria-pressed`, ✓ przy wybranym, 44 px).
-- **Punkty:** karty z chipem kategorii i pigułką „Umiem”, ramka z domieszką koloru krainy. Zaznaczone mają tło `--lvl-soft`.
-- **Strona główna:** wiersze tabeli „Poziomy w skrócie” mają pasek i tło przy najechaniu w kolorze krainy. Podsumowanie poziomu ma pasek krainy u góry.
+- **Nagłówek:** scena krainy z nadtytułem „Poziom A1 · początkujący” i nazwą „Polana”. Pod sceną opis celu, link na szlak i postęp.
+- **Postęp:** dopóki wynik to 0, zdanie „30 umiejętności do zebrania”; od pierwszego „Umiem” pierścień i „2 z 30 umiejętności” (`levelProgress` w `js/render.js`).
+- **Lista** umiejętności to jeden biały blok z wierszami `.ess-item` na tle krainy.
+- **Kategorie:** chipy `.chip-btn` (`aria-pressed`), wybrany w `--lvl-btn` z ikoną ptaszka.
+- **Akcent** na stronie poziomu i tematów przyjmuje kolor krainy, przycisk główny też.
 
 ### 3.5 Test poziomu i Dziennik błędów (etap 3)
 
 - **Test:**
-  - jedno pytanie na ekranie, kropki postępu z ✓ / ✗ (nie tylko kolor);
+  - jedno pytanie na ekranie, układ i pasek jak w sesji (3.18);
   - po odpowiedzi litera zamienia się w ✓ / ✗, a obok jest etykieta „Poprawna” / „Twoja odpowiedź”;
   - wynik pokazuje duży znak poziomu (`clamp` do 6,5 rem, kolor krainy) z animacją „wyskoczenia” (GSAP, bez ruchu przy `reduced-motion`).
 - **Dziennik:**
@@ -311,17 +296,17 @@ Pominięte. Aplikacja nie jest w React, a brief dopuszczał ten krok tylko dla R
 
 - **Typografia treści.**
   - Akapity i listy mają najwyżej `--measure` (70 znaków).
-  - H1, H2 i H3 są w kroju display (Fraunces), z wyraźnym krokiem rozmiaru (`--fs-2xl` / `--fs-xl` / `--fs-lg`).
+  - H1, H2 i H3 są w kroju display (krój display), z wyraźnym krokiem rozmiaru (`--fs-2xl` / `--fs-xl` / `--fs-lg`).
   - Listy mają marker w kolorze poziomu, a interlinia tekstu to `--lh-body`.
 - **Callouty.** `js/callouts.js` rozpoznaje sekcję po **tekście nagłówka**: `## H2` albo pogrubiony podtytuł `**…**` (`p.md-subhead`). Pliki `.md` zostają bez zmian. Reguły są w jednej tablicy `CALLOUT_RULES`, a pierwsza pasująca wygrywa:
 
   | Nagłówek zaczyna się od | Typ / klasa | Ikona | Wygląd |
   |---|---|---|---|
-  | „Najczęstsza pułapka”, „Typowe błędy”, „Pułapka” | `callout-trap` | `triangle-alert` | bursztyn (`--warning-soft`), znaczniki list w `--warning` |
+  | „Najczęstsza pułapka”, „Typowe błędy”, „Pułapka” | `callout-trap` | `triangle-alert` | żółty drogowskazu (`--sign`) z tekstem `--on-sign`; na egzaminach bursztyn (`--warning-soft`) |
   | „Na egzaminie C1” | `callout-exam` | `award` | `--c1-soft`, złoty pasek z lewej, ikona złota na granacie |
-  | „Kluczowe myśli”, „Co umiesz” | `callout-key` | `sparkles` | `--lvl-soft` (kolor poziomu) |
-  | „Jesteś gotów/gotowy…”, „Co dalej” | `callout-next` | `map-pin` | przerywana ramka, linki jako przyciski-pigułki |
-  | „Przykład…”, „Kluczowe zwroty”, „Typowe połączenia” | `callout-examples` | `list-checks` | lewy pasek poziomu, zdania angielskie (`em`, 1. kolumna tabeli) w `--lvl-ink` |
+  | „Kluczowe myśli”, „Co umiesz” | `callout-key` | `sparkles` | biały blok, ikona w kolorze krainy |
+  | „Jesteś gotów/gotowy…”, „Co dalej” | `callout-next` | `map-pin` | biały blok, linki jako pigułki |
+  | „Przykład…”, „Kluczowe zwroty”, „Typowe połączenia” | `callout-examples` | `list-checks` | biały blok, zdania angielskie (`em`, 1. kolumna tabeli) w `--lvl-ink` |
 
   **Jak dodać nowy callout:**
   1. Dopisz wpis do `CALLOUT_RULES` w `js/callouts.js`: `{ match: /^początek nagłówka/i, type: "nazwa", icon: "ikona-lucide", label: "…" }`.
@@ -329,7 +314,7 @@ Pominięte. Aplikacja nie jest w React, a brief dopuszczał ten krok tylko dla R
   3. Jeśli ikony nie ma w `assets/ikony.js`, dopisz ją do listy w `tools/zbuduj-zasoby.js` i uruchom `npm run zasoby`.
   4. Nowe pary kolorów dopisz do `tools/kontrast.js`.
 - **Tabele.**
-  - Ramka `.md-table` z zaokrągleniem `--radius` i zebrą (`--surface-2` zmieszany z `--surface`).
+  - Biały blok `.md-table` bez ramki, z zaokrągleniem `--radius` i zebrą (`--surface-2` zmieszany z `--surface`).
   - Nagłówek ma tło `--surface-2`, tekst `--ink` 650 i mocniejszą linię `--line-strong`.
   - Przewijają się w poziomie wewnątrz ramki. Cienie po bokach (`.has-left` / `.has-right`) pokazują, że jest więcej treści.
   - Przewijana tabela jest regionem z nazwą i `tabindex="0"` (przewijanie z klawiatury).
@@ -339,8 +324,8 @@ Pominięte. Aplikacja nie jest w React, a brief dopuszczał ten krok tylko dla R
 ### 3.8 Certyfikat C1 — własny klimat (etap 4)
 
 - **Nagłówek sekcji `.c1-masthead`.**
-  - Znak napisowy „C1 Advanced · przygotowanie” w kroju Fraunces, bez logo i grafik Cambridge.
-  - Duża liczba dni do egzaminu (`--fs-3xl`, Fraunces, `tabular-nums`) albo link „Ustaw datę egzaminu”.
+  - Znak napisowy „C1 Advanced · przygotowanie” w kroju display, bez logo i grafik Cambridge.
+  - Duża liczba dni do egzaminu (`--fs-3xl`, krój display, `tabular-nums`) albo link „Ustaw datę egzaminu”.
   - Na stronie przeglądu liczby nie ma, bo pokazuje ją karta z datą egzaminu.
 - **Arkusz egzaminacyjny** (`.c1-ex.card`).
   - Górna krawędź 6 px w `--accent-bg` i delikatne linie papieru (`--line` 30%).
@@ -349,14 +334,14 @@ Pominięte. Aplikacja nie jest w React, a brief dopuszczał ten krok tylko dla R
   - Wynik zawsze jako ✓/✗ plus tekst i tło `-soft`, nie tylko kolor.
   - Przycisk „Dodaj do dziennika błędów” jest przy każdym błędzie.
 - **Trenery (Writing, Speaking).**
-  - Duży timer (`--fs-2xl`, Fraunces) i licznik słów.
+  - Duży timer (`--fs-2xl`, krój display) i licznik słów.
   - Gdy widoczny timer działa, `html.focus-mode` przygasza resztę interfejsu (panel, pasek górny, nawigacja C1) do 30%.
   - Po najechaniu albo fokusie przygaszony element wraca do 100%, więc nic nie znika z klawiatury.
   - Tryb kończy się przy pauzie, końcu czasu albo zmianie strony.
 
 ### 3.9 Ćwiczenia: silnik zadań i Centrum ćwiczeń (rozbudowa v2)
 
-- **Karta zadania** (`.ex-card`): nad kartą kropki postępu (te same co w teście poziomu: ✓ / ✗ w kropce). Typ zadania jest wersalikami, a polecenie w kroju display.
+- **Zadanie** (`.ex-card`): w sesji bez karty, wprost na tle krainy (3.18). Typ zadania zwykłymi literami w `--lvl-text`, polecenie w kroju display.
 - **Wybór odpowiedzi.**
   - Natywne pola radio w `role="radiogroup"`, cała etykieta ma 48 px i jest celem kliknięcia.
   - Cyfra 1–4 w kółku: wybrana opcja dostaje tło `--accent-soft`, poprawna ✓ i „Poprawna”, błędna ✗ i „Twoja odpowiedź”.
@@ -370,7 +355,7 @@ Pominięte. Aplikacja nie jest w React, a brief dopuszczał ten krok tylko dla R
   - Animacje: „pstryknięcie” znaku przy poprawnej opcji (`ses-ok`, CSS; błąd bez animacji, 3.18), wyłączone przy `prefers-reduced-motion` (reguła globalna).
 - **Telefon.** Przyciski „Sprawdź / Dalej” są przyklejone u dołu karty (`position: sticky`, tło `--sticky-bg`).
 - **Wynik:** duża liczba w kroju display (`--fs-4xl`), ciepły komentarz według procentu i lista „Do poprawki”. W sesji mieszanej dochodzi trafność per temat.
-- **Karty zestawów** (`.ex-set-card`): górny pasek w kolorze poziomu, najlepszy i ostatni wynik, przycisk „Zacznij”. Tak samo wyglądają w „Sprawdź się”, w Centrum ćwiczeń i na karcie czasu w Labie.
+- **Zestawy** (`.ex-set-card`): wiersze listy w jednym białym bloku, wynik pod tytułem, „Zacznij” (`.btn-secondary`) po prawej. Tak samo w „Sprawdź się”, w Centrum ćwiczeń i na karcie czasu w Labie.
 
 ### 3.10 Laboratorium czasów (rozbudowa v2)
 
@@ -395,6 +380,8 @@ Pominięte. Aplikacja nie jest w React, a brief dopuszczał ten krok tylko dla R
 - **Dobierz czas:** duże przyciski odpowiedzi (56 px), ścieżka wyborów nad pytaniem, fokus wraca na nowe pytanie. Wynik to karty czasów z uzasadnieniem i przykładem.
 
 ### 3.11 Statystyki i automatyczny dziennik (rozbudowa v2, etap 2)
+
+- **v11 (zmienia opis niżej):** zamiast kafli z liczbami jest jedno zdanie z najważniejszym wnioskiem (`headline`: najsłabszy temat z przyciskiem „Ćwicz ten temat” albo ogólna trafność), pod nim wykres trendu na całą szerokość. Kafel bez wystarczających danych w ogóle się nie pojawia.
 
 - **Wykresy według skilla `dataviz`, bez biblioteki** (HTML i SVG na tokenach).
   - Kafle liczb (wartość `--fs-2xl`, etykieta nad nią).
@@ -466,8 +453,8 @@ Pominięte. Aplikacja nie jest w React, a brief dopuszczał ten krok tylko dla R
 
 - **Moje egzaminy** (`ELM.examLogic.myExams`, czysta funkcja z testami): egzamin jest mój, gdy ma ustawioną datę albo ukończony zestaw i nie został odpięty ręcznie; ręczne przypięcie działa też bez daty i zestawów. Override w `elm_exams_v1 … profiles[id].my = { "<id>": "pinned" | "hidden" }` (dotyczy też C1, którego data i wyniki zostają w `elm_c1_v1`). Kolejność: najbliższa data, potem minione terminy, na końcu egzaminy bez daty.
 - **Gdzie widać:** strona główna (sekcja „Twoje egzaminy”, kafle mini albo jedna linijka podpowiedzi), Dziś (maks. 2 kafle mini), podpis w panelu (odliczanie tylko przy moich), przycisk „Przypnij do Dziś” / „Odepnij…” na stronie startowej egzaminu. Kafel C1 z głównej i Dziś usunięty.
-- **Karta daty** `ELM.examDate.card`: duża liczba dni (Fraunces) albo tekst stanu, pole daty, zapis „czwartek, 6 maja 2027”, akcje `.btn-link` „Wstaw termin główny” (E8, MP, MR) i „Usuń datę”; B2 i C1: „Termin zależy od centrum egzaminacyjnego.”. Poniżej 640 px jedna kolumna.
-- **Okładki** (`ELM.examCover`): pełna (strona startowa: pasek 10 px w `accent2`, kod Fraunces 56–88 px, nazwa, `subtitle` z `dane/egzaminy-manifest.json`), kompaktowa (podstrony: pasek 6 px, kod 28 px) i mini (kafel: pasek 8 px, kod 32 px, odliczanie, „zestawy 4/12”). Mini poza sekcją egzaminu bierze kolory z `--exam-accent` (jasny) i `--exam-accent-2` (ciemny); `tools/kontrast.js` sprawdza te pary.
+- **Karta daty** `ELM.examDate.card`: duża liczba dni (krój display) albo tekst stanu, pole daty, zapis „czwartek, 6 maja 2027”, akcje `.btn-link` „Wstaw termin główny” (E8, MP, MR) i „Usuń datę”; B2 i C1: „Termin zależy od centrum egzaminacyjnego.”. Poniżej 640 px jedna kolumna.
+- **Okładki** (`ELM.examCover`): pełna (strona startowa: pasek 10 px w `accent2`, kod krój display 56–88 px, nazwa, `subtitle` z `dane/egzaminy-manifest.json`), kompaktowa (podstrony: pasek 6 px, kod 28 px) i mini (kafel: pasek 8 px, kod 32 px, odliczanie, „zestawy 4/12”). Mini poza sekcją egzaminu bierze kolory z `--exam-accent` (jasny) i `--exam-accent-2` (ciemny); `tools/kontrast.js` sprawdza te pary.
 - Rejestr (`dane/egzaminy-rejestr.js`) ma dla każdego egzaminu `setIds` (postęp bez wczytywania danych egzaminu).
 
 ### 3.14 Komponenty paczki v6 (rozbudowa v6, etapy 1–11)
@@ -490,15 +477,6 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 - **Bank zwrotów i panel „Zwroty” (`.zw-*`).** Filtry w `.journal-filters`, spis grup przyklejony z lewej od 900 px albo poziomy pasek chipów, gwiazdka ulubionych z tekstem i `aria-pressed`; panel w trenerze pisania z boku od 900 px, na telefonie arkusz od dołu (animacja tylko przy `prefers-reduced-motion: no-preference`).
 - **Trener mówienia i nagrywanie (`.sp-*`, `.rec-*`).** Zakładki części (`role="tablist"`, strzałki, Home/End), czerwona kropka i tekst „Nagrywanie 0:23” (kropka pulsuje tylko bez `prefers-reduced-motion`), lista prób z odtwarzaczem, Pobierz i Usuń, numerowane opcje wyboru ilustracji, pasek postępu trybu „Cały egzamin”.
 
-### 3.2a Dziś wg szkicu A (paczka v8, etap „Dziś”)
-
-- **Kolejność w kontenerze `--w-wide`** (`.today-stack`): karta mapy, karta „Fiszki i błędy”, rząd `.today-row` z dwiema kolumnami: Seria | mój egzamin z najbliższą datą (mini okładka v7) albo, bez moich egzaminów, „Na skróty” (Test poziomu, Statystyki). Poniżej 800 px jedna kolumna.
-- **Karta mapy** (`mapCard`, `js/today.js`; zastępuje hero i osobny Szlak): lewo data i „kraina **B1 · Wzgórza**” (kolor `--lvl-ink`) nad h1 z powitaniem; prawo (300 px) „Przebyta mapa” z procentem (Fraunces) i paskiem 6 odcinków (każdy w kolorze krainy, wypełniony proporcjonalnie, tor `--line`), `role="img"` z opisem „Przebyta mapa: 41%. A1 100%, …”. Procent to `ELM.learn.mapProgress(stats)`: średnia z procentów „Umiem” 6 poziomów (czysta funkcja z testami). Pod spodem Szlak topograficzny z v7 na pełną szerokość karty (poziomy ≥ 480 px, pionowy poniżej). Stopka z linią `--line`: „Następny przystanek na Wzgórzach: **…** · do końca krainy N punktów” i `.btn-secondary` „Idź dalej szlakiem ›” (pierwszy punkt bez „Umiem” bieżącego poziomu). Poziom ukończony: „Zrób test końcowy X” (niezaliczony) albo „Zacznij krainę Y”. Poziom ≥ 70% „Umiem” bez zaliczonego testu dostaje pod zdaniem link „Gotowy na test końcowy X? Zrób test” (`ELM.levelFinal.readyLevel`); osobny kafel `todayTip` zniknął z Dziś.
-- **Karta „Fiszki i błędy”** (`ELM.powtorki.todayCard`, wariant `.is-today` karty z 3.15): siatka 220 px / 1fr / 240 px, liczba z `ELM.reviews.count()`, trzy wiersze, „Powtarzaj teraz”, linki Talie · Moje błędy · + Dodaj błąd. Przy zerze niska karta z jedną linijką „Na dziś zrobione. Następne: jutro (6).” i linkiem „Talie” (`ELM.reviews.upcoming`: najbliższy termin i liczba pozycji na jutro). Poniżej 600 px jedna kolumna, przycisk na całą szerokość.
-- **Seria:** „Seria · 6 dni”, podpis „każdy dzień nauki to krok na szlaku”, 7 kropek ostatnich dni po prawej (18 px, dzisiejsza z obwódką; opisy dla czytnika ekranu).
-- Usunięte z Dziś: hero z pierścieniem i podpowiedzią, osobny kafel powtórek, osobny kafel Szlaku, podpowiedź testu poziomu, płomień w serii, wiersze „Kontynuuj” i „Dodaj błąd” (zostają w „Idź dalej” i w karcie powtórek).
-- Ruch: wejście kart (GSAP, `ELM.motion`) pomijane przy `prefers-reduced-motion` (sprawdzone: karty od razu `opacity: 1`). Kontrast: pary dla nazwy krainy i odcinków; wypełnienie odcinka ma ≥ 3:1 względem karty (tor `--line` jest tłem, postęp niesie też liczba).
-
 ### 3.16 Strony treści i zadania (paczka v8, etap „treści”, S1–S5)
 
 - **S1 Okruszki** (`ELM.ui.breadcrumbs([{ label, href?, onclick? }, …])`, `js/ui.js`): jeden komponent nad h1 zamiast górnych „Wróć do …”: „Poziom A1 › Czasy › Present Simple” (poziom i kategoria wracają do listy z jej przewinięciem), „Fiszki i błędy › Talie › Kolokacje”, „Matura podstawowa › Środki językowe”, „Certyfikat C1 › …”, „Pisanie › …”, „Centrum ćwiczeń › …”. `<nav aria-label="Okruszki"><ol>`, ostatni element `aria-current="page"`, separator „›” z CSS. Poniżej 640 px widać tylko „‹ rodzic” (przedostatni element; przy jednym elemencie on sam). Cele ≥ 44 px. Zniknął też dolny przycisk „Wróć do listy”.
@@ -509,36 +487,53 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 
 ### 3.15 Fiszki i błędy (paczka v8, etap „powtórki”)
 
-- **Widok `#/powtorki`:** nagłówek `pageHead` (etykieta „Nauka”, tytuł „Fiszki i błędy”, chip „N do powtórki” z `ELM.reviews.count()`), pod nim zakładki `role="tablist"` (`.pw-tabs`, linki `role="tab"` z `aria-selected`, tabindex 0 tylko na aktywnej; strzałki, Home i End przesuwają fokus, Enter i Spacja otwierają): Na dziś, Talie, Moje błędy, Moje słowa. Stan zakładki jest w adresie. Pliki: `js/powtorki.js` (nagłówek, zakładki, karta), `js/fiszki.js`, `js/journal.js`, `js/fiszki-words.js` (treść zakładek), `js/reviews.js` (liczby i kolejka).
-- **Karta „Na dziś”** (`ELM.powtorki.card`, ta sama jako kafelek `bento-reviews` na Dziś): liczba (Fraunces), „do powtórki · ok. N min”, trzy wiersze (fiszki z talii, błędy z dziennika, słabe punkty z ćwiczeń). Znacznik wiersza ma inny kształt (kwadrat, kółko, romb), więc nie opiera się na kolorze; niepusty wiersz jest linkiem do sesji `?tylko=…`. Dalej „Powtarzaj teraz”, „Krótka sesja (10)” (od 11 pozycji) i linki „Talie”, „Moje błędy”, „+ Dodaj błąd”. Po ukończeniu: `ELM.ui.emptyState({ art: "brak-powtorek" })` z najbliższym terminem. Układ: trzy kolumny od 900 px, dwie do 599 px, jedna poniżej; cele ≥ 44 px.
+- **Widok `#/powtorki`:** nagłówek `pageHead` (tytuł „Fiszki i błędy”, chip „N do powtórki” z `ELM.reviews.count()`), pod nim zakładki `role="tablist"` (`.pw-tabs`, linki `role="tab"` z `aria-selected`, tabindex 0 tylko na aktywnej; strzałki, Home i End przesuwają fokus, Enter i Spacja otwierają): Na dziś, Talie, Moje błędy, Moje słowa. Stan zakładki jest w adresie. Pliki: `js/powtorki.js` (nagłówek, zakładki, karta), `js/fiszki.js`, `js/journal.js`, `js/fiszki-words.js` (treść zakładek), `js/reviews.js` (liczby i kolejka).
+- **Karta „Na dziś”** (`ELM.powtorki.card`, ta sama jako kafelek na Dziś): liczba (krój display), „do powtórki · ok. N min”, trzy wiersze (fiszki z talii, błędy z dziennika, słabe punkty z ćwiczeń). Znacznik wiersza ma inny kształt (kwadrat, kółko, romb), więc nie opiera się na kolorze; niepusty wiersz jest linkiem do sesji `?tylko=…`. Dalej „Powtarzaj teraz”, „Krótka sesja (10)” (od 11 pozycji) i linki „Talie”, „Moje błędy”, „+ Dodaj błąd”. Po ukończeniu: `ELM.ui.emptyState({ art: "brak-powtorek" })` z najbliższym terminem. Układ: trzy kolumny od 900 px, dwie do 599 px, jedna poniżej; cele ≥ 44 px.
 - **Sesja `#/powtorki/sesja`:** jeden pasek postępu na całą sesję, pozycje w istniejących widokach: fiszka (oceny 1–4, skróty jak dotąd), błąd (karta z talii „Moje błędy”), zadanie (widok silnika ćwiczeń: `startSingle` z hookami `progress`, `nextLabel`, `renderDone`; wynik wraca do sesji, poprawnie = Dobrze, błędnie = Znowu). Filtry `?tylko=bledy|slabe|talie|talia:<id>`, `&max=10`. Podsumowanie: liczba pozycji, % Dobrze lub Łatwe, czas, ile jutro, rozbicie na rodzaje, najtrudniejsze; ≥ 5 pozycji = dzień nauki (`ELM.markActivity`).
 - **Moje błędy:** etykieta stanu wpisu pochodzi z karty („Do powtórki dziś”, „W nauce”, „Powtórka za N dni”, „Opanowane” przy interwale ≥ 21 dni, „Zawieszona”), filtry „Do powtórki dziś” / „Wszystkie” / „Opanowane” liczone ze stanu karty; przycisk „Dodaj do fiszek” zniknął (każdy wpis ma kartę).
 - Kontrast: nowe pary w `tools/kontrast.js` (zakładki, licznik, linki karty, znaczniki wierszy).
 
 ### 3.17 Dolny pasek na telefonie (v10)
 
-- Poniżej 768 px: `nav.tabbar` (`index.html`) z pozycjami Dziś, Szlak, Powtórki (plakietka), Ćwiczenia i „Więcej” (`#menu-btn`, otwiera szufladę z 3.1). Górny pasek ma zamiast „Menu” logo (poniżej 380 px sam znak).
+- Poniżej 768 px: `nav.tabbar` (`index.html`) z pozycjami Dziś, Szlak, Powtórki (plakietka), Paszport i „Więcej” (`#menu-btn`, otwiera szufladę z 3.1). Same podpisy, bez ikon; bieżąca zakładka ma żółte tło (`--sign`). Górny pasek ma zamiast „Menu” logo (poniżej 380 px sam znak).
 - Bieżącą pozycję i plakietkę ustawia `renderTabbar` w `js/render.js` z tej samej listy co lewy panel.
 - Wysokość 60 px + `env(safe-area-inset-bottom)`. Zmienna `--bottom-ui` mówi, ile miejsca zajmuje dół ekranu; toast, celebracje i przyciski przyklejone liczą od niej swoje położenie.
 - Pasek chowa się w sesji (`html.is-session`) i przy otwartej klawiaturze (`html.is-kb`). `visibility: hidden` usuwa go też z kolejności Tab.
 
-### 3.18 Sesja zadań i fiszek (v10)
+### 3.18 Sesja zadań i fiszek (v11)
 
 `js/sesja.js` obserwuje `#view` i dokłada wygląd; silniki (`fiszki.js`, `exercise-engine.js`, `level-test.js`, `mistake-task.js`) o nim nie wiedzą. Nowy typ sesji trzeba dopisać do stałych `SESSION` i `DOCK`.
 
-- **Przycisk pod kciukiem:** wiersz z głównym przyciskiem dostaje `.is-dock` i poniżej 768 px jest `position: fixed` na dole, nad klawiaturą (`--kb`). Jego wysokość to `--dock-h`. Żaden przodek nie może mieć wtedy `transform`, dlatego karta zadania nie jest animowana w całości. Komunikat po sprawdzeniu przewija się tak, żeby nie został pod przyciskiem.
-- **Fiszka:** odsłonięcie to obrót (140 + 200 ms, Web Animations; stara karta jest niewidoczną dla czytnika kopią `.fc-ghost`). Następna wjeżdża z prawej, „Cofnij” z lewej.
-- **Przesuwanie (tylko dotyk, po odsłonięciu):** w prawo Dobrze, w lewo Znowu; próg 28% szerokości karty (maks. 110 px) albo szybki ruch. Gest klika istniejący przycisk oceny, więc przyciski i zapis działają bez zmian. Nie reaguje na przewijanie w pionie, zaznaczony tekst i tabele przewijane w poziomie.
-- **Dobrze / błąd:** poprawna opcja „pstryka” znakiem przy odpowiedzi (320 ms). Błędna nie drży, a jej tło i komunikat są neutralne; czerwień zostaje na obramowaniu, znaku i etykiecie.
-- **Postęp i wynik:** pasek rośnie od poprzedniej wartości (`scaleX`), zadania i testy mają pod kropkami cienki pasek `.ses-bar`. Podsumowanie odlicza liczby (`ELM.motion.countUp` z formatem); region ma wtedy `aria-busy`, więc czytnik ogłasza tylko gotowy wynik.
-- **Toast w sesji:** na telefonie pod górnym paskiem, na komputerze w prawym dolnym rogu, żeby nie zasłaniał „Dalej”.
+- **Pełny ekran:** `html.is-session` chowa panel, górny pasek, dolny pasek i stopkę na każdej szerokości. Zostaje `.ses-top`: krzyżyk („Zakończ sesję”, klika przycisk wyjścia silnika), pasek i przełącznik dźwięku (`.ses-sound`, `aria-pressed`, domyślnie wyłączony).
+- **Pasek** to odcinki 14 px ze znaku szlaku: zrobiony ma trzy pasy, następny jest pusty. Najwyżej 12 odcinków; w dłuższej sesji jeden odcinek to kilka zadań. `role="progressbar"`, tekst „3 z 10”.
+- **Tło** w kolorze krainy zadania (`data-level`), a bez niej bieżącej krainy ucznia.
+- **Opcje** to białe bloki 60 px z numerem. Wybrana ma obrys `--lvl-btn`, poprawna zielony i „Poprawna”, błędna czerwony i „Twoja odpowiedź” (zawsze z ikoną).
+- **Fiszka:** biała karta bez ramki, treść pośrodku, 24–28 px. Odsłonięcie to obrót (140 + 200 ms), następna wjeżdża z prawej, „Cofnij” z lewej.
+- **Przesuwanie (dotyk, po odsłonięciu):** w prawo Dobrze, w lewo Znowu; próg 28% szerokości karty (maks. 110 px) albo szybki ruch. Gest klika istniejący przycisk oceny.
+- **Przycisk pod kciukiem:** poniżej 768 px `.is-dock` jest `position: fixed` na dole, nad klawiaturą (`--kb`), wysokość w `--dock-h`. Żaden przodek nie może mieć wtedy `transform`.
+- **Wynik:** podsumowanie odlicza liczby (`ELM.motion.countUp`); region ma wtedy `aria-busy`, więc czytnik ogłasza tylko gotowy wynik.
+- **Toast w sesji:** na telefonie pod paskiem, na komputerze w prawym dolnym rogu.
 
-### 3.19 Szlak (v10)
+### 3.19 Szlak (v11)
 
-- Każda kraina to `<details>` z nagłówkiem: ikona, nazwa, liczba przystanków i pasek postępu. Otwarta jest tylko bieżąca; wybór ucznia pamięta `sessionStorage` (`elm_szlak_krainy.<profil>`), czyli do końca wizyty. Wysokość strony na telefonie: ok. 19 000 px → 4 700 px.
-- Wejście: strona zostaje u góry, jeśli widać bieżący przystanek. Jeśli nie, przewija się tak, żeby karta „Bieżący przystanek” była cała albo wcale (`placeStart`).
-- „Wróć do mojego przystanku” (`.sz-return`) pojawia się, gdy przystanku nie widać, także w zwiniętej krainie. Otwiera ją i oddaje fokus przystankowi.
-- Przebyta droga jest linią ciągłą w kolorze krainy, dalsza kropkowaną. Po zaliczeniu przystanku brakujący kawałek dorysowuje się do następnego (DrawSVG na nakładce w skali 1:1, 0,9 s), a nowy węzeł „przyjmuje” linię.
+- Każda kraina to `<details>`: w `summary` scena z nazwą i „A1 · odcinek 1 z 5”, pod nią podłoże ze wzorem krainy (`.kraina-grunt`). Otwarta jest tylko bieżąca; wybór ucznia pamięta `sessionStorage` (`elm_szlak_krainy.<profil>`).
+- **Jedna droga** (`curve`) biegnie przez wszystkie przystanki. Za sobą ma pełny kolor, przed sobą kolor ścieżki. Odcinki dzielą tabliczki z nazwą i „2 z 5”; przy przewijaniu tabliczka przykleja się i dopisuje nazwę krainy.
+- **Przystanek** to znak szlaku: zaliczony ma pełny środkowy pas z ptaszkiem, niezaliczony szary, bieżący żółtą obwódkę i drogowskaz „Idziemy dalej”. Powtórka odcinka to namiot. Stan jest zawsze także w nazwie dla czytnika.
+- **Rozgałęzienia** do egzaminów to drogowskazy pod drogą, a koniec krainy to test końcowy.
+- **Kolumna obok drogi** od 1000 px: tydzień nauki, wyprawa tygodnia, ostatni stempel z linkiem do paszportu, punkt startu. Na telefonie tylko punkt startu.
+- Wejście: strona zostaje u góry, jeśli widać bieżący przystanek; jeśli nie, przewija się do niego (`placeStart`). „Wróć do mojego przystanku” (`.sz-return`) pojawia się, gdy go nie widać.
+- Zaliczenie: pas zamalowuje się od lewej (CSS), a przy ograniczonym ruchu od razu jest pełny.
+
+### 3.19a Lekcja w krokach (v11)
+
+`#/szlak/<przystanek>` (`js/lekcja.js`, logika i testy: `js/lekcja-logic.js`, styl: `css/lekcja.css`). Pełny ekran i pasek z 3.18, jeden główny przycisk na dole.
+
+- **Kroki:** Zgadnij → zasada (1–3 karty) → pułapka → Sprawdzam się (4 pytania) → Z wcześniejszej drogi → Poprawka → wynik. Zalicza 3 z 4 za pierwszym razem; zgadywanka, pytanie z wcześniejszej drogi i poprawka nie zmieniają wyniku.
+- **Karty** powstają z Markdown (`lessonCards`). Bez sekcji z zasadą pierwsza karta to wstęp strony z przykładami. Na każdej karcie jest link „Cała lekcja”.
+- **Bez quizu:** zadania z `set`, a gdy go nie ma, „Ćwiczenie” ze strony z samooceną. „Wyszło mi” zalicza z `via: "self"`.
+- **Wysokość:** krok mieści się na 375 × 667 px. Na niskim telefonie po „Sprawdź” zostają odpowiedź ucznia i poprawna. Przewijać można tabele i długie ćwiczenia.
+- **Fokus** po zmianie karty trafia na jej nagłówek, Enter klika główny przycisk.
+- **Koniec:** po zaliczeniu ekran nagrody z 3.3 (`ELM.szlak.rewardScreen`) z własnym nagłówkiem, wynikiem i przyciskami, a pod nim błędy i „Umiem”. Wielkość nagrody zapisuje się w stanie lekcji razem z wynikiem, więc odświeżenie w trakcie animacji jej nie gubi. Niezaliczona lekcja ma wynik i „Spróbuj jeszcze raz”.
 
 ### 3.20 Zadania od nauczyciela (v10)
 
@@ -555,7 +550,19 @@ Pliki: `js/home.js`, `js/start.js`, `js/day.js`, sekcja „v10 START” na końc
 - **Strona główna gościa** (`.home`, szerokość `--w-wide`): od 900 px dwie kolumny (obietnica i przyciski, obok karta „Spróbuj od razu”), niżej jedna. Jedyny `.btn-primary` to „Zacznij naukę”. Karta przykładu ma stałe miejsce na wynik, żeby układ nie skakał po odpowiedzi. Bez opinii i liczb użytkowników; liczby treści z `dane/liczby.js`. Nagłówek i zdanie pod nim są też w `index.html` (szkielet bez skoku układu) i muszą być takie jak w `niezbednik/strona-glowna.md` (test).
 - **Strona główna z profilem**: karta `.home-back` „Wróć do nauki” z jednym następnym krokiem; po planie „Na dziś wystarczy” bez przycisku głównego.
 - **Pierwsze uruchomienie** (`.start-box`, 640 px): jedno pytanie na ekran, pasek kroków, duże przyciski `.option-btn` (wybór od razu przechodzi dalej), „Pomiń ten krok” i „Pomiń wszystko” zawsze widoczne. Fokus po zmianie kroku na pytaniu.
-- **Plan na dziś** (`.day-card`): pierwsza karta pod powitaniem. Kółko odhaczenia, nazwa i powód, tylko następne zadanie ma `.btn-primary`; przycisk karty powtórek jest wtedy drugorzędny. Koniec: tło `--success-soft`, „Na dziś wystarczy”. Bez czerwieni i bez „0 dni”: po przerwie karta serii pokazuje „Razem N dni nauki”.
+- **Plan na dziś** (`.day-card`): pierwsza karta pod sceną. Kółko odhaczenia, nazwa i powód. Następne zadanie ma `.btn-secondary`, bo główny przycisk jest na scenie (3.2). Koniec: tło `--success-soft`, „Na dziś wystarczy”. Bez czerwieni i bez „0 dni”: po przerwie karta serii pokazuje „Razem N dni na szlaku”. Blaknący stempel to dodatkowy wiersz „Stempel: Codzienność”, najwyżej jeden dziennie.
+
+### 3.22 Paszport, wyprawa, powrót i kapsuła (v11)
+
+Pliki: `js/paszport.js`, `js/motywacja.js`, `css/paszport.css`.
+
+- **Strona krainy** (`.ps-land`): tło `--lvl-tint`, stemple w siatce (3 kolumny na telefonie), kolor `--lvl-text`, lekki obrót. Stempel krainy to pełne koło `--lvl-btn`, egzamin to koło z kodem.
+- **Stany stempla:** zdobyty; blaknący (krycie 45% i podpis „blaknie”); pusty (krycie 20%, dla czytnika „jeszcze bez stempla”). Kraina pominięta testem nie ma pustych miejsc, tylko „Zdobądź stempel testem końcowym”.
+- **Jedna zachęta na krainę:** „„Codzienność” blaknie. 2 minuty powtórki i wraca kolor.” z przyciskiem „Odśwież stempel”. Nigdy nie piszemy o utracie.
+- **Pocztówka** (`.pc`): scena, tytuł, data, trzy zdania z ukończonych lekcji, „Pobierz pocztówkę”. Imię tylko po zaznaczeniu.
+- **Wyprawa tygodnia** (`.wy-card`): trzy opcje `.option-btn` z zaznaczoną podpowiedzią, potem dwa paski ze znaków szlaku (`.wy-dots`) i liczby. Nieukończona znika bez komentarza.
+- **Powrót** (`.ps-back`): scena krainy, „Dobrze Cię widzieć.”, „Zacznij rozgrzewkę” i „Pokaż cały plan”. Nic więcej na stronie.
+- **Kapsuła czasu** (`.kc-*`): jedno pole, licznik znaków, „Pomiń”. Na końcu krainy oba teksty obok siebie, na telefonie jeden pod drugim.
 
 ## 4. Ruch
 
@@ -578,9 +585,8 @@ Pliki: `js/home.js`, `js/start.js`, `js/day.js`, sekcja „v10 START” na końc
   - Każda animacja przez `gsap.matchMedia()` z gałęzią `(prefers-reduced-motion: reduce)` bez ruchu.
   - Przy opuszczeniu widoku: `mm.revert()` / `ctx.revert()`. Aplikacja nie używa Reacta, więc zamiast `useGSAP` sprzątamy przy zmianie trasy.
   - Wszystkie animacje GSAP przechodzą przez `js/motion.js`: `ELM.motion.run(plugins, setup)` ładuje GSAP i wtyczki, wywołuje `setup(gsap, reduce)` w `gsap.matchMedia()` i sprząta (`mm.revert()`) przy następnej animacji i przy zmianie strony (`app.onRoute`). Gdy GSAP się nie wczyta albo ruch jest ograniczony, widok od razu pokazuje stan końcowy.
-  - Używane wtyczki: DrawSVG (szlak na „Dziś”, ścieżka Szlaku po zaliczeniu) i MotionPath (tylko „Dziś”). Pliki `assets/vendor/*.min.js` kopiuje `npm run zasoby`.
-  - Gdzie ładowany: „Dziś”, ekran wyniku testu, podsumowania sesji (odliczanie), Szlak po zaliczeniu przystanku, celebracje i oś czasu w Laboratorium czasów. Pozostałe ekrany GSAP nie ładują (animacje zadań są w CSS). Etap 4 nie dodał animacji GSAP (callouty, arkusz i tryb skupienia to CSS).
-  - Szlak liczy długość do stacji jednym `getTotalLength()` na ścieżce przyciętej do kolejnych odcinków. Nie próbkujemy `getPointAtLength()`, bo przy CPU 4× kosztowało to ok. 650 ms na render.
+  - Używana wtyczka: DrawSVG (oś czasu w Laboratorium czasów). MotionPath od v11 nie jest używany. Pliki `assets/vendor/*.min.js` kopiuje `npm run zasoby`.
+  - Gdzie ładowany: ekran wyniku testu, podsumowania sesji (odliczanie), celebracje i oś czasu w Laboratorium czasów. Pozostałe ekrany GSAP nie ładują (animacje zadań są w CSS). Etap 4 nie dodał animacji GSAP (callouty, arkusz i tryb skupienia to CSS).
 - **Bez wygładzania przewijania.** Nie używamy Lenis ani podobnych bibliotek. Przewijanie jest natywne (zagnieżdżone panele, pola tekstowe, iPad).
 - **Bez ciężkich efektów tła.** Zakazane są WebGL i canvas z cząsteczkami.
 - **`prefers-reduced-motion: reduce`.** Globalna reguła skraca animacje i przejścia do 0.01 ms. Zostają tylko zmiany natychmiastowe (kolor, krycie bez ruchu).
@@ -590,7 +596,7 @@ Pliki: `js/home.js`, `js/start.js`, `js/day.js`, sekcja „v10 START” na końc
 - **Kontrast WCAG AA.** Tekst ≥ 4.5:1, komponenty, obramowania pól, paski i znaczniki ≥ 3:1, w obu motywach. Sprawdza to `node tools/kontrast.js`: 98 par w 4 zakresach (jasny, ciemny, C1 jasny, C1 ciemny), razem 392 sprawdzenia. Palety poziomów sprawdza walidator CVD (sekcja 2.3).
 - **Widoczny focus.** `:focus-visible`, obrys 2 px w kolorze akcentu, na każdym elemencie interaktywnym.
 - **Cele dotykowe.** Min. 44 × 44 px przy `pointer: coarse` oraz w menu, przełącznikach i przyciskach ikon.
-- **Kolor nigdy nie jest jedynym nośnikiem informacji.** Poziomy mają kody, stany ikonę lub słowo, wynik ćwiczenia ✓/✗ plus tekst.
+- **Kolor nigdy nie jest jedynym nośnikiem informacji.** Poziomy mają kody, stany ikonę lub słowo, wynik ćwiczenia ikonę i tekst.
 - **Ikony.** Ikony dekoracyjne mają `aria-hidden="true"`. Przycisk z samą ikoną ma `aria-label` i podpowiedź.
 - **Ruch.** Zgodnie z sekcją 4 (`prefers-reduced-motion`).
 - **Nazwa dostępna = widoczny tekst** (WCAG 2.5.3). Nie nadpisujemy widocznego napisu przez `aria-label`. Dodatkowy kontekst dla czytników dajemy w `<span class="visually-hidden">` (przycisk profilu, znak C1, licznik dni).
@@ -599,7 +605,7 @@ Pliki: `js/home.js`, `js/start.js`, `js/day.js`, sekcja „v10 START” na końc
 
 ## 6. Mikrotreści
 
-- **Język.** Polski, krótko, w drugiej osobie, ciepło i rzeczowo: „Zapisz go od razu – jutro wróci jako powtórka.”
+- **Język.** Polski, krótko, w drugiej osobie, ciepło i rzeczowo: „Zapisz go od razu. Jutro wróci jako powtórka.”
 - **Przyciski.** Czasownik plus obiekt: „Dodaj błąd”, „Zacznij powtórki (3)”, „Zobacz wynik”. Nie piszemy „OK” ani „Kliknij tutaj”.
 - **Bez presji i oceniania.** Pomyłki to „błędy do powtórki”, nie „porażki”. Seria jest zachęcająca („Seria trwa”), bez straszenia jej utratą.
 - **Puste stany.** Mówią, co tu będzie, i dają jedną akcję („Dodaj pierwszy błąd”).
@@ -607,7 +613,7 @@ Pliki: `js/home.js`, `js/start.js`, `js/day.js`, sekcja „v10 START” na końc
 - **Wynik testu.** Zawsze z dopiskiem „orientacyjnie” i informacją, że to nie oficjalny test.
 - **Typografia tekstu.**
   - polskie cudzysłowy „…”;
-  - półpauza – w zdaniach;
+  - półpauza – w zakresach (4–6) i jako wtrącenie; nie łączymy nią dwóch zdań, stawiamy kropkę;
   - wielokropek … jako jeden znak;
   - liczby z jednostką ze spacją („3 dni”).
 
@@ -615,8 +621,8 @@ Pliki: `js/home.js`, `js/start.js`, `js/day.js`, sekcja „v10 START” na końc
 
 | Biblioteka | Wersja | Licencja | Jak trafia do strony |
 |---|---|---|---|
-| `@fontsource-variable/fraunces` | 5.3 | SIL OFL 1.1 | `npm run zasoby` → `assets/fonts/fraunces-latin*.woff2` (osie wght + opsz) |
-| `@fontsource-variable/inter` | 5.3 | SIL OFL 1.1 | `npm run zasoby` → `assets/fonts/inter-latin*.woff2` (oś wght) |
+| National Park | z paczki v11 (`docs/rozbudowa-v11-kraina/assets/fonts`) | SIL OFL 1.1 | `npm run zasoby` → `assets/fonts/national-park-latin*.woff2` |
+| Atkinson Hyperlegible Next | z paczki v11 | SIL OFL 1.1 | `npm run zasoby` → `assets/fonts/atkinson-*.woff2` (tekst i kursywa) |
 | `lucide-static` | 1.59 | ISC | `npm run zasoby` → `assets/ikony.js` (tylko używane ikony, lista w `tools/zbuduj-zasoby.js`) |
 | `gsap` | 3.15 | GreenSock „no charge” (standardowa licencja, od 3.13 bezpłatna także z wtyczkami) | `npm run zasoby` → `assets/vendor/gsap.min.js`, `DrawSVGPlugin.min.js`, `MotionPathPlugin.min.js` (ładowane na żądanie) |
 | `qrcode-generator` | 2.0 | MIT (`assets/vendor/qrcode-LICENSE.txt`) | `npm run zasoby` → `assets/vendor/qrcode.js` (tylko na stronie nauczyciela) |
@@ -834,3 +840,10 @@ Ograniczenie: audyt automatyczny nie zastępuje testu z czytnikiem ekranu (NVDA 
 - **v10 plany (wyłączone).** Strony „Plany” i „Mój plan” oraz karta „To część planu Plus” (`js/plan-ui.js`, `css/plan.css`). Przy `PLANS_ENABLED = false` nic z tego się nie wczytuje; podgląd: `?plany=demo` na localhost.
 - **v10 nauczyciel (feature/v10-nauczyciel).** Zadania z linku i kodu QR, oddawanie wyniku kodem, tabela klasy i lekcja na rzutniku (3.20). Nowa biblioteka: `qrcode-generator`.
 - **v10 start.** Strona główna z jasnym początkiem, pierwsze uruchomienie w 4 krokach, plan na dziś (3.21). Powitanie na Dziś stoi nad kartami, karta mapy zaczyna się od „Przebyta mapa”.
+- **v11 Kraina (feature/v11-kraina).** Nowy kierunek wyglądu (sekcja 1) według paczki `docs/rozbudowa-v11-kraina`.
+  - Fonty National Park i Atkinson Hyperlegible Next, tło szałwiowe i las nocą, kolory interfejsu krain, żółty drogowskazu.
+  - Sceny, wzory i stemple krain jako pliki `.js` wczytywane na żądanie.
+  - Szlak jako jedna droga ze znakami szlaku; Dziś z jedną sceną i jednym przyciskiem; mapa krain na stronie głównej.
+  - Strona poziomu ze sceną, statystyki z jednym wnioskiem, pełnoekranowa sesja z krzyżykiem i paskiem.
+  - Karty bez ramek i cieni; zestawy, wzorce, talie i egzaminy jako listy; koniec etykiet nad nagłówkami.
+  - Paszport wędrowca, seria z dwoma dniami odpoczynku, wyprawa tygodnia, powrót po przerwie, kapsuła czasu i dźwięk (3.22). Na dolnym pasku Paszport zajął miejsce Ćwiczeń.

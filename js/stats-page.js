@@ -53,30 +53,28 @@ window.ELM = window.ELM || {};
 
   function emptyNote(text) { return el("p", { class: "st-empty", text: text }); }
 
-  // ---------- 1. Podsumowanie (kafle liczb) ----------
+  // ---------- 1. Najważniejszy wniosek ----------
 
-  function summaryTile(rec, today) {
+  /** Jedno zdanie zamiast kafli z liczbami: nad czym pracować albo jak idzie, pod nim krótki kontekst. */
+  function headline(rec, today) {
     const s = S().summary(rec, today);
     const month = today.slice(0, 7);
     const days = pd().activityDays().filter(function (d) { return d.slice(0, 7) === month; }).length;
-    const stat = function (label, value, note) {
-      return el("div", { class: "st-stat" }, [
-        el("p", { class: "st-stat-label", text: label }),
-        el("p", { class: "st-stat-value", text: value }),
-        note ? el("p", { class: "st-stat-note", text: note }) : null
-      ]);
-    };
-    return tile("Podsumowanie", "st-sum", [
-      el("div", { class: "st-stats" }, [
-        stat("Odpowiedzi w 7 dni", String(s.n7)),
-        stat("Odpowiedzi w 30 dni", String(s.n30)),
-        stat("Odpowiedzi łącznie", String(s.n)),
-        stat("Trafność ogółem", s.acc === null ? "—" : pct(s.acc), s.acc === null ? "za mało danych" : null),
-        stat("Trafność z 7 dni", s.acc7 === null ? "—" : pct(s.acc7), s.acc7 === null ? "za mało danych" : null),
-        stat("Rozwiązane zestawy", String(pd().solvedSetCount())),
-        stat("Dni nauki w tym miesiącu", String(days))
-      ])
-    ], "st-wide");
+    const ranked = S().ranked(rec, "topic");
+    const weak = S().weakTopics(rec).length ? ranked[0] : null;
+    const t = weak ? topic(weak.key) : null;
+    const answers = s.n + " " + plural(s.n, "odpowiedź", "odpowiedzi", "odpowiedzi");
+    const main = weak ? ["Najwięcej zyskasz na temacie ", el("strong", { text: t ? t.title : weak.key }), ": na razie " + pct(weak.acc) + " dobrze."]
+      : s.acc !== null ? ["Trafiasz w ", el("strong", { class: "num", text: pct(s.acc) }), " odpowiedzi i nie masz słabego tematu."]
+        : ["Masz już " + answers + ". Po kilku zestawach zobaczysz, co powtórzyć."];
+    return el("section", { class: "st-headline", "aria-labelledby": "st-sum" }, [
+      el("h2", { class: "st-headline-text", id: "st-sum" }, main),
+      el("p", { class: "st-headline-note num" }, [
+        answers + (weak && s.acc !== null ? ", " + pct(s.acc) + " dobrze" : "") + (s.n7 && s.n7 !== s.n ? ", " + s.n7 + " w ostatnich 7 dniach" : "") + ". " +
+        "W tym miesiącu " + days + " " + plural(days, "dzień", "dni", "dni") + " nauki."
+      ]),
+      weak ? el("a", { class: "btn btn-primary" + (t ? " lvl-" + t.level : ""), href: "#/cwiczenia/slabe/" + weak.key }, "Ćwicz ten temat") : null
+    ]);
   }
 
   // ---------- Poziome paski (trafność) ----------
@@ -101,8 +99,9 @@ window.ELM = window.ELM || {};
     const agg = S().aggregate(rec, "topic");
     const rows = S().ranked(rec, "topic");
     const small = Object.keys(agg).filter(function (k) { return agg[k].n < S().MIN_SAMPLE; }).length;
+    if (!rows.length) return null; // „za mało danych” nie zajmuje miejsca
     return tile("Trafność wg tematu", "st-topics", [
-      el("p", { class: "tool-note", text: "Od najsłabszych. Tylko tematy z co najmniej 5 próbami – kliknij temat, żeby do niego wrócić." }),
+      el("p", { class: "tool-note", text: "Od najsłabszych. Tylko tematy z co najmniej 5 próbami. Kliknij temat, żeby do niego wrócić." }),
       rows.length ? el("ul", { class: "st-bars" }, rows.map(function (r) {
         const t = topic(r.key);
         return barRow({ label: t ? t.title : r.key, href: t ? t.href : null, level: t ? t.level : null, acc: r.acc, n: r.n });
@@ -115,19 +114,22 @@ window.ELM = window.ELM || {};
     const byType = S().aggregate(rec, "type");
     const byLevel = S().aggregate(rec, "level");
     const row = function (g, extra) { return Object.assign({ acc: S().accuracy(g), n: g ? g.n : 0 }, extra); };
-    const types = Object.keys(TYPE_LABEL).filter(function (t) { return byType[t]; });
-    const levels = learn().LEVELS.filter(function (l) { return byLevel[l]; });
+    const known = function (g) { return !!g && S().accuracy(g) !== null; };
+    const types = Object.keys(TYPE_LABEL).filter(function (t) { return known(byType[t]); });
+    const levels = learn().LEVELS.filter(function (l) { return known(byLevel[l]); });
+    if (!types.length && !levels.length) return null;
     return tile("Wg typu zadania i poziomu", "st-types", [
-      el("h3", { class: "st-sub", text: "Typ zadania" }),
-      types.length ? el("ul", { class: "st-bars" }, types.map(function (t) { return barRow(row(byType[t], { label: TYPE_LABEL[t] })); })) : emptyNote("Brak odpowiedzi."),
-      el("h3", { class: "st-sub", text: "Poziom" }),
-      levels.length ? el("ul", { class: "st-bars" }, levels.map(function (l) { return barRow(row(byLevel[l], { label: "Poziom " + l, level: l })); })) : emptyNote("Brak odpowiedzi.")
+      types.length ? el("h3", { class: "st-sub", text: "Typ zadania" }) : null,
+      types.length ? el("ul", { class: "st-bars" }, types.map(function (t) { return barRow(row(byType[t], { label: TYPE_LABEL[t] })); })) : null,
+      levels.length ? el("h3", { class: "st-sub", text: "Poziom" }) : null,
+      levels.length ? el("ul", { class: "st-bars" }, levels.map(function (l) { return barRow(row(byLevel[l], { label: "Poziom " + l, level: l })); })) : null
     ]);
   }
 
   function weakTile(rec) {
     const rows = S().ranked(rec, "topic").slice(0, 5);
     const weak = S().weakTopics(rec);
+    if (!rows.length) return null;
     return tile("Najsłabsze miejsca", "st-weak", [
       rows.length ? el("ol", { class: "st-weak-list" }, rows.map(function (r) {
         const t = topic(r.key);
@@ -147,7 +149,7 @@ window.ELM = window.ELM || {};
 
   function trendTile(rec, today) {
     const weeks = S().weekly(rec, today, 12);
-    const any = weeks.some(function (w) { return w.n; });
+    if (!weeks.some(function (w) { return w.n; })) return null;
     const W = 600, H = 210, top = 16, base = 160, left = 36, right = 590;
     const step = (right - left) / weeks.length;
     const bw = Math.min(24, step - 8);
@@ -187,11 +189,14 @@ window.ELM = window.ELM || {};
         }))
       ])))
     ]);
-    return tile("Trend z 12 tygodni", "st-trend", any ? [
-      el("p", { class: "tool-note", text: "Trafność w kolejnych tygodniach. Pod kolumną liczba prób (n) – jaśniejsza kolumna to mniej niż 5 prób, więc wynik jest tylko orientacyjny." }),
-      el("div", { class: "st-chart-wrap" }, chart),
+    // Na wąskim ekranie wykres się przewija: na starcie widać najnowsze tygodnie, nie najstarsze
+    const wrap = el("div", { class: "st-chart-wrap" }, chart);
+    requestAnimationFrame(function () { wrap.scrollLeft = wrap.scrollWidth; });
+    return tile("Trend z 12 tygodni", "st-trend", [
+      el("p", { class: "tool-note", text: "Trafność w kolejnych tygodniach. Pod kolumną liczba prób (n). Jaśniejsza kolumna to mniej niż 5 prób, więc wynik jest tylko orientacyjny." }),
+      wrap,
       table
-    ] : [emptyNote("Brak odpowiedzi w ostatnich 12 tygodniach.")], "st-wide");
+    ], "st-wide");
   }
 
   // ---------- 6. Aktywność (mapa cieplna) ----------
@@ -246,7 +251,8 @@ window.ELM = window.ELM || {};
     const stat = function (label, n, href) {
       return el("div", { class: "st-stat" }, [el("p", { class: "st-stat-label", text: label }), href && n ? el("a", { class: "st-stat-value", href: href, text: String(n) }) : el("p", { class: "st-stat-value", text: String(n) })]);
     };
-    return tile("Dziennik błędów", "st-journal", all.length ? [
+    if (!all.length) return null;
+    return tile("Dziennik błędów", "st-journal", [
       el("div", { class: "st-stats is-three" }, [stat("Aktywne", active.length), stat("Do powtórki dziś", due, "#/powtorki/sesja?tylko=bledy"), stat("Opanowane", mastered)]),
       cats.length ? el("p", { class: "st-tops" }, [el("span", { class: "review-label", text: "Najczęstsze kategorie: " }), cats.map(function (c) { return c.k + " (" + c.n + ")"; }).join(", ")]) : null,
       topics.length ? el("p", { class: "st-tops" }, [el("span", { class: "review-label", text: "Najczęstsze tematy: " })].concat(topics.map(function (t, i) {
@@ -254,7 +260,7 @@ window.ELM = window.ELM || {};
         return [i ? ", " : "", info ? el("a", { href: info.href, text: info.title }) : t.k, " (" + t.n + ")"];
       }))) : null,
       el("p", null, el("a", { class: "btn btn-secondary btn-small", href: "#/powtorki/moje-bledy" }, "Otwórz Moje błędy"))
-    ] : [emptyNote("Dziennik jest pusty. Błędy z zadań trafiają tu same – możesz to wyłączyć w menu profilu.")]);
+    ]);
   }
 
   // =====================================================================
@@ -268,23 +274,17 @@ window.ELM = window.ELM || {};
     view.replaceChildren();
     document.title = "Statystyki · English Levels Map";
     const hasData = rec.items.length || Object.keys(rec.aggregates).length;
-    view.appendChild(ELM.ui.pageHead({ eyebrow: "Twoje postępy · Statystyki", title: "Statystyki", lead: "Twoje odpowiedzi w zadaniach, trafność i aktywność. Liczymy tylko Twoje dane – bez porównań z innymi." }));
+    view.appendChild(ELM.ui.pageHead({ title: "Statystyki" }));
     if (!hasData) {
       view.appendChild(ELM.ui.emptyState({
-        art: "pusty-dziennik", title: "Tu pojawią się Twoje statystyki", hint: "Rozwiąż pierwszy zestaw zadań – każda odpowiedź się liczy. Po kilku zestawach zobaczysz, które tematy idą Ci najlepiej, a które warto powtórzyć.",
+        art: "pusty-dziennik", title: "Tu pojawią się Twoje statystyki", hint: "Rozwiąż pierwszy zestaw zadań. Każda odpowiedź się liczy. Po kilku zestawach zobaczysz, które tematy idą Ci najlepiej, a które warto powtórzyć.",
         action: el("a", { class: "btn btn-primary", href: "#/cwiczenia" }, ELM.ui.withIcon("dumbbell", "Przejdź do ćwiczeń"))
       }));
     }
+    if (hasData) view.appendChild(headline(rec, today));
     const grid = el("div", { class: "st-grid-layout" });
-    if (hasData) {
-      grid.appendChild(summaryTile(rec, today));
-      grid.appendChild(topicsTile(rec));
-      grid.appendChild(typesLevelsTile(rec));
-      grid.appendChild(weakTile(rec));
-      grid.appendChild(trendTile(rec, today));
-    }
-    grid.appendChild(activityTile(today));
-    grid.appendChild(journalTile(today));
+    (hasData ? [trendTile(rec, today), topicsTile(rec), typesLevelsTile(rec), weakTile(rec)] : []).concat([activityTile(today), journalTile(today)])
+      .forEach(function (n) { if (n) grid.appendChild(n); });
     if (ELM.fiszki) { const f = ELM.fiszki.statsTile(); if (f) grid.appendChild(f); } // sekcja „Fiszki” (spec 10, 5.5)
     if (ELM.szlak) { const z = ELM.szlak.statsTile(); if (z) grid.appendChild(z); } // sekcja „Szlak” (spec v7 13, 4.2)
     if (ELM.planUI) ELM.planUI.trimStats(grid); // plany (dziś wyłączone: js/plan-logic.js)

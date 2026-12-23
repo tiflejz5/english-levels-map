@@ -5,6 +5,7 @@
  *   node tools/wydajnosc.js --zapisz=nazwa    dopisuje wynik do docs/wydajnosc.json
  *   node tools/wydajnosc.js --pliki           dodatkowo lista pobranych plików (największe na górze)
  *   node tools/wydajnosc.js --proby=5         liczba prób
+ *   node tools/wydajnosc.js --adres=szlak     tylko adresy zawierające ten tekst
  *   node tools/wydajnosc.js --folder=ścieżka  inna wersja strony (np. rozpakowane git archive)
  *   node tools/wydajnosc.js --h2              przez HTTP/2 (jak GitHub Pages, ale bez priorytetów plików; wymaga openssl)
  *
@@ -27,6 +28,7 @@ const PROFILE = { version: 2, activeId: "p_perf", profiles: [{ id: "p_perf", nam
 const PAGES = [
   { name: "start (#/)", hash: "" },
   { name: "#/dzis z profilem", hash: "#/dzis", profile: true },
+  { name: "#/szlak z profilem", hash: "#/szlak", profile: true },
   { name: "#/a1/czasy-present-simple", hash: "#/a1/czasy-present-simple" }
 ];
 
@@ -89,7 +91,7 @@ async function measure(browser, url, spec) {
   const browser = await b.chromium.launch({ executablePath: b.exe, headless: true });
   const result = {};
   const rows = [];
-  for (const spec of PAGES) {
+  for (const spec of PAGES.filter(function (p) { return !arg("adres") || p.name.indexOf(arg("adres")) !== -1; })) {
     const runs = [];
     for (let i = 0; i < RUNS; i++) runs.push(await measure(browser, server.url, spec));
     const m = function (k) { return median(runs.map(function (r) { return r[k]; })); };
@@ -109,7 +111,8 @@ async function measure(browser, url, spec) {
   const name = arg("zapisz");
   if (name && name !== true) {
     const all = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
-    all[name + (server.h2 ? " (HTTP/2)" : "")] = result;
+    const key = name + (server.h2 ? " (HTTP/2)" : "");
+    all[key] = Object.assign(all[key] || {}, result);
     fs.writeFileSync(OUT, JSON.stringify(all, null, 2) + "\n", "utf8");
     console.log("Zapisano: docs/wydajnosc.json → " + name);
   }

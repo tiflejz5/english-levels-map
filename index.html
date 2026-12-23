@@ -7,7 +7,7 @@
   <meta name="author" content="Adam Bogacz">
   <meta name="copyright" content="© 2026 Adam Bogacz">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#faf6ee">
+  <meta name="theme-color" content="#dfe7e1">
   <title>English Levels Map (A1–C2)</title>
   <meta name="description" content="Mapa angielskiego od A1 do C2 po polsku: co umieć na każdym poziomie, wyjaśnienia z przykładami, ćwiczenia, fiszki i przygotowanie do E8, matury i certyfikatów.">
   <!-- Podgląd linku (Open Graph). Adresy muszą być pełne; po przeniesieniu strony zmień je tutaj. -->
@@ -20,7 +20,7 @@
   <meta property="og:image" content="https://tiflejz5.github.io/english-levels-map/assets/podglad.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="English Levels Map: kompas w kolorach sześciu poziomów">
+  <meta property="og:image:alt" content="English Levels Map: poranek na Polanie i znak szlaku">
   <meta name="twitter:card" content="summary_large_image">
   <!-- Ustawia motyw i stan lewego panelu ZANIM strona się narysuje.
        elm_theme_v1: "auto" (jak w systemie), "light" albo "dark".
@@ -34,7 +34,7 @@
       root.setAttribute("data-theme", dark ? "dark" : "light");
       root.setAttribute("data-theme-pref", pref);
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", dark ? "#0e1526" : "#faf6ee");
+      if (meta) meta.setAttribute("content", dark ? "#0d1a15" : "#dfe7e1");
       // Lewy panel przypięty? (elm_sidebar_v1, globalnie dla urządzenia) — przed narysowaniem,
       // żeby treść nie przeskakiwała przy starcie
       var pinned = false;
@@ -43,7 +43,7 @@
     })();
   </script>
   <!-- Mapa: adres → widok → pliki. Pierwszy, bo od razu zaczyna pobierać pliki otwieranego adresu. -->
-  <script src="js/trasy.js?v=155"></script>
+  <script src="js/trasy.js?v=156"></script>
   <!-- Aplikacja na ekranie głównym i bez internetu (manifest.webmanifest, sw.js); z dysku manifest dałby tylko błąd w konsoli -->
   <script>
     if (/^https?:$/.test(location.protocol)) {
@@ -55,16 +55,16 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-180.png" type="image/png" sizes="180x180">
   <link rel="apple-touch-icon" href="assets/favicon-180.png">
-  <link rel="stylesheet" href="css/style.css?v=155">
-  <link rel="stylesheet" href="css/print.css?v=155" media="print">
+  <link rel="stylesheet" href="css/style.css?v=156">
+  <link rel="stylesheet" href="css/print.css?v=156" media="print">
   <!-- Fonty (assets/fonts, ok. 100 KB) nie konkurują z kodem pierwszego widoku: przy pierwszej wizycie strona rysuje się
        fontem systemowym o dopasowanych wymiarach, a właściwe fonty wczytują się zaraz potem (klasę zdejmuje js/app.js).
        Gdy strona jest już zapisana na urządzeniu (sw.js) albo otwarta z dysku, od razu właściwe fonty. -->
   <style>
-    @font-face { font-family: "Inter zast"; font-weight: 100 550; src: local("Arial"), local("Roboto"), local("Helvetica"); size-adjust: 107%; ascent-override: 90.5%; descent-override: 22.5%; line-gap-override: 0%; }
-    @font-face { font-family: "Inter zast"; font-weight: 551 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Helvetica Bold"); size-adjust: 101.6%; ascent-override: 95.3%; descent-override: 23.7%; line-gap-override: 0%; }
-    @font-face { font-family: "Fraunces zast"; font-weight: 100 900; src: local("Georgia Bold"), local("Georgia-Bold"), local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 90%; ascent-override: 108.7%; descent-override: 28.3%; line-gap-override: 0%; }
-    html:root.fonty-po-starcie { --font: "Inter zast", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --font-display: "Fraunces zast", Georgia, serif; }
+    @font-face { font-family: "Atkinson zast"; font-weight: 100 550; src: local("Arial"), local("Helvetica"), local("Roboto"); size-adjust: 97.8%; ascent-override: 100.2%; descent-override: 32.7%; line-gap-override: 0%; }
+    @font-face { font-family: "Atkinson zast"; font-weight: 551 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 97.6%; ascent-override: 100.4%; descent-override: 32.8%; line-gap-override: 0%; }
+    @font-face { font-family: "National Park zast"; font-weight: 100 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 99.9%; ascent-override: 103%; descent-override: 30%; line-gap-override: 0%; }
+    html:root.fonty-po-starcie { --font: "Atkinson zast", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --font-display: "National Park zast", "Trebuchet MS", sans-serif; }
   </style>
   <script>
     (function () {
@@ -168,7 +168,7 @@
     <a class="tab" href="#/dzis" data-tab="dzis"><span class="tab-icon" aria-hidden="true"><span data-icon="sunrise" data-size="22"></span></span><span class="tab-label">Dziś</span></a>
     <a class="tab" href="#/szlak" data-tab="szlak"><span class="tab-icon" aria-hidden="true"><span data-icon="route" data-size="22"></span></span><span class="tab-label">Szlak</span></a>
     <a class="tab" href="#/powtorki" data-tab="powtorki"><span class="tab-icon" aria-hidden="true"><span data-icon="layers" data-size="22"></span></span><span class="tab-label">Powtórki</span></a>
-    <a class="tab" href="#/cwiczenia" data-tab="cwiczenia"><span class="tab-icon" aria-hidden="true"><span data-icon="dumbbell" data-size="22"></span></span><span class="tab-label">Ćwiczenia</span></a>
+    <a class="tab" href="#/paszport" data-tab="paszport"><span class="tab-icon" aria-hidden="true"><span data-icon="stamp" data-size="22"></span></span><span class="tab-label">Paszport</span></a>
     <button type="button" class="tab" id="menu-btn" aria-controls="sidebar" aria-expanded="false"><span class="tab-icon" aria-hidden="true"><span data-icon="menu" data-size="22"></span></span><span class="tab-label">Więcej</span></button>
   </nav>
   <!-- Tło za otwartym menu na telefonie (kliknięcie zamyka menu) -->
@@ -178,34 +178,35 @@
        z file://). Moduły widoków (Dziś, fiszki, ćwiczenia, Szlak, egzaminy…) i treści wczytuje na żądanie
        js/trasy.js — nowy moduł widoku dopisz tam (GRUPY i PLAN), nie tutaj.
        ?v=… to numer wersji wspólny dla wszystkich plików; js/app.js musi być ostatni. -->
-  <script defer fetchpriority="high" src="js/utils.js?v=155"></script>
-  <script defer fetchpriority="high" src="assets/ikony.js?v=155"></script>
-  <script defer fetchpriority="high" src="assets/krainy.js?v=155"></script>
-  <script defer fetchpriority="high" src="assets/stany-puste.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/ui.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/motion.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/learning.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/theme.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/default-data.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/base-content.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/store.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/dialogs.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/render.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/profiles.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/markdown.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/callouts.js?v=155"></script>
-  <script defer fetchpriority="high" src="niezbednik/niezbednik-dane.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/niezbednik.js?v=155"></script>
-  <script defer fetchpriority="high" src="niezbednik/certyfikat-c1-dane.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/c1-core.js?v=155"></script>
-  <script defer fetchpriority="high" src="dane/egzaminy-rejestr.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/exam-logic.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/exam-core.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/exam-ui.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/learning-stats.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/profile-data.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/data-menu.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/sidebar.js?v=155"></script>
-  <script defer fetchpriority="high" src="js/app.js?v=155"></script>
+  <script defer fetchpriority="high" src="js/utils.js?v=156"></script>
+  <script defer fetchpriority="high" src="assets/ikony.js?v=156"></script>
+  <script defer fetchpriority="high" src="assets/krainy.js?v=156"></script>
+  <script defer fetchpriority="high" src="assets/stany-puste.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/ui.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/sceny.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/motion.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/learning.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/theme.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/default-data.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/base-content.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/store.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/dialogs.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/render.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/profiles.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/markdown.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/callouts.js?v=156"></script>
+  <script defer fetchpriority="high" src="niezbednik/niezbednik-dane.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/niezbednik.js?v=156"></script>
+  <script defer fetchpriority="high" src="niezbednik/certyfikat-c1-dane.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/c1-core.js?v=156"></script>
+  <script defer fetchpriority="high" src="dane/egzaminy-rejestr.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/exam-logic.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/exam-core.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/exam-ui.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/learning-stats.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/profile-data.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/data-menu.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/sidebar.js?v=156"></script>
+  <script defer fetchpriority="high" src="js/app.js?v=156"></script>
 </body>
 </html>
