@@ -143,9 +143,9 @@ async function main() {
       await page.click(".start-skip");
       await pick(page, level);
       await pick(page, "5 min");
-      await page.waitForFunction(function () { return !!document.querySelector(".ex-card .ex-option, .ex-intro, .fc-card, .fc-session") || /zestaw/.test(location.hash); });
+      await page.waitForFunction(function () { return !!document.querySelector(".ex-card .ex-option, .lk-card, .ex-intro, .fc-card, .fc-session") || /zestaw/.test(location.hash); });
       const h = await hash(page);
-      ok(/^#\/(cwiczenia\/(sesja|zestaw\/)|powtorki\/sesja)/.test(h), level + ": " + h);
+      ok(/^#\/(szlak\/[abc][12]-\d|cwiczenia\/(sesja|zestaw\/)|powtorki\/sesja)/.test(h), level + ": " + h);
       await page.waitForTimeout(400);
       ok(await page.locator("#view button:not([disabled])").count() > 0 && !/Nie udało|już się skończyła/.test(await text(page)), level + ": brak zadania");
       await close(page);
@@ -162,7 +162,7 @@ async function main() {
     await page.click("#view .btn-primary");
     for (let i = 0; i < 12; i++) { await page.click(".lt-option >> nth=0"); await page.click(".lt-next"); }
     await page.click("button:has-text('Zacznij pierwszą lekcję')");
-    await page.waitForFunction(function () { return /cwiczenia|powtorki\/sesja/.test(location.hash); });
+    await page.waitForFunction(function () { return /^#\/szlak\/[abc][12]-\d/.test(location.hash) && document.querySelector(".ex-card, .lk-card"); });
     await close(page);
   });
   test("Wstecz pamięta wybory, zła nazwa ma komunikat, wyjście w połowie nic nie zapisuje", async function () {
@@ -213,7 +213,7 @@ async function main() {
     ok(/Wróć do nauki/.test(t) && /To be i have got/.test(t), "następny krok: " + t.slice(0, 200));
     ok(!/Zacznij naukę|Spróbuj od razu/.test(t), "treści dla gościa");
     await page.click(".home-back .btn-primary");
-    await page.waitForFunction(function () { return location.hash === "#/a1/gramatyka-to-be-have-got"; });
+    await page.waitForFunction(function () { return /^#\/szlak\/a1-\d+$/.test(location.hash) && document.querySelector(".ex-card"); });
     await page.goto(server.url + "#/start");
     await page.waitForFunction(function () { return location.hash === "#/dzis"; });
     await close(page);
@@ -256,7 +256,12 @@ async function main() {
     await page.click(".start-skip"); await page.click(".start-skip");
     await pick(page, "A1");
     await pick(page, "5 min");
-    await solve(page, 4);
+    // Lekcja w krokach do ekranu wyniku: pytania dobrze, karty przyciskiem na dole
+    for (let i = 0; i < 25 && !(await page.locator(".lk-card.is-result").count()); i++) {
+      await page.waitForSelector(".lk-card, .ex-card");
+      if (await page.locator(".lk-card").count()) { await page.click(".lk-dock .btn-primary"); await page.waitForTimeout(80); } else await solve(page, 1);
+    }
+    await page.waitForSelector(".lk-card.is-result");
     await page.waitForSelector(".toast:has-text('Przystanek odhaczony')");
     await page.goto(server.url + "#/dzis");
     await page.waitForSelector(".day-task.is-done");

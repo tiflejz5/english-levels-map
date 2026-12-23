@@ -238,7 +238,7 @@ window.ELM = window.ELM || {};
     if (ELM.state.view === "nauczyciel") return ELM.nauczyciel.render(ELM.state.toolRoute);
     if (ELM.state.view === "lekcja") return ELM.trybLekcji.render(ELM.state.toolRoute);
     if (ELM.state.view === "legal") return ELM.legal.render(ELM.state.toolRoute);
-    if (ELM.state.view === "szlak") return ELM.szlak.render(ELM.state.toolRoute);
+    if (ELM.state.view === "szlak") return ELM.state.toolRoute.kind === "lesson" ? ELM.lekcja.render(ELM.state.toolRoute) : ELM.szlak.render(ELM.state.toolRoute);
     if (ELM.state.route) return ELM.niezbednik.renderPage(ELM.state.route);
     ELM.niezbednik.computeLinks();
     const view = document.getElementById("view");
