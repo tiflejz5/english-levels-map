@@ -171,7 +171,8 @@ pairs.push(
 pairs.push(
   ["on-sign", "sign", null, 4.5, "drogowskaz: tekst / żółty"],
   ["ink-muted", "bg", null, 4.5, "podpis / tło strony"],
-  ["ink", "row-hover", "surface", 4.5, "wiersz pod kursorem"]
+  ["ink", "row-hover", "surface", 4.5, "wiersz pod kursorem"],
+  ["ink-muted", "accent-soft", null, 4.5, "wyprawa: opis wybranej opcji / tło"]
 );
 ["a1", "a2", "b1", "b2", "c1", "c2"].forEach(function (l) {
   const L = l.toUpperCase(), v = "lvl-" + l;
@@ -183,6 +184,8 @@ pairs.push(
     [v + "-text", "bg", null, 4.5, "kolor krainy / tło strony " + L],
     ["ink", v + "-tint", null, 4.5, "tekst / jasne tło " + L],
     ["ink-muted", v + "-tint", null, 4.5, "tekst drugorzędny / jasne tło " + L],
+    ["accent", v + "-tint", null, 4.5, "link / jasne tło " + L],
+    ["danger", v + "-tint", null, 4.5, "błąd w kapsule czasu / jasne tło " + L],
     ["line-control", v + "-tint", null, 3, "obramowanie pola / jasne tło " + L],
     ["road", "sc-" + l + "-grunt", null, 3, "droga / podłoże " + L],
     [v + "-edge", "road", null, 3, "kropki przebytej drogi / droga " + L],

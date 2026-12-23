@@ -78,7 +78,7 @@ test("trasy: adresy rozpoznawane bez modułów widoków, z planem plików", func
   const T = global.ELM.trasy, P = global.ELM.pliki;
   [["", "home"], ["#/", "home"], ["#/start", "start"], ["#/dzis", "today"], ["#/a1", "level"], ["#/A2/", "level"], ["#/a1/test", "exercises"], ["#/a1/czasy-present-simple", "page"],
     ["#/powtorki", "powtorki"], ["#/powtorki/moje-bledy", "journal"], ["#/powtorki/sesja?tylko=bledy", "fiszki"], ["#/cwiczenia/zestaw/x", "exercises"],
-    ["#/laboratorium-czasow/porownaj/a/b", "lab"], ["#/statystyki", "stats"], ["#/notatki", "notes"], ["#/pisanie/zwroty", "pisanie"], ["#/szlak/a1-01", "szlak"], ["#/szlak/a1-u1-powtorka", "szlak"],
+    ["#/laboratorium-czasow/porownaj/a/b", "lab"], ["#/paszport", "paszport"], ["#/paszport/pocztowki", "paszport"], ["#/paszport/kapsula/a1", "paszport"], ["#/statystyki", "stats"], ["#/notatki", "notes"], ["#/pisanie/zwroty", "pisanie"], ["#/szlak/a1-01", "szlak"], ["#/szlak/a1-u1-powtorka", "szlak"],
     ["#/certyfikat-c1/cwiczenia/x", "c1"], ["#/prywatnosc", "legal"], ["#/test-poziomu", "leveltest"],
     ["#/zadanie", "zadanie"], ["#/zadanie/Z1.abc", "zadanie"], ["#/zadanie/%E0%A4%A", "zadanie"], ["#/lekcja/Z1.abc", "lekcja"], ["#/nauczyciel", "nauczyciel"], ["#/nauczyciel/wyniki", "nauczyciel"]
   ].forEach(function (a) {
@@ -1510,6 +1510,10 @@ console.log("\nNagrody: logika (spec v11 17)");
       const D = global.ELM.SZLAK, pages = global.ELM.NIEZBEDNIK.pages, missing = [];
       D.levels.forEach(function (lv) {
         assert.strictEqual(NL.zdaniaKrainy(D, lv.level, pages, 3).length, 3, lv.level);
+        const ids = [].concat.apply([], lv.units.map(function (u) { return u.stops; })).filter(function (x) { return x.type === "lesson"; }).map(function (x) { return x.id; });
+        const z = NL.zdaniaPrzystankow(D, ids, pages, 3);
+        assert.strictEqual(z.length, 3, lv.level + " pocztówka tygodnia");
+        assert.strictEqual(new Set(z).size, 3, "zdania bez powtórzeń");
         lv.units.forEach(function (u) { u.stops.forEach(function (s) {
           if (!s.quiz) return;
           const z = NL.czyWspolna(D, s.page) ? NL.zdanieZQuizu(global.ELM.SZLAK_QUIZY[s.quiz].items) : NL.zdanie(pages[s.page + ".md"]);
