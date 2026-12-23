@@ -27,6 +27,7 @@ require(path.join(__dirname, "..", "js", "szlak-logic.js"));
 require(path.join(__dirname, "..", "js", "plan-logic.js"));
 require(path.join(__dirname, "..", "js", "day-logic.js"));
 require(path.join(__dirname, "..", "js", "zadania-logic.js"));
+require(path.join(__dirname, "..", "js", "lekcja-logic.js"));
 const L = global.ELM.learn;
 const X = global.ELM.exLogic;
 
@@ -75,7 +76,7 @@ test("trasy: adresy rozpoznawane bez modułów widoków, z planem plików", func
   const T = global.ELM.trasy, P = global.ELM.pliki;
   [["", "home"], ["#/", "home"], ["#/start", "start"], ["#/dzis", "today"], ["#/a1", "level"], ["#/A2/", "level"], ["#/a1/test", "exercises"], ["#/a1/czasy-present-simple", "page"],
     ["#/powtorki", "powtorki"], ["#/powtorki/moje-bledy", "journal"], ["#/powtorki/sesja?tylko=bledy", "fiszki"], ["#/cwiczenia/zestaw/x", "exercises"],
-    ["#/laboratorium-czasow/porownaj/a/b", "lab"], ["#/statystyki", "stats"], ["#/notatki", "notes"], ["#/pisanie/zwroty", "pisanie"], ["#/szlak/a1-01", "szlak"],
+    ["#/laboratorium-czasow/porownaj/a/b", "lab"], ["#/statystyki", "stats"], ["#/notatki", "notes"], ["#/pisanie/zwroty", "pisanie"], ["#/szlak/a1-01", "szlak"], ["#/szlak/a1-u1-powtorka", "szlak"],
     ["#/certyfikat-c1/cwiczenia/x", "c1"], ["#/prywatnosc", "legal"], ["#/test-poziomu", "leveltest"],
     ["#/zadanie", "zadanie"], ["#/zadanie/Z1.abc", "zadanie"], ["#/zadanie/%E0%A4%A", "zadanie"], ["#/lekcja/Z1.abc", "lekcja"], ["#/nauczyciel", "nauczyciel"], ["#/nauczyciel/wyniki", "nauczyciel"]
   ].forEach(function (a) {
@@ -3018,6 +3019,126 @@ console.log("Zadania od nauczyciela (js/zadania-logic.js)");
     const out = P.parseImport({ assignments: { version: 1, profiles: { p1: { items: items } } } }).assignments.profiles.p1.items;
     assert.deepStrictEqual(Object.keys(out), [code]);
     assert.deepStrictEqual(out[code].steps, STEPS);
+  });
+})();
+
+console.log("\nLekcja w krokach (js/lekcja-logic.js, spec v11 16)");
+(function () {
+  const fs = require("fs");
+  const E = global.ELM, K = E.lekcjaLogic, S = E.szlakLogic;
+  const root = path.join(__dirname, "..");
+  require(path.join(root, "js", "utils.js")); require(path.join(root, "js", "markdown.js")); require(path.join(root, "js", "callouts.js"));
+  const page = function (p) { return E.markdown.parse(fs.readFileSync(path.join(root, "niezbednik", p + ".md"), "utf8")); };
+  const quiz = function (extra) { return K.create(Object.assign({ stop: "a1-03", day: "2026-12-23", mode: "quiz", ids: ["q1", "q2", "q3", "q4"], guess: "q1", rules: 2, trap: true, earlier: { stop: "a1-01", id: "e1" } }, extra)); };
+  const kinds = function (s) { return s.queue.map(function (x) { return x.k + (x.id ? ":" + x.id : ""); }).join(" "); };
+  /** Przechodzi lekcję do końca; bad: { "krok:id": ile razy źle }. */
+  const play = function (s, bad) {
+    bad = Object.assign({}, bad);
+    for (let i = 0; i < 60 && !K.isDone(s); i++) {
+      const st = K.current(s), key = st.k + ":" + (st.id || "");
+      if (st.k === "rule" || st.k === "trap") { s = K.next(s); continue; }
+      const wrong = bad[key] > 0;
+      if (wrong) bad[key]--;
+      s = K.answer(s, { ok: !wrong, journal: wrong && st.k !== "guess" && st.k !== "fix" });
+    }
+    assert.ok(K.isDone(s), "lekcja się nie kończy");
+    return s;
+  };
+
+  test("kolejka: zgadywanka, karty, pułapka, 4 pytania (pierwsze wraca na końcu), wcześniejsza droga", function () {
+    assert.strictEqual(kinds(quiz()), "guess:q1 rule rule trap check:q2 check:q3 check:q4 check:q1 earlier:e1");
+    assert.strictEqual(kinds(quiz({ earlier: null, trap: false, rules: 1 })), "guess:q1 rule check:q2 check:q3 check:q4 check:q1");
+    assert.strictEqual(kinds(K.create({ stop: "c1-01", day: "d", mode: "self", ids: [], guess: null, rules: 1, trap: true, earlier: null })), "rule trap self");
+  });
+  test("błędne pytanie wraca i nie zmienia wyniku pierwszej próby", function () {
+    const s = play(quiz(), { "check:q3": 1 });
+    assert.strictEqual(kinds(s).split(" ").slice(-1)[0], "fix:q3");
+    const r = K.result(s);
+    assert.deepStrictEqual([r.score, r.total, r.passed, r.wrong, r.journal], [3, 4, true, ["q3"], 1]);
+    const low = K.result(play(quiz(), { "check:q3": 1, "check:q2": 1 })); // obie poprawki dobre, a wynik dalej 2/4
+    assert.deepStrictEqual([low.score, low.passed], [2, false]);
+  });
+  test("poprawka wraca najwyżej 2 razy, w kolejności błędów; zgadywanka i pytanie z wcześniejszej drogi nie wpływają na wynik", function () {
+    const s = play(quiz(), { "guess:q1": 1, "check:q2": 1, "check:q1": 1, "earlier:e1": 1, "fix:q2": 5 });
+    assert.strictEqual(kinds(s).split(" ").slice(9).join(" "), "fix:q2 fix:q1 fix:e1 fix:q2");
+    assert.strictEqual(K.result(s).score, 2);
+    const only = K.result(play(quiz(), { "guess:q1": 1, "earlier:e1": 3 }));
+    assert.deepStrictEqual([only.score, only.passed], [4, true]);
+  });
+  test("wynik można zapisać po czwartym pytaniu, przed poprawkami; stan wejściowy się nie zmienia", function () {
+    let s = quiz();
+    const start = JSON.stringify(s), first = s;
+    while (K.current(s).k !== "earlier") { assert.strictEqual(K.checksDone(s), false); s = /rule|trap/.test(K.current(s).k) ? K.next(s) : K.answer(s, { ok: false }); }
+    assert.strictEqual(K.checksDone(s), true);
+    assert.strictEqual(K.isDone(s), false);
+    assert.strictEqual(JSON.stringify(first), start);
+    assert.deepStrictEqual(K.progress(s), { done: 8, total: 13 });
+  });
+  test("zestaw zamiast quizu: próg 80% punktów jak w Szlaku, pominięte dyktando poza wynikiem; samoocena", function () {
+    let s = K.create({ stop: "b2-02", day: "d", mode: "set", ids: ["a", "b", "c"], guess: null, rules: 0, trap: false, earlier: null });
+    s = K.answer(s, { ok: true, points: 2, max: 2 }); s = K.answer(s, { ok: false, points: 2, max: 3 }); s = K.answer(s, { ok: false, skipped: true, max: 1 });
+    assert.strictEqual(kinds(s), "check:a check:b check:c fix:b");
+    const r = K.result(s);
+    assert.deepStrictEqual([r.score, r.total, r.need, r.passed], [4, 5, 4, true]);
+    const me = K.create({ stop: "c1-01", day: "d", mode: "self", ids: [], guess: null, rules: 0, trap: false, earlier: null });
+    assert.strictEqual(K.result(K.answer(me, { ok: true })).passed, true);
+    const no = K.answer(me, { ok: false });
+    assert.deepStrictEqual([K.result(no).passed, K.isDone(no)], [false, true]);
+  });
+  test("przerwana lekcja wraca tego samego dnia; inny dzień, zmienione zadania i śmieci zaczynają od nowa", function () {
+    const base = { stop: "a1-03", day: "2026-12-23", mode: "quiz", ids: ["q1", "q2", "q3", "q4"], rules: 2, trap: true };
+    const s = JSON.parse(JSON.stringify(K.answer(quiz(), { ok: false })));
+    assert.deepStrictEqual(K.restore(s, base), s);
+    [{ day: "2026-12-24" }, { stop: "a1-04" }, { rules: 1 }, { ids: ["q1", "q2", "q3", "x"] }, { mode: "self" }].forEach(function (x) { assert.strictEqual(K.restore(s, Object.assign({}, base, x)), null, JSON.stringify(x)); });
+    [null, 5, {}, { v: 1, stop: "a1-03", day: "2026-12-23", mode: "quiz", at: 99, queue: [null] }].forEach(function (x) { assert.strictEqual(K.restore(x, base), null); });
+  });
+  test("wcześniejsza droga: z najdawniej widzianej jednej trzeciej, bez źródeł null", function () {
+    const src = ["2026-12-20", "", "2026-12-01", "2026-12-22", "2026-12-10", "2026-12-15"].map(function (d, i) { return { stop: "s" + i, seen: d, items: [{ id: "i" + i }] }; });
+    const got = [0, 0.49, 0.5, 0.99].map(function (x) { return K.pickEarlier(src, function () { return x; }).stop; });
+    assert.deepStrictEqual(got, ["s1", "s1", "s2", "s2"]);
+    assert.strictEqual(K.pickEarlier([], Math.random), null);
+    assert.strictEqual(K.pickEarlier([{ stop: "x", seen: "", items: [] }], Math.random), null);
+  });
+  test("karty: „Kiedy używamy”, „Budowa”, „Przykłady” i pierwszy błąd; bez zasady wstęp z dwoma przykładami", function () {
+    const ps = K.lessonCards(page("a1/czasy-present-simple"));
+    assert.deepStrictEqual(ps.rules.map(function (c) { return c.title; }), ["Kiedy używamy", "Budowa", "Przykłady"]);
+    assert.ok(ps.rules[1].table && ps.rules[1].blocks[0].rows.length <= 6 && ps.rules[2].pairs.length === 3);
+    assert.strictEqual(ps.trap.blocks[0].items.length, 1);
+    const z = K.lessonCards(page("a1/gramatyka-zaimki"));
+    assert.deepStrictEqual([z.source, z.rules[0].kind, z.rules[0].pairs.length, z.rules[1].pairs[0].en], ["przyklady", "intro", 2, "Can you help us?"]);
+    const none = K.lessonCards(E.markdown.parse("# T\n\nWstęp.\n\n## Inne\n\nTekst"));
+    assert.deepStrictEqual([none.source, none.rules.length, none.trap], ["wstep", 1, null]);
+  });
+  test("karty z każdego przystanku: 1–3, niepuste, w limitach; bez quizu i zestawu jest ćwiczenie do samooceny", function () {
+    const data = JSON.parse(fs.readFileSync(path.join(root, "szlak", "szlak.json"), "utf8"));
+    let n = 0;
+    data.levels.forEach(function (lv) { lv.units.forEach(function (u) { u.stops.forEach(function (s) {
+      if (s.type !== "lesson") return;
+      n++;
+      assert.ok(/^[abc][12]-\d+$/.test(s.id), "adres lekcji: " + s.id);
+      const c = K.lessonCards(page(s.page));
+      assert.ok(c.rules.length >= 1 && c.rules.length <= 3, s.id);
+      c.rules.concat(c.trap || []).forEach(function (k) {
+        assert.ok((k.blocks || []).length + (k.pairs || []).length + (k.lines || []).length, s.id + ": pusta karta " + k.title);
+        assert.ok((k.pairs || []).length <= 4 && (k.lines || []).length <= 4, s.id);
+        (k.blocks || []).forEach(function (b) { assert.ok(!(b.items && b.items.length > 4) && !(b.rows && b.rows.length > 6), s.id); });
+      });
+      if (!s.quiz && !s.set) assert.ok(K.exercise(page(s.page)), s.id + ": brak ćwiczenia");
+    }); }); });
+    assert.strictEqual(n, 118);
+  });
+  test("samoocena zalicza przystanek (via „self”), przechodzi walidację stanu i nie zmienia znaczenia pozostałych via", function () {
+    const env = { isUmiem: function () { return false; }, setPercent: function () { return null; } };
+    const st = S.sanitizeState({ version: 1, stops: { "c1-01": { done: true, via: "self", at: "2026-12-23T10:00:00.000Z" }, "c1-02": { done: false, via: "self" }, "a1-01": { done: false, via: "quiz", best: 2 } }, reviews: {} });
+    const of = function (id) { return S.statusOf({ id: id, type: "lesson", items: ["x"] }, st, env); };
+    assert.deepStrictEqual(of("c1-01"), { status: "done", via: "self" });
+    assert.strictEqual(of("c1-02").status, "open");
+    assert.strictEqual(of("a1-01").status, "open");
+  });
+  test("adres przystanku to lekcja, adres powtórki zostaje na Szlaku", function () {
+    assert.deepStrictEqual(E.trasy.szlak("#/szlak/b1-07"), { kind: "lesson", id: "b1-07" });
+    assert.deepStrictEqual(E.trasy.szlak("#/szlak/a1-u1-powtorka"), { kind: "trail", open: "a1-u1-powtorka" });
+    assert.ok(E.pliki.plan("#/szlak/b1-07", true).indexOf("tresc-b1") !== -1);
   });
 })();
 

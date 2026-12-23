@@ -24,7 +24,7 @@ window.ELM = window.ELM || {};
   const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
   const PASS_QUIZ = 3;      // z 4 pytań
   const PASS_SET_PERCENT = 80;
-  const VIA = ["quiz", "umiem", "skip", "set"];
+  const VIA = ["quiz", "umiem", "skip", "set", "self"]; // self: samoocena „Wyszło mi” na przystanku bez quizu
   const SOURCES = ["test", "manual", "default"];
   const ID = /^[a-z0-9][a-z0-9-]{0,80}$/;
 
@@ -74,6 +74,7 @@ window.ELM = window.ELM || {};
       const p = env.setPercent(stop.set);
       if (typeof p === "number" && p >= PASS_SET_PERCENT) return { status: "done", via: "set" };
     }
+    if (rec && rec.via === "self" && rec.done) return { status: "done", via: "self" };
     if (rec && rec.via === "skip") return { status: "skipped", via: "skip" };
     return { status: "open", via: null };
   }
