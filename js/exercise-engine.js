@@ -363,7 +363,7 @@ window.ELM = window.ELM || {};
     if (run.hooks && run.hooks.afterFinish) run.hooks.afterFinish(run); // np. gratulacje za zaliczony poziom
     render();
     U.setScroll(0);
-    focusLater(".ex-result .btn-primary, .ex-result .btn");
+    if (run.key !== "single:") focusLater(".ex-result .btn-primary, .ex-result .btn"); // pojedyncze zadanie: ekran po nim rysuje moduł, który je podał
   }
 
   /** Zadanie bez pełnej liczby punktów (pominięte dyktando się nie liczy). */

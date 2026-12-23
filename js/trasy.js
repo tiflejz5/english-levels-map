@@ -59,7 +59,7 @@ window.ELM = window.ELM || {};
     szukaj: ["js/search.js", "js/search-logic.js"],
     skroty: ["js/shortcuts.js"],
     swieto: ["js/celebrate.js"],
-    nagrody: ["css/nagrody.css", "js/nagrody-logic.js", "js/nagrody.js"], // ekran wyniku quizu przystanku
+    nagrody: ["css/nagrody.css", "js/nagrody-logic.js", "js/nagrody.js"], // koniec lekcji w krokach i wynik quizu przystanku
     // Grafiki krain: wczytuje je js/sceny.js pojedynczo, tu są po to, żeby sw.js zapisał je do pracy bez internetu
     krainy: ["assets/sceny/a1.js", "assets/sceny/a2.js", "assets/sceny/b1.js", "assets/sceny/b2.js", "assets/sceny/c1.js", "assets/sceny/c2.js", "assets/stemple.js"],
     pwa: ["js/pwa.js"],
@@ -252,7 +252,7 @@ window.ELM = window.ELM || {};
     lab: function () { return ["lab", "silnik", "profil", "notatki"]; },
     stats: function () { return ["profil", "silnik", "statystyki"]; },
     notes: function () { return ["notatki"]; },
-    szlak: function (r) { return r.kind === "lesson" ? ["profil", "silnik", "kroki", "tresc-" + r.id.slice(0, 2)] : ["profil"]; },
+    szlak: function (r) { return r.kind === "lesson" ? ["profil", "silnik", "kroki", "nagrody", "tresc-" + r.id.slice(0, 2)] : ["profil"]; },
     legal: function () { return ["prawne"]; },
     pisanie: function () { return ["pisanie", "profil", "talie", "tresc-c1-certyfikat"]; },
     zadanie: function () { return ["zadania", "silnik", "profil"]; },

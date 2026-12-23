@@ -215,7 +215,11 @@ async function main() {
     let reloaded = false;
     for (let i = 0; i < 25; i++) {
       await s.page.waitForSelector(".lk-card, .ex-card");
-      const tall = await s.page.evaluate(function () { return document.documentElement.scrollHeight - innerHeight; });
+      // Na końcu bez przewijania widać całą nagrodę z przyciskami; błędy i „Umiem” są pod nią
+      const tall = await s.page.evaluate(function () {
+        const ng = document.querySelector(".lk-card > .ng");
+        return Math.ceil(ng ? ng.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight) - innerHeight;
+      });
       ok(tall <= 0, "krok " + (i + 1) + " nie mieści się na 375 × 667: +" + tall);
       if (await s.page.locator(".lk-card.is-result").count()) break;
       if (await s.page.locator(".lk-card").count()) {
@@ -226,7 +230,6 @@ async function main() {
           await s.page.reload();
           await s.page.waitForSelector(".lk-title");
           ok(await s.page.locator(".lk-title").innerText() === title, "odświeżenie zgubiło krok");
-          await s.page.evaluate(function () { window.rewards = []; ELM.lekcja.nagroda = function (box, info) { window.rewards.push(info); }; });
         }
         steps.push("karta");
         await s.page.keyboard.press("Enter");
@@ -249,8 +252,8 @@ async function main() {
     }
     ok(steps[0] === "Zgadnij" && steps[steps.length - 1] === "Poprawka", "kroki: " + steps.join(", "));
     ok(/Przystanek zaliczony/.test(await viewText(s.page)) && /3 z 4 za pierwszym razem/.test(await viewText(s.page)), "zły wynik");
-    const slot = await s.page.evaluate(function () { return window.rewards; });
-    ok(slot.length === 1 && slot[0].stop === "a1-01" && slot[0].firstTime === true && slot[0].score === 3, "miejsce na nagrodę: " + JSON.stringify(slot));
+    ok(await s.page.locator(".lk-card > .ng-stop").count() === 1 && await s.page.locator("h1").count() === 1 && await s.page.locator("a:has-text('Na dziś wystarczy')").count() === 1, "nagroda: brak ekranu albo podwójny nagłówek lub przyciski");
+    ok(await s.page.evaluate(function () { return document.activeElement.className === "ng-title"; }), "fokus poza nagłówkiem nagrody");
     ok(await s.page.locator("button:has-text('Zaznacz „Umiem”')").count() === 1, "brak propozycji „Umiem”");
     const data = await s.page.evaluate(function () {
       return { progress: Object.keys(JSON.parse(localStorage.getItem("elm_profiles_v1")).profiles[0].progress).length, st: JSON.parse(localStorage.getItem("elm.p_e2e.szlak")).stops["a1-01"], journal: JSON.parse(localStorage.getItem("elm_journal_v1")).profiles.p_e2e.entries.length };
@@ -272,7 +275,8 @@ async function main() {
     await s.page.click(".lk-dock .btn-primary");
     ok(await s.page.locator(".lk-answers").isVisible(), "brak odpowiedzi");
     await s.page.click("button:has-text('Wyszło mi')");
-    await s.page.waitForSelector(".lk-card.is-result");
+    await s.page.waitForSelector(".lk-card.is-result .ng-stop");
+    ok(/Zaliczone według Twojej oceny/.test(await viewText(s.page)) && !/0 z/.test(await s.page.locator(".ng-score").innerText()), "wynik samooceny");
     const st = await s.page.evaluate(function () { return JSON.parse(localStorage.getItem("elm.p_e2e.szlak")).stops["c1-04"]; });
     ok(st.done && st.via === "self", JSON.stringify(st));
     ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);

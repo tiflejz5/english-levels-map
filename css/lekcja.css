@@ -39,7 +39,8 @@
 .ex-lead { margin: -2px 0 12px; color: var(--ink-muted); }
 
 /* Wynik */
-.lk-reward:empty { display: none; }
+.lk-card > .ng ~ * { max-width: 560px; margin-inline: auto; }
+.lk-card > .ng .ng-title:focus { outline: none; }
 .lk-score { margin: 0 0 16px; font-size: 1.25rem; }
 .lk-wrong { list-style: none; margin: 0; padding: 0; }
 .lk-wrong li { display: grid; gap: 2px; }

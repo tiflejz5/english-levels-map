@@ -22,6 +22,7 @@ window.ELM = window.ELM || {};
 
   const VERSION = 1;
   const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  const QUIZ_SIZE = 4;      // pytań w quizie przystanku
   const PASS_QUIZ = 3;      // z 4 pytań
   const PASS_SET_PERCENT = 80;
   const VIA = ["quiz", "umiem", "skip", "set", "self"]; // self: samoocena „Wyszło mi” na przystanku bez quizu
@@ -185,7 +186,7 @@ window.ELM = window.ELM || {};
   }
 
   ELM.szlakLogic = {
-    VERSION: VERSION, LEVELS: LEVELS, PASS_QUIZ: PASS_QUIZ, PASS_SET_PERCENT: PASS_SET_PERCENT,
+    VERSION: VERSION, LEVELS: LEVELS, QUIZ_SIZE: QUIZ_SIZE, PASS_QUIZ: PASS_QUIZ, PASS_SET_PERCENT: PASS_SET_PERCENT,
     emptyState: emptyState, sanitizeState: sanitizeState, statusOf: statusOf, buildTrail: buildTrail, currentStop: currentStop,
     levelProgress: levelProgress, unitProgress: unitProgress, pickReview: pickReview, effectiveStart: effectiveStart, quizAverage: quizAverage
   };

@@ -200,19 +200,21 @@ window.ELM = window.ELM || {};
     });
   }
 
-  /** Zaliczony quiz: nagroda (js/nagrody.js) zamiast nagłówka i karty z wynikiem. */
-  function rewardScreen(fin, run, tr, node, next) {
+  /**
+   * Ekran nagrody (js/nagrody.js) po quizie i na końcu lekcji w krokach (js/lekcja.js).
+   * o: { reward, trail, node, next, score, total, items, scoreText?, fresh }; trail to Szlak już z zapisanym wynikiem.
+   */
+  function rewardScreen(o) {
+    const tr = o.trail, node = o.node, next = o.next;
     const unit = SL().unitProgress(tr, node.unitId);
     const review = tr.nodes.find(function (x) { return x.type === "review" && x.unitId === node.unitId && x.status === "open"; });
-    const fresh = !fin.rewardShown; // ponowne rysowanie wyniku (np. „Cofnij wszystkie”) nie powtarza animacji
-    fin.rewardShown = true;
     return ELM.nagrody.ekran({
-      reward: fin.reward, stop: node.stop, page: node.stop.page, score: run.score, total: run.total, items: run.items.map(function (p) { return p.item; }),
-      unit: { done: unit.done, total: unit.total, answers: ELM.nagrodyLogic.dobreOdpowiedzi(tr, ST().data(), node.unitId, run.total),
+      reward: o.reward, stop: node.stop, page: node.stop.page, score: o.score, total: o.total, scoreText: o.scoreText, items: o.items,
+      unit: { done: unit.done, total: unit.total, answers: ELM.nagrodyLogic.dobreOdpowiedzi(tr, ST().data(), node.unitId, SL().QUIZ_SIZE),
         review: review ? { href: HASH + "/" + review.id, size: review.stop.size || 6 } : null },
       land: { total: node.levelTotal, next: SL().LEVELS[node.levelIndex + 1] || null, testHref: pd().passedLevels()[node.level] ? null : "#/" + node.level.toLowerCase() + "/test" },
       next: next ? { href: HASH + "/" + next.id, title: next.stop.title, minutes: ELM.dayLogic.COST.stop } : null,
-      fresh: fresh
+      fresh: o.fresh
     });
   }
 
@@ -225,8 +227,10 @@ window.ELM = window.ELM || {};
     const isQuiz = cfg.kind === "quiz";
     view.className = "view tool-view ex-view sz-result-view lvl-" + n.level;
     document.title = (isQuiz ? "Wynik quizu" : "Wynik powtórki") + " · Szlak · English Levels Map";
-    if (fin.reward) view.appendChild(rewardScreen(fin, run, tr, node, next));
-    else view.appendChild(el("header", { class: "tool-head" }, [
+    if (fin.reward) {
+      view.appendChild(rewardScreen({ reward: fin.reward, trail: tr, node: node, next: next, score: run.score, total: run.total, items: run.items.map(function (p) { return p.item; }), fresh: !fin.rewardShown }));
+      fin.rewardShown = true; // ponowne rysowanie wyniku (np. „Cofnij wszystkie”) nie powtarza animacji
+    } else view.appendChild(el("header", { class: "tool-head" }, [
       ELM.ui.breadcrumbs([{ label: "Szlak", href: HASH }, { label: cfg.title }]),
       el("h1", { class: "tool-title", text: isQuiz ? "Wynik: " + n.stop.title : cfg.title })
     ]));
@@ -828,7 +832,7 @@ window.ELM = window.ELM || {};
   }
 
   ELM.szlak = {
-    stopInfo: stopInfo, stopQuiz: stopQuiz, levelLink: levelLink, weekRow: weekRow, statsTile: statsTile, LOC: LOC, ACC: ACC,
+    stopInfo: stopInfo, stopQuiz: stopQuiz, rewardScreen: rewardScreen, levelLink: levelLink, weekRow: weekRow, statsTile: statsTile, LOC: LOC, ACC: ACC,
     HASH: HASH, parseRoute: parseRoute, render: render, loaded: loaded, ready: ready,
     current: current, trailNow: trailNow, levelInfo: levelInfo, startLevel: startLevelId, barFor: barFor, openSheet: openSheet, goStop: goStop, startQuiz: startQuiz, positionText: positionText
   };

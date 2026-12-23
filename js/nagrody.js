@@ -6,7 +6,8 @@
  *                                      za krainę dodatkowo otwiera okno na cały ekran z zachodem słońca i pocztówką
  *     o = { reward,                    wynik ELM.nagrodyLogic.rozpoznaj
  *           stop, page,                przystanek ze Szlaku i jego podstrona („a1/gramatyka-zaimki”)
- *           score, total, items,       wynik i pytania quizu
+ *           score, total, items,       wynik i pytania quizu (total 0: samoocena, wtedy sam scoreText)
+ *           scoreText,                 tekst po „3 z 4”, domyślnie „dobrych odpowiedzi”
  *           unit: { done, total, answers: { good, total } | null, review: { href, size } | null },
  *           land: { total, next: "A2" | null, testHref: adres testu końcowego | null },
  *           next: { href, title, minutes } | null,
@@ -71,7 +72,7 @@ window.ELM = window.ELM || {};
       el("h1", { class: "ng-title", text: "Przystanek zaliczony" }),
       el("p", { class: "ng-name", text: o.stop.title }),
       known(o),
-      el("p", { class: "ng-score" }, [el("strong", { class: "num", text: o.score + " z " + o.total }), " dobrych odpowiedzi"]),
+      el("p", { class: "ng-score" }, [o.total ? el("strong", { class: "num", text: o.score + " z " + o.total }) : null, (o.total ? " " : "") + (o.scoreText || "dobrych odpowiedzi")]),
       actions(o)
     ];
   }

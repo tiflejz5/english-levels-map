@@ -529,7 +529,7 @@ english-levels-map/
 │  ├─ nauczyciel.js      tworzenie zadania (link, QR) i wyniki klasy
 │  ├─ tryb-lekcji.js     zadanie na rzutniku; wygląd wszystkich czterech w css/zadania.css
 │  ├─ sidebar.js         lewy panel (pasek / rozwinięcie / szuflada, przypinanie)
-│  ├─ nagrody.js         ekrany nagród po quizie przystanku (logika: nagrody-logic.js, style: css/nagrody.css)
+│  ├─ nagrody.js         ekrany nagród na końcu lekcji i po quizie przystanku (logika: nagrody-logic.js, style: css/nagrody.css)
 │  ├─ celebrate.js       gratulacje kamieni milowych
 │  ├─ exercise-logic.js  silnik zadań bez DOM: ocena, tasowanie, losowanie mixów
 │  ├─ exercise-engine.js sesja zadań, wynik, „Sprawdź się” na stronach tematów

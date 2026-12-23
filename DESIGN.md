@@ -258,7 +258,7 @@ Pliki: `js/today.js`, `js/day.js`, `weekRow` w `js/szlak.js`, sekcja „v11 KRAI
 
 ### 3.3 Celebracje
 
-Pliki: `js/nagrody.js` z `css/nagrody.css` (ekrany nagród po quizie przystanku) i `js/celebrate.js` (karty na dole ekranu).
+Pliki: `js/nagrody.js` z `css/nagrody.css` (ekrany nagród na końcu lekcji w krokach i po quizie przystanku) i `js/celebrate.js` (karty na dole ekranu).
 
 - **Ekrany nagród** mają trzy wielkości. Przystanek: znak szlaku się zamalowuje, zdanie „Umiesz już”, wynik (do 1,2 s). Odcinek: scena, opadający stempel i podsumowanie (do 1,8 s). Kraina: okno na cały ekran, słońce zachodzi, widać następną krainę, pocztówka PNG (do 3 s).
 - Obok „Dalej” zawsze stoi „Na dziś wystarczy”. Dotknięcie albo klawisz przeskakuje animację, przy `prefers-reduced-motion` od razu jest stan końcowy.
@@ -532,7 +532,7 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 - **Bez quizu:** zadania z `set`, a gdy go nie ma, „Ćwiczenie” ze strony z samooceną. „Wyszło mi” zalicza z `via: "self"`.
 - **Wysokość:** krok mieści się na 375 × 667 px. Na niskim telefonie po „Sprawdź” zostają odpowiedź ucznia i poprawna. Przewijać można tabele i długie ćwiczenia.
 - **Fokus** po zmianie karty trafia na jej nagłówek, Enter klika główny przycisk.
-- **Miejsce na nagrodę:** `ELM.lekcja.nagroda = function (box, info)`, pusty element `.lk-reward` nad wynikiem, tylko po zaliczeniu.
+- **Koniec:** po zaliczeniu ekran nagrody z 3.3 (`ELM.szlak.rewardScreen`) z własnym nagłówkiem, wynikiem i przyciskami, a pod nim błędy i „Umiem”. Wielkość nagrody zapisuje się w stanie lekcji razem z wynikiem, więc odświeżenie w trakcie animacji jej nie gubi. Niezaliczona lekcja ma wynik i „Spróbuj jeszcze raz”.
 
 ### 3.20 Zadania od nauczyciela (v10)
 

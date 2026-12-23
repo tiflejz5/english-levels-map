@@ -8,9 +8,9 @@
  * ekran i pasek daje js/sesja.js (.lk-card, [data-ses-total]). Odpowiedź zapisuje się przy „Sprawdź”, a wynik przystanku po
  * ostatnim liczonym pytaniu, więc zamknięcie karty niczego nie gubi. Przerwana lekcja czeka do końca dnia (sessionStorage).
  *
- * MIEJSCE NA NAGRODĘ (spec 17): ELM.lekcja.nagroda = function (box, info) { … }
- *   Wywoływana raz przy każdym narysowaniu ekranu wyniku, gdy przystanek jest zaliczony. box: pusty element nad wynikiem.
- *   info: { stop, level, title, mode, score, total, firstTime, next }. firstTime: przystanek został zaliczony w tej lekcji.
+ * KONIEC ZALICZONEJ LEKCJI to ekran nagrody (spec 17, js/nagrody.js) z nagłówkiem, wynikiem i przyciskami, a pod nim błędy
+ * i „Umiem”. Wielkość nagrody (przystanek, odcinek, kraina) ustala się przy zapisie wyniku i trafia do stanu lekcji,
+ * więc odświeżenie strony w trakcie animacji pokazuje ją jeszcze raz.
  */
 window.ELM = window.ELM || {};
 
@@ -108,10 +108,11 @@ window.ELM = window.ELM || {};
     cur.state = L().answer(cur.state, res);
     if (!before && L().checksDone(cur.state)) {
       const r = L().result(cur.state), n = cur.info.node, ST = ELM.szlakStore;
+      const trailBefore = ELM.szlak.trailNow();
       if (r.mode === "quiz") ST.recordQuiz(n.id, r.score);
       else if (r.mode === "set") pd().saveSetScore(n.stop.set, r.score, r.total);
       else if (r.passed) ST.recordSelf(n.id);
-      cur.state.firstTime = r.passed && n.status !== "done";
+      if (r.passed) cur.state.reward = ELM.nagrodyLogic.rozpoznaj(trailBefore, ELM.szlak.trailNow(), n.id);
     }
     save();
   }
@@ -161,23 +162,24 @@ window.ELM = window.ELM || {};
   // KARTY
   // =====================================================================
 
-  /** Ekran lekcji poza pytaniami. dock: przyciski na dole, pierwszy jest główny (Enter). */
+  /** Ekran lekcji poza pytaniami. dock: przyciski na dole, pierwszy jest główny (Enter). reward: ekran nagrody z własnym nagłówkiem i przyciskami. */
   function screen(o) {
     const view = document.getElementById("view");
     const n = cur.info.node;
     view.className = "view tool-view lk-view";
     view.dataset.file = cur.hash;
     document.title = n.stop.title + " · Szlak · English Levels Map";
-    const title = el("h1", { class: "lk-title", tabindex: "-1", text: o.title });
+    const title = o.reward ? o.reward.querySelector("h1") : el("h1", { class: "lk-title", text: o.title });
+    title.tabIndex = -1;
     view.replaceChildren(el("section", { class: "lk-card " + (o.cls || ""), "data-level": n.level }, [
       progressNode(),
       el("a", { class: "lk-exit", hidden: true, href: ELM.szlak.HASH }, "Wróć na szlak"), // krzyżyk w js/sesja.js
-      el("div", { class: "lk-head" }, [
+      o.reward ? null : el("div", { class: "lk-head" }, [
         el("p", { class: "lk-kicker", text: o.kicker }),
-        o.noPage ? null : el("a", { class: "lk-page", href: cur.page }, "Cała lekcja")
+        el("a", { class: "lk-page", href: cur.page }, "Cała lekcja")
       ]),
-      title
-    ].concat(o.body, el("div", { class: "tool-actions lk-dock" }, o.dock))));
+      o.reward || title
+    ].concat(o.body, o.reward ? null : el("div", { class: "tool-actions lk-dock" }, o.dock))));
     title.focus({ preventScroll: true });
   }
 
@@ -245,8 +247,8 @@ window.ELM = window.ELM || {};
   // =====================================================================
 
   function scoreLine(r) {
-    if (r.mode === "self") return r.passed ? "Zaliczone według Twojej oceny." : "Przeczytaj całą lekcję i wróć do ćwiczenia, kiedy zechcesz.";
-    return r.score + " z " + r.total + (r.mode === "set" ? " punktów" : "") + " za pierwszym razem." + (r.passed ? "" : " Do zaliczenia potrzeba " + r.need + ".");
+    if (r.mode === "self") return "Przeczytaj całą lekcję i wróć do ćwiczenia, kiedy zechcesz.";
+    return r.score + " z " + r.total + (r.mode === "set" ? " punktów" : "") + " za pierwszym razem. Do zaliczenia potrzeba " + r.need + ".";
   }
 
   /** „Umiem” zaznacza tylko uczeń. */
@@ -260,18 +262,29 @@ window.ELM = window.ELM || {};
     return box;
   }
 
+  /** Koniec zaliczonej lekcji: przystanek, odcinek ze stemplem albo kraina. */
+  function rewardNode(r, info) {
+    const reward = cur.state.reward || ELM.nagrodyLogic.rozpoznaj(info.trail, info.trail, info.node.id);
+    const fresh = !cur.rewardShown;
+    cur.rewardShown = true;
+    return ELM.szlak.rewardScreen({
+      reward: reward, trail: info.trail, node: info.node, next: info.next, fresh: fresh,
+      score: r.score, total: r.mode === "self" ? 0 : r.total,
+      scoreText: { quiz: "za pierwszym razem", set: "punktów za pierwszym razem", self: "Zaliczone według Twojej oceny" }[r.mode],
+      items: cur.base.ids.map(function (id) { return cur.bank[id]; })
+    });
+  }
+
   function resultScreen() {
     const r = L().result(cur.state);
     const info = ELM.szlak.stopInfo(cur.info.node.id); // świeży stan Szlaku, już z tym wynikiem
-    const node = info.node, next = info.next;
-    const reward = el("div", { class: "lk-reward" });
+    const node = info.node;
     const wrong = r.wrong.filter(function (id) { return cur.bank[id]; });
     ELM.markActivity(); // skończona lekcja = dzień nauki
     screen({
-      cls: "is-result", noPage: r.passed, kicker: node.stop.title, title: r.passed ? "Przystanek zaliczony" : "Jeszcze nie tym razem",
+      cls: "is-result", reward: r.passed ? rewardNode(r, info) : null, kicker: node.stop.title, title: "Jeszcze nie tym razem",
       body: [
-        reward,
-        el("p", { class: "lk-score", text: scoreLine(r) }),
+        r.passed ? null : el("p", { class: "lk-score", text: scoreLine(r) }),
         wrong.length ? el("div", { class: "lk-block" }, [
           el("h2", { class: "lk-sub", text: "Do powtórzenia" }),
           el("ul", { class: "lk-wrong" }, wrong.map(function (id) {
@@ -282,14 +295,8 @@ window.ELM = window.ELM || {};
         ]) : null,
         r.passed ? umiem(node) : null
       ],
-      dock: r.passed
-        ? [next ? el("a", { class: "btn btn-primary", href: ELM.szlak.HASH + "/" + next.id }, "Dalej: " + next.stop.title + " · " + ELM.dayLogic.COST.stop + " min") : el("a", { class: "btn btn-primary", href: ELM.szlak.HASH }, "Wróć na szlak"),
-          el("a", { class: "btn btn-link", href: "#/dzis" }, "Na dziś wystarczy")]
-        : [button("Spróbuj jeszcze raz", restart), el("a", { class: "btn btn-link", href: "#/dzis" }, "Na dziś wystarczy")]
+      dock: [button("Spróbuj jeszcze raz", restart), el("a", { class: "btn btn-link", href: "#/dzis" }, "Na dziś wystarczy")]
     });
-    if (r.passed && ELM.lekcja.nagroda) {
-      ELM.lekcja.nagroda(reward, { stop: node.id, level: node.level, title: node.stop.title, mode: r.mode, score: r.score, total: r.total, firstTime: !!cur.state.firstTime, next: next ? next.id : null });
-    }
     if (ELM.app.refreshLearning) ELM.app.refreshLearning();
   }
 
@@ -332,9 +339,9 @@ window.ELM = window.ELM || {};
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || e.defaultPrevented || !cur) return;
     if (e.target.closest && e.target.closest("a, button, input, textarea, select, summary, dialog")) return;
-    const b = document.querySelector("#view .lk-card > .lk-dock > .btn-primary");
+    const b = document.querySelector("#view .lk-card > .lk-dock > .btn-primary, #view .lk-card > .ng .ng-next");
     if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); } // ten sam Enter nie może sprawdzić pytania, które się właśnie pojawiło
   });
 
-  ELM.lekcja = { render: render, running: running, nagroda: null };
+  ELM.lekcja = { render: render, running: running };
 })(window.ELM);

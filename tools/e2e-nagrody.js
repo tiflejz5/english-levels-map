@@ -1,6 +1,6 @@
 /* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
 /*
- * e2e-nagrody.js — ekrany nagród po quizie przystanku (js/nagrody.js) w prawdziwej przeglądarce.
+ * e2e-nagrody.js — ekrany nagród na końcu lekcji w krokach i po quizie przystanku (js/nagrody.js) w prawdziwej przeglądarce.
  *
  *   node tools/e2e-nagrody.js          (część npm run e2e)
  *   ZRZUTY=<folder> node tools/e2e-nagrody.js   zapisuje też zrzuty: 375 i 1280 px, oba motywy
@@ -38,9 +38,8 @@ async function main() {
   }
   function ok(cond, msg) { if (!cond) throw new Error(msg); }
 
-  /** Profil z zaliczonymi przystankami, quiz przystanku `id` rozwiązany z `bad` błędami, ekran wyniku. */
-  async function quiz(done, id, o) {
-    o = o || {};
+  /** Karta przeglądarki z profilem, który ma zaliczone podane przystanki. */
+  async function open(done, hash, o) {
     const ctx = await browser.newContext({ viewport: o.size || { width: 1280, height: 860 }, serviceWorkers: "block", colorScheme: o.dark ? "dark" : "light", reducedMotion: o.reduce ? "reduce" : "no-preference", acceptDownloads: true });
     await ctx.addInitScript(function (x) {
       if (location.protocol === "about:" || localStorage.getItem("elm_profiles_v1")) return;
@@ -52,27 +51,96 @@ async function main() {
     page.errs = [];
     page.on("pageerror", function (e) { page.errs.push(e.message); });
     page.on("console", function (m) { if (m.type() === "error") page.errs.push(m.text()); });
-    await page.goto(server.url + "#/szlak");
+    await page.goto(server.url + hash);
+    return page;
+  }
+
+  /** Odpowiedź na pytanie na ekranie. Opcje są w losowej kolejności, więc szukamy po pełnym tekście. */
+  async function reply(page, good) {
+    await page.waitForSelector(".ex-check");
+    const it = await page.evaluate(function () { return ELM.exercises.currentItem(); });
+    if (it.type !== "multiple-choice") throw new Error("nieobsługiwany typ zadania: " + it.type);
+    await page.evaluate(function (x) {
+      const r = Array.from(document.querySelectorAll(".ex-card input[type=radio]")).filter(function (n) { return n.closest("label").textContent.endsWith(x); });
+      r.sort(function (a, b) { return a.closest("label").textContent.length - b.closest("label").textContent.length; })[0].click();
+    }, it.options[good ? it.correct : (it.correct + 1) % it.options.length]);
+    await page.click(".ex-check");
+    await page.click(".ex-next");
+    await page.waitForFunction(function () { return !document.querySelector(".ex-next"); });
+  }
+
+  /** Lekcja w krokach od wejścia do ekranu nagrody; `bad` błędów w liczonych pytaniach. o.step(page, nazwa): po każdym kroku. */
+  async function lesson(done, id, o) {
+    o = o || {};
+    const page = await open(done, "#/szlak/" + id, o);
+    let bad = o.bad || 0;
+    for (let i = 0; i < 30; i++) {
+      await page.waitForSelector(".lk-card, .ex-card");
+      const name = await page.textContent(".lk-card.is-result, .lk-kicker, .ex-type");
+      const end = await page.$(".lk-card.is-result");
+      if (o.step) await o.step(page, end ? "koniec" : name);
+      if (end) return page;
+      if (await page.$(".lk-card")) { await page.click(".lk-dock .btn-primary"); continue; }
+      const wrong = /Sprawdzam się/.test(name) && bad > 0;
+      if (wrong) bad--;
+      await reply(page, !wrong);
+    }
+    throw new Error("lekcja się nie kończy");
+  }
+
+  /** Quiz przystanku `id` rozwiązany z `bad` błędami, ekran wyniku. */
+  async function quiz(done, id, o) {
+    o = o || {};
+    const page = await open(done, "#/szlak", o);
     await page.waitForFunction(DRAWN, null, { timeout: 15000 });
     await page.evaluate(function (i) { ELM.szlak.startQuiz(ELM.szlak.trailNow().nodes.find(function (n) { return n.id === i; })); }, id);
-    for (let i = 0; i < 4; i++) {
-      await page.waitForSelector(".ex-check");
-      const it = await page.evaluate(function () { return ELM.exercises.currentItem(); });
-      if (it.type !== "multiple-choice") throw new Error("nieobsługiwany typ zadania: " + it.type);
-      // Opcje są na ekranie w losowej kolejności, więc szukamy po pełnym tekście
-      await page.evaluate(function (x) {
-        const r = Array.from(document.querySelectorAll(".ex-card input[type=radio]")).filter(function (n) { return n.closest("label").textContent.endsWith(x); });
-        r.sort(function (a, b) { return a.closest("label").textContent.length - b.closest("label").textContent.length; })[0].click();
-      }, it.options[i < (o.bad || 0) ? (it.correct + 1) % it.options.length : it.correct]);
-      await page.click(".ex-check");
-      await page.waitForSelector(".ex-next");
-      await page.click(".ex-next");
-    }
+    for (let i = 0; i < 4; i++) await reply(page, i >= (o.bad || 0));
     await page.waitForSelector(".ex-result");
     return page;
   }
   const text = function (page, sel) { return page.textContent(sel); };
   async function end(page) { ok(!page.errs.length, "błędy: " + page.errs.slice(0, 3).join(" | ")); await page.context().close(); }
+
+  console.log("\nNagrody na końcu lekcji w krokach");
+  const LAST = UNIT[UNIT.length - 1].id;
+  await Promise.all([
+    test("przystanek: błąd w lekcji, wynik pierwszej próby, błędy pod nagrodą, „Dalej” otwiera następną lekcję", async function () {
+      const page = await lesson([], "a1-01", { bad: 1 });
+      const t = await text(page, ".ng-stop");
+      ok(/Umiesz już: Hi! I'm Kasia\./.test(t) && /3 z 4 za pierwszym razem/.test(t) && /Na dziś wystarczy/.test(t), t);
+      ok(/Do powtórzenia/.test(await text(page, ".ng ~ .lk-block")), "brak błędów pod nagrodą");
+      await page.click(".ng-next");
+      await page.waitForFunction(function () { return location.hash === "#/szlak/a1-02" && document.querySelector(".ex-card"); });
+      await end(page);
+    }),
+    test("odcinek: stempel po ostatniej lekcji; odświeżenie pokazuje go jeszcze raz, a wynik jest zapisany raz", async function () {
+      const page = await lesson(UNIT.slice(0, -1), LAST);
+      await page.waitForSelector(".ng-unit.is-fresh .ng-stamp svg");
+      ok(/5 z 5przystanków/.test(await text(page, ".ng-sum")) && /20 z 20dobrych odpowiedzi/.test(await text(page, ".ng-sum")), await text(page, ".ng-sum"));
+      await page.reload();
+      await page.waitForSelector(".ng-unit .ng-stamp svg");
+      const saved = await page.evaluate(function (id) { return JSON.parse(localStorage.getItem("elm.p_e2e.szlak")).stops[id]; }, LAST);
+      ok(saved.done && saved.best === 4, JSON.stringify(saved));
+      await end(page);
+      const again = await lesson(UNIT, UNIT[0].id);
+      ok(await again.$(".ng-stop"), "stempel przyznany drugi raz");
+      await end(again);
+    }),
+    test("kraina: okno na cały ekran, po Esc stempel odcinka; „Dalej” prowadzi do lekcji następnej krainy", async function () {
+      const page = await lesson(LAND.slice(0, -1), LAND[LAND.length - 1].id);
+      await page.waitForSelector("dialog.ng-land[open]");
+      await page.keyboard.press("Escape");
+      await page.waitForSelector(".lk-card > .ng-unit.is-fresh .ng-stamp svg");
+      await page.click(".ng-next");
+      await page.waitForFunction(function () { return /^#\/szlak\/a2-/.test(location.hash) && document.querySelector(".ex-card, .lk-card:not(.is-result)"); });
+      await end(page);
+    }),
+    test("niezaliczona lekcja: bez nagrody, można spróbować jeszcze raz", async function () {
+      const page = await lesson([], "a1-01", { bad: 2 });
+      ok(!(await page.$(".ng")) && /Jeszcze nie tym razem/.test(await text(page, ".lk-card")) && /Spróbuj jeszcze raz/.test(await text(page, ".lk-dock")), "zły ekran");
+      await end(page);
+    })
+  ]);
 
   console.log("\nNagrody po quizie przystanku");
   await Promise.all([
@@ -145,20 +213,20 @@ async function main() {
       await end(page);
       const page2 = await quiz(LAND.slice(0, -1), LAND[LAND.length - 1].id);
       await page2.click(".ng-land .ng-next");
-      await page2.waitForFunction(function () { return !document.querySelector("dialog.ng-land") && /^#\/a2\//.test(location.hash); });
+      await page2.waitForFunction(function () { return !document.querySelector("dialog.ng-land") && /^#\/szlak\/a2-/.test(location.hash); });
       await end(page2);
     })
   ]);
 
   const sizes = [["375", { width: 375, height: 667 }], ["1280", { width: 1280, height: 860 }]];
   const shots = [];
-  sizes.forEach(function (s) { [false, true].forEach(function (dark) { [["przystanek", UNIT.slice(0, 2), "a1-03"], ["odcinek", UNIT.slice(0, -1), UNIT[UNIT.length - 1].id], ["kraina", LAND.slice(0, -1), LAND[LAND.length - 1].id]].forEach(function (c) { shots.push([s, dark, c]); }); }); });
+  sizes.forEach(function (s) { [false, true].forEach(function (dark) { [["przystanek", UNIT.slice(0, 2), "a1-03"], ["odcinek", UNIT.slice(0, -1), UNIT[UNIT.length - 1].id], ["kraina", LAND.slice(0, -1), LAND[LAND.length - 1].id]].forEach(function (c) { shots.push([s, dark, c], [s, dark, c, lesson]); }); }); });
   await test("bez przewijania w bok; „Dalej” widać na pierwszym ekranie (375 i 1280 px, oba motywy)", async function () {
     const bad = [];
     await Promise.all([0, 1, 2, 3].map(async function () {
       for (let x = shots.shift(); x; x = shots.shift()) {
-        const name = x[2][0] + "-" + x[0][0] + (x[1] ? "-ciemny" : "-jasny");
-        const page = await quiz(x[2][1], x[2][2], { size: x[0][1], dark: x[1], reduce: true });
+        const name = (x[3] ? "lekcja-" : "") + x[2][0] + "-" + x[0][0] + (x[1] ? "-ciemny" : "-jasny");
+        const page = await (x[3] || quiz)(x[2][1], x[2][2], { size: x[0][1], dark: x[1], reduce: true });
         await page.waitForSelector(x[2][0] === "kraina" ? "dialog.ng-land .kraina-scena svg" : x[2][0] === "odcinek" ? ".ng-stamp svg" : ".ng-known strong");
         await page.waitForTimeout(300);
         const m = await page.evaluate(function () {
