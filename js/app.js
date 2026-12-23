@@ -603,12 +603,13 @@ window.ELM = window.ELM || {};
    * fiszki ({ <profileId>: stan }) albo null. Dane nauki i fiszki profili, których już nie ma, są usuwane.
    * Wymaga wczytanej grupy „profil” (js/trasy.js) — dba o to js/data-menu.js.
    */
-  function replaceProfiles(profilesData, learning, fiszki, szlak) {
+  function replaceProfiles(profilesData, learning, fiszki, szlak, paszport) {
     state.profiles = profilesData;
     const ids = profilesData.profiles.map(function (p) { return p.id; });
     if (ELM.profileData) ELM.profileData.applyImport(learning || null, ids);
     ELM.fiszkiStore.applyImport(fiszki || null, ids);
     ELM.szlakStore.applyImport(szlak || null, ids);
+    ELM.paszportStore.applyImport(paszport || null, ids);
     if (!fiszki) ELM.fiszkiStore.clearMigrationFlags(); // stary plik: Dziennik z pliku dostaje karty „Moje błędy”
     ELM.reviews.resetMigrationMemo();
     profilesChanged();

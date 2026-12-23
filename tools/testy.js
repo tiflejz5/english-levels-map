@@ -25,6 +25,7 @@ require(path.join(__dirname, "..", "js", "fiszki-logic.js"));
 require(path.join(__dirname, "..", "js", "fiszki-harmonogram.js"));
 require(path.join(__dirname, "..", "js", "szlak-logic.js"));
 require(path.join(__dirname, "..", "js", "nagrody-logic.js"));
+require(path.join(__dirname, "..", "js", "paszport-logic.js"));
 require(path.join(__dirname, "..", "js", "plan-logic.js"));
 require(path.join(__dirname, "..", "js", "day-logic.js"));
 require(path.join(__dirname, "..", "js", "zadania-logic.js"));
@@ -174,10 +175,32 @@ test("wczoraj była aktywność, dziś jeszcze nie → seria nadal żyje", funct
   assert.strictEqual(s.current, 3);
   assert.strictEqual(s.activeToday, false);
 });
-test("przerwa dłuższa niż dzień → seria 0, najdłuższa zostaje", function () {
-  const s = L.streak(["2026-10-10", "2026-10-11", "2026-10-12", "2026-10-17"], "2026-10-19");
-  assert.strictEqual(s.current, 0);
-  assert.strictEqual(s.longest, 3);
+test("dwa dni odpoczynku w tygodniu nie przerywają serii i jej nie zwiększają", function () {
+  // pn 2026-10-12: nauka pn, śr, pt, sb, nd (przerwa wt i cz)
+  const days = ["2026-10-12", "2026-10-14", "2026-10-16", "2026-10-17", "2026-10-18"];
+  assert.deepStrictEqual(L.streak(days, "2026-10-19"), { current: 5, longest: 5, activeToday: false });
+});
+test("trzeci dzień przerwy w tygodniu kończy serię, a najdłuższa zostaje", function () {
+  const days = ["2026-10-10", "2026-10-11", "2026-10-12"]; // sb, nd, pn; potem przerwa od wtorku
+  assert.strictEqual(L.streak(days, "2026-10-15").current, 3, "wt i śr to odpoczynek, czwartek jeszcze trwa");
+  assert.deepStrictEqual(L.streak(days, "2026-10-16"), { current: 0, longest: 3, activeToday: false });
+  assert.deepStrictEqual(L.streak(days.concat("2026-10-17"), "2026-10-19"), { current: 1, longest: 3, activeToday: false }, "nowa seria ma swoje dwa dni");
+});
+test("odpoczynek liczy się osobno w każdym tygodniu: sb, nd i pn, wt", function () {
+  assert.strictEqual(L.streak(["2026-10-15", "2026-10-16", "2026-10-21"], "2026-10-21").current, 3);
+  assert.strictEqual(L.streak(["2026-10-15", "2026-10-16", "2026-10-22"], "2026-10-22").current, 1, "śr byłaby trzecim dniem");
+});
+test("seria z odpoczynkiem przez przełom roku i zmianę czasu", function () {
+  // tydzień pn 2026-12-28 … nd 2027-01-03: przerwa 31.12 i 1.01
+  assert.strictEqual(L.streak(["2026-12-28", "2026-12-29", "2026-12-30", "2027-01-02", "2027-01-03"], "2027-01-03").current, 5);
+  assert.strictEqual(L.streak(["2026-12-29", "2026-12-30", "2027-01-03"], "2027-01-03").current, 1, "trzy dni przerwy w jednym tygodniu, choć w dwóch latach");
+  assert.strictEqual(L.mondayOf("2027-01-03"), "2026-12-28");
+  assert.strictEqual(L.streak(["2026-10-23", "2026-10-26"], "2026-10-26").current, 2, "zmiana czasu 25.10");
+  assert.strictEqual(L.streak(["2026-03-27", "2026-03-30"], "2026-03-30").current, 2, "zmiana czasu 29.03");
+});
+test("tydzień na Dziś: nauka, odpoczynek, dni sprzed pierwszej nauki, dziś i przyszłe", function () {
+  assert.deepStrictEqual(L.week(["2026-10-13", "2026-10-15"], "2026-10-17").map(function (d) { return d.state; }), ["before", "active", "rest", "active", "rest", "today", "ahead"]);
+  assert.strictEqual(L.week([], "2027-01-01")[0].day, "2026-12-28");
 });
 test("duplikaty, kolejność i błędne wpisy nie psują liczenia", function () {
   const s = L.streak(["2026-10-19", "zły", "2026-10-18", "2026-10-19", "2026-10-17", "2026-02-30"], "2026-10-19");
@@ -1737,6 +1760,181 @@ console.log("\nSzlak: magazyn elm.<id>.szlak, eksport, import, reset (spec v7 13
     global.localStorage.removeItem(key("pb") + "_corrupt_backup");
     activeProfile = "p1";
     clean();
+  });
+}
+
+console.log("\nPaszport, wyprawa i kapsuła: magazyny elm.<id>.…, eksport, import, reset (spec v11 17)");
+{
+  require(path.join(__dirname, "..", "js", "paszport-store.js"));
+  const PS = global.ELM.paszportStore;
+  const NAMES = ["paszport", "wyprawa", "kapsula"];
+  const raw = function (pid, name) { return global.localStorage.getItem("elm." + pid + "." + name); };
+  const fill = function (pid) {
+    activeProfile = pid;
+    PS.paszport.data().since = "2026-12-01"; PS.paszport.save();
+    PS.wyprawa.data().cards.push({ week: "2026-12-14", kind: "spacer", at: "2026-12-18", level: "A1", stops: ["a1-01"] }); PS.wyprawa.save();
+    PS.kapsula.data().lands.A1 = { start: { text: "I get up at 7.", at: "2026-12-01" } }; PS.kapsula.save();
+  };
+  test("trzy klucze z version: 1, eksport → reset → import przywraca, profil spoza listy jest usuwany", function () {
+    PS.clearAll(); fill("pa"); fill("pb");
+    NAMES.forEach(function (n) { assert.strictEqual(JSON.parse(raw("pa", n)).version, 1, n); });
+    const file = JSON.parse(JSON.stringify(PS.exportData()));
+    assert.deepStrictEqual(Object.keys(file), NAMES);
+    PS.clearAll();
+    NAMES.forEach(function (n) { assert.strictEqual(raw("pa", n), null, n); });
+    PS.applyImport(PS.parseImport(file), ["pa"]);
+    NAMES.forEach(function (n) { assert.ok(raw("pa", n), n); assert.strictEqual(raw("pb", n), null, n); });
+    activeProfile = "pa";
+    assert.strictEqual(PS.kapsula.data().lands.A1.start.text, "I get up at 7.");
+    PS.removeProfile("pa");
+    NAMES.forEach(function (n) { assert.strictEqual(raw("pa", n), null, n); });
+    activeProfile = "p1";
+  });
+  test("stary plik bez tych części zostawia dane, plik z jedną częścią zmienia tylko ją", function () {
+    PS.clearAll(); fill("pa");
+    assert.deepStrictEqual(PS.parseImport({ szlak: {} }), { paszport: null, wyprawa: null, kapsula: null });
+    PS.applyImport(PS.parseImport({}), ["pa"]);
+    PS.applyImport(null, ["pa"]);
+    NAMES.forEach(function (n) { assert.ok(raw("pa", n), n); });
+    PS.applyImport(PS.parseImport({ kapsula: {} }), ["pa"]);
+    assert.deepStrictEqual(NAMES.map(function (n) { return !!raw("pa", n); }), [true, true, false]);
+    PS.clearAll(); activeProfile = "p1";
+  });
+  test("zła część pliku → wyjątek, uszkodzony zapis → _corrupt_backup i pusty stan, bez profilu nic się nie zapisuje", function () {
+    ["x", [], { pa: { version: 9 } }].forEach(function (bad) { NAMES.forEach(function (n) { assert.throws(function () { PS.parseImport({ [n]: bad }); }, n); }); });
+    global.localStorage.setItem("elm.pb.kapsula", "{zepsute");
+    activeProfile = "pb";
+    assert.deepStrictEqual(PS.kapsula.data(), global.ELM.paszportLogic.emptyKapsula());
+    assert.strictEqual(raw("pb", "kapsula_corrupt_backup"), "{zepsute");
+    global.localStorage.removeItem("elm.pb.kapsula_corrupt_backup");
+    PS.clearAll(); activeProfile = null;
+    PS.paszport.data().since = "2026-12-01"; PS.paszport.save();
+    assert.strictEqual(PS.paszport.data().since, null);
+    assert.deepStrictEqual(PS.exportData(), { paszport: {}, wyprawa: {}, kapsula: {} });
+    activeProfile = "p1";
+  });
+}
+
+console.log("\nPaszport, wyprawa i powrót (js/paszport-logic.js, spec v11 17)");
+{
+  const P = global.ELM.paszportLogic;
+  const DATA = { levels: [
+    { level: "A1", land: "Polana", units: [{ id: "a1-u1", title: "Pierwsze zdania", stops: [{ id: "a1-01", type: "lesson" }, { id: "a1-02", type: "lesson" }, { id: "a1-u1-powtorka", type: "review" }] },
+      { id: "a1-u2", title: "Mój dzień", stops: [{ id: "a1-03", type: "lesson" }] }] },
+    { level: "B1", land: "Wzgórza", units: [{ id: "b1-u1", title: "Plany", stops: [{ id: "b1-01", type: "lesson" }] }] }
+  ] };
+  const env = { isUmiem: function () { return false; }, setPercent: function () { return null; } };
+  const state = function (stops) { return { version: 1, start: null, reviews: {}, stops: Object.keys(stops).reduce(function (o, id) { o[id] = { done: true, via: "quiz", best: 4, at: stops[id] }; return o; }, {}) }; };
+  const trailOf = function (st, start) { return global.ELM.szlakLogic.buildTrail(DATA, st, env, start || "A1"); };
+  const iso = function (day) { return new Date(day + "T12:00:00").toISOString(); };
+  const stamp = function (lastAt, strength) { return { at: lastAt, lastAt: lastAt, strength: strength || 0 }; };
+
+  test("stemple: odcinek dopiero z kompletem przystanków, kraina po teście końcowym, egzamin po wszystkich zestawach", function () {
+    const half = state({ "a1-01": iso("2026-11-02") });
+    assert.deepStrictEqual(P.zdobyte(trailOf(half), half, {}, [{ id: "matura-podstawowa", done: false }], "2026-12-01"), []);
+    const st = state({ "a1-01": iso("2026-11-02"), "a1-02": iso("2026-11-05") });
+    assert.deepStrictEqual(P.zdobyte(trailOf(st), st, { A1: "2026-11-20" }, [{ id: "matura-podstawowa", done: true, at: "2026-11-25" }], "2026-12-01"), [
+      { id: "a1-u1", at: "2026-11-05" }, { id: "kraina-a1", at: "2026-11-20" }, { id: "egzamin-matura-podstawowa", at: "2026-11-25" }]);
+  });
+  test("stemple za dotychczasowy postęp: jednorazowo, z licznikiem do komunikatu i wyraźnym kolorem", function () {
+    const st = state({ "a1-01": iso("2026-03-02"), "a1-02": iso("2026-03-05") });
+    const first = P.dopisz(P.emptyPaszport(), P.zdobyte(trailOf(st), st, {}, [], "2026-12-01"), "2026-12-01");
+    assert.deepStrictEqual([first.first, first.fresh, first.rec.news, first.rec.since], [true, ["a1-u1"], 1, "2026-12-01"]);
+    assert.deepStrictEqual(first.rec.stamps["a1-u1"], { at: "2026-03-05", lastAt: "2026-12-01", strength: 0 });
+    const again = P.dopisz(first.rec, P.zdobyte(trailOf(st), st, {}, [], "2026-12-02"), "2026-12-02");
+    assert.deepStrictEqual([again.first, again.fresh], [false, []]);
+    assert.deepStrictEqual(again.rec, first.rec, "drugie uruchomienie niczego nie zmienia");
+    assert.ok(P.dopisz(first.rec, [], "2026-12-03").rec.stamps["a1-u1"], "cofnięcie „Umiem” nie zabiera stempla");
+  });
+  test("blaknięcie: 3, 7, 21, 60, 120 dni, dopiero dzień po granicy", function () {
+    [3, 7, 21, 60, 120].forEach(function (days, strength) {
+      const s = stamp("2026-01-10", strength);
+      assert.strictEqual(P.blaknie(s, L.addDays("2026-01-10", days)), false, strength + ": dzień " + days);
+      assert.strictEqual(P.blaknie(s, L.addDays("2026-01-10", days + 1)), true, strength + ": dzień " + (days + 1));
+      assert.strictEqual(P.blaknieOd(s), L.addDays("2026-01-10", days + 1));
+    });
+    assert.strictEqual(P.blaknie(stamp("2026-01-10"), "2025-12-01"), false, "cofnięty zegar");
+  });
+  test("blaknięcie liczy dni kalendarzowe przez zmianę czasu i przełom roku", function () {
+    assert.deepStrictEqual(["2026-10-27", "2026-10-28"].map(function (d) { return P.blaknie(stamp("2026-10-24"), d); }), [false, true]);
+    assert.deepStrictEqual(["2026-03-31", "2026-04-01"].map(function (d) { return P.blaknie(stamp("2026-03-28"), d); }), [false, true]);
+    assert.deepStrictEqual(["2027-01-02", "2027-01-03"].map(function (d) { return P.blaknie(stamp("2026-12-30"), d); }), [false, true]);
+  });
+  test("odświeżenie: od 4 z 6 strength rośnie, poniżej tylko wraca kolor, najwyżej 4", function () {
+    const s = stamp("2026-01-10", 1);
+    assert.deepStrictEqual(P.odswiez(s, 4, 6, "2026-02-01"), { at: "2026-01-10", lastAt: "2026-02-01", strength: 2 });
+    assert.deepStrictEqual(P.odswiez(s, 3, 6, "2026-02-01"), { at: "2026-01-10", lastAt: "2026-02-01", strength: 1 });
+    assert.strictEqual(P.odswiez(s, 0, 6, "2026-02-01").lastAt, "2026-02-01", "nawet bez dobrych odpowiedzi kolor wraca");
+    assert.strictEqual(P.odswiez(s, 6, 6, "2026-01-12").strength, 1, "wyraźny stempel nie zyskuje przy powtórkach dzień po dniu");
+    assert.strictEqual(P.odswiez(stamp("2026-01-10", 4), 6, 6, "2027-01-10").strength, 4);
+  });
+  test("propozycja: jedna dziennie, najdłużej czekający stempel, bez krain pominiętych testem", function () {
+    const st = state({ "a1-01": iso("2026-11-02"), "a1-02": iso("2026-11-02"), "a1-03": iso("2026-11-02") });
+    const rec = Object.assign(P.emptyPaszport(), { stamps: { "a1-u1": stamp("2026-11-05"), "a1-u2": stamp("2026-11-02") } });
+    const p = P.propozycja(rec, trailOf(st), "2026-11-20");
+    assert.strictEqual(p.unit.id, "a1-u2");
+    rec.offer = Object.assign({}, p.offer, { done: true });
+    rec.stamps["a1-u2"] = P.odswiez(rec.stamps["a1-u2"], 6, 6, "2026-11-20");
+    assert.deepStrictEqual(P.propozycja(rec, trailOf(st), "2026-11-20").offer, { day: "2026-11-20", id: "a1-u2", done: true }, "po odświeżeniu nie ma drugiej propozycji tego dnia");
+    assert.strictEqual(P.propozycja(rec, trailOf(st), "2026-11-21").unit.id, "a1-u1");
+    assert.strictEqual(P.propozycja(P.emptyPaszport(), trailOf(st), "2026-11-21").offer, null);
+    const part = state({ "a1-03": iso("2026-11-02") });
+    assert.strictEqual(P.pominieta(trailOf(part, "B1"), "A1"), true);
+    assert.deepStrictEqual(P.kandydaci(rec, trailOf(part, "B1"), "2027-11-21"), []);
+    assert.strictEqual(P.pominieta(trailOf(st, "B1"), "A1"), false, "cała kraina zrobiona to nie pominięta");
+  });
+
+  test("wyprawa: domyślny cel z planu minut, przycięty do tego, co zostało na Szlaku", function () {
+    assert.deepStrictEqual([5, 10, 15, 20, 30, undefined].map(P.domyslna), ["spacer", "wycieczka", "wycieczka", "wyprawa", "wyprawa", "spacer"]);
+    const w = P.tydzien(null, "2026-12-23", 10);
+    assert.deepStrictEqual(w, { week: "2026-12-21", kind: null, base: 10, stops: 0, sessions: 0, done: null });
+    assert.strictEqual(P.postep(w, 12), null, "bez wyboru nie ma postępu");
+    assert.strictEqual(P.wybierz(w, "wyprawa", 3).stops, 3);
+    assert.strictEqual(P.wybierz(w, "maraton", 3), w);
+  });
+  test("wyprawa: liczy naukę od poniedziałku, koniec raz, nowy tydzień bez śladu po starej", function () {
+    let w = P.wybierz(P.tydzien(null, "2026-12-23", 10), "spacer", 50);
+    assert.deepStrictEqual(P.postep(w, 11).stops, { done: 1, total: 2 }, "przystanek sprzed wyboru też się liczy");
+    w = Object.assign({}, w, { sessions: 2 });
+    assert.deepStrictEqual([P.postep(w, 11).finished, P.postep(w, 13).finished, P.postep(w, 13).stops.done], [false, true, 2]);
+    w = Object.assign({}, w, { done: "2026-12-24" });
+    assert.deepStrictEqual([P.postep(w, 9).complete, P.postep(w, 9).finished, P.postep(w, 9).stops.done], [true, false, 2], "raz ukończona zostaje ukończona");
+    assert.strictEqual(P.tydzien(w, "2026-12-27", 13), w, "niedziela to wciąż ten tydzień");
+    assert.deepStrictEqual(P.tydzien(w, "2026-12-28", 13), { week: "2026-12-28", kind: null, base: 13, stops: 0, sessions: 0, done: null });
+    assert.strictEqual(P.tydzien(P.tydzien(null, "2026-12-31", 0), "2027-01-01", 0).week, "2026-12-28", "przełom roku w środku tygodnia");
+  });
+
+  test("powrót: od 4 pełnych dni bez nauki, znika po pierwszej nauce", function () {
+    assert.strictEqual(P.poPrzerwie([], "2026-12-20"), false);
+    assert.strictEqual(P.poPrzerwie(["2026-12-15"], "2026-12-19"), false, "trzy pełne dni przerwy");
+    assert.strictEqual(P.poPrzerwie(["2026-12-15"], "2026-12-20"), true);
+    assert.strictEqual(P.poPrzerwie(["2026-12-15", "2026-12-20"], "2026-12-20"), false);
+    assert.strictEqual(P.poPrzerwie(["2026-12-29"], "2027-01-03"), true, "przez przełom roku");
+    assert.strictEqual(P.poPrzerwie(["2026-10-23"], "2026-10-27"), false, "przez zmianę czasu");
+  });
+  test("powrót: 15 zaległych dziennie w dniu powrotu i przez dwa tygodnie, potem zwykły limit", function () {
+    const days = ["2026-11-01", "2026-11-22"];
+    assert.strictEqual(P.porcja(["2026-11-01"], "2026-11-22"), 15);
+    assert.strictEqual(P.porcja(days, "2026-11-22"), 15);
+    assert.strictEqual(P.porcja(days, "2026-12-05"), 15);
+    assert.strictEqual(P.porcja(days.concat(["2026-11-25", "2026-11-28", "2026-12-02", "2026-12-06"]), "2026-12-06"), null);
+    assert.strictEqual(P.porcja(["2026-12-01", "2026-12-03"], "2026-12-03"), null);
+  });
+
+  test("magazyny: poprawny zapis przechodzi bez zmian, śmieci odpadają, zła wersja → wyjątek", function () {
+    const p = { version: 1, since: "2026-12-01", stamps: { "a1-u1": { at: "2026-11-05", lastAt: "2026-12-01", strength: 2 } }, offer: { day: "2026-12-02", id: "a1-u1", done: false }, news: 1, sound: true };
+    assert.deepStrictEqual(P.sanitizePaszport(p), p);
+    assert.deepStrictEqual(P.sanitizePaszport({ version: 1, stamps: { "<b>": p.stamps["a1-u1"], "a1-u2": { at: "wczoraj" }, "a1-u3": { at: "2026-01-01", strength: 99 } }, news: "x", sound: "tak" }),
+      Object.assign(P.emptyPaszport(), { stamps: { "a1-u3": { at: "2026-01-01", lastAt: "2026-01-01", strength: 4 } } }));
+    const w = { version: 1, current: { week: "2026-12-21", kind: "spacer", base: 3, stops: 2, sessions: 1, done: null }, cards: [{ week: "2026-12-14", kind: "wyprawa", at: "2026-12-18", level: "A1", stops: ["a1-01"] }] };
+    assert.deepStrictEqual(P.sanitizeWyprawa(w), w);
+    assert.deepStrictEqual(P.sanitizeWyprawa({ version: 1, current: { week: "2026-12-22" }, cards: [{ week: "2026-12-14", kind: "constructor", at: "2026-12-18", level: "A1" }, null] }), P.emptyWyprawa());
+    const k = { version: 1, lands: { A1: { start: { text: "Hi. <b>I</b> am Ola.", at: "2026-12-01" } }, A2: { skipped: true } } };
+    assert.deepStrictEqual(P.sanitizeKapsula(k), k);
+    assert.strictEqual(P.sanitizeKapsula({ version: 1, lands: { B1: { start: { text: "x".repeat(2000), at: "2026-12-01" } }, Z9: { skipped: true } } }).lands.B1.start.text.length, 1500);
+    [P.sanitizePaszport, P.sanitizeWyprawa, P.sanitizeKapsula].forEach(function (fn) {
+      [null, [], "x", {}, { version: 2 }].forEach(function (bad) { assert.throws(function () { fn(bad); }); });
+    });
   });
 }
 

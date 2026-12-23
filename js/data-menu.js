@@ -6,7 +6,7 @@
  *   { app, kind: "backup", version: 2, exportedAt,
  *     data: { content: <eksport treści>, progress: <eksport profili i postępu>,
  *             learning: { journal, activity, levelTest, celebrated, exercises },
- *             fiszki, szlak, c1 } }
+ *             fiszki, szlak, paszport, wyprawa, kapsula, c1 } }
  *   learning (od wersji 2) — dane nauki każdego profilu (js/profile-data.js).
  * Import przyjmuje ten plik, kopie w wersji 1 (bez „learning”) oraz starsze,
  * osobne pliki z treściami (english-levels-content-…) i z postępem
@@ -26,7 +26,7 @@ window.ELM = window.ELM || {};
   function app() { return ELM.app; }
 
   /**
-   * Fiszki i Szlak zapisują magazyny z grupy „profil” (js/trasy.js), wczytywanej na żądanie. Bez nich kopia, import
+   * Fiszki, Szlak i paszport zapisują magazyny z grupy „profil” (js/trasy.js), wczytywanej na żądanie. Bez nich kopia, import
    * i reset pominęłyby dane, więc najpierw wczytujemy pliki; gdy się nie da — komunikat i nic nie zmieniamy.
    */
   function withStores(fn) {
@@ -46,7 +46,8 @@ window.ELM = window.ELM || {};
       kind: "backup",
       version: 2,
       exportedAt: new Date().toISOString(),
-      data: {
+      // Paszport, wyprawa i kapsuła (js/paszport-store.js): trzy nowe części { <profileId>: stan }, starsze pliki ich nie mają
+      data: Object.assign({
         content: ELM.store.wrapExport("content", ELM.state.content),
         progress: ELM.store.wrapExport("progress", ELM.state.profiles),
         learning: ELM.profileData.exportData(),
@@ -56,7 +57,7 @@ window.ELM = window.ELM || {};
         szlak: ELM.szlakStore.exportData(),
         // Certyfikat C1 (js/c1-core.js): wspólny dla profili — brak, gdy zakładka jest nieużywana
         c1: ELM.c1 ? ELM.c1.store.exportData() : undefined
-      }
+      }, ELM.paszportStore.exportData())
     });
   }
 
@@ -102,13 +103,14 @@ window.ELM = window.ELM || {};
 
   /** Plik z obiema częściami: walidacja obu → jedno potwierdzenie → zapis. */
   function importBackup(obj) {
-    let content, profiles, learning, fiszki, szlak, c1;
+    let content, profiles, learning, fiszki, szlak, paszport, c1;
     try {
       if (!U.isPlainObject(obj.data) || !obj.data.content || !obj.data.progress) throw new Error("Plik kopii jest niekompletny.");
       if (typeof obj.version === "number" && obj.version > 2) throw new Error("Plik pochodzi z nowszej wersji aplikacji. Zaktualizuj pliki strony.");
       learning = ELM.profileData.parseImport(obj.data.learning);
       fiszki = ELM.fiszkiStore.parseImport(obj.data.fiszki); // brak w starym pliku → null
       szlak = ELM.szlakStore.parseImport(obj.data.szlak);     // brak w starym pliku → null
+      paszport = ELM.paszportStore.parseImport(obj.data);     // każda brakująca część → null
       c1 = ELM.c1 ? ELM.c1.store.parseImport(obj.data.c1) : null;                      // brak w starym pliku → null
       content = ELM.store.parseContentImport(JSON.stringify(obj.data.content));
       const parsed = ELM.store.parseProgressImport(JSON.stringify(obj.data.progress));
@@ -133,7 +135,7 @@ window.ELM = window.ELM || {};
       if (!ok) return false;
       if (c1) ELM.c1.store.applyImport(c1); // przed przerysowaniem widoku
       app().replaceContent(content);
-      app().replaceProfiles(profiles, learning, fiszki, szlak);
+      app().replaceProfiles(profiles, learning, fiszki, szlak, paszport);
       ELM.dialogs.alert({ title: "Gotowe", message: "Dane zostały zaimportowane." });
       return true;
     });
@@ -214,7 +216,7 @@ window.ELM = window.ELM || {};
   function resetNow() {
     ELM.dialogs.confirm({
       title: "Zresetować dane?",
-      message: "Zostaną usunięte wszystkie profile z ich postępem „Umiem”, dziennikiem błędów, serią nauki, wynikami testu poziomu i fiszkami oraz zmiany w treści listy. " +
+      message: "Zostaną usunięte wszystkie profile z ich postępem „Umiem”, dziennikiem błędów, serią nauki, wynikami testu poziomu, fiszkami, paszportem i kapsułą czasu oraz zmiany w treści listy. " +
         "Aplikacja wróci do stanu jak przy pierwszym otwarciu: bazowa lista umiejętności, bez żadnych profili.\n\n" +
         "Zalecenie: najpierw zrób „Eksportuj dane”, żeby mieć kopię.\n\n" +
         "Dane zakładki „Certyfikat C1” (wyniki ćwiczeń, szkice, data egzaminu) zostają.",
@@ -232,6 +234,7 @@ window.ELM = window.ELM || {};
       ELM.profileData.clearAll();
       ELM.fiszkiStore.clearAll(); // fiszki wszystkich profili (elm.<id>.fiszki)
       ELM.szlakStore.clearAll(); // Szlak wszystkich profili (elm.<id>.szlak)
+      ELM.paszportStore.clearAll(); // elm.<id>.paszport, .wyprawa i .kapsula
       try { localStorage.removeItem("elm_search_recent_v1"); } catch (e) { /* brak dostępu */ } // ostatnie wyszukiwania (na urządzeniu)
       app().replaceProfiles(ELM.createEmptyProfiles());
       app().replaceContent(ELM.createDefaultData());

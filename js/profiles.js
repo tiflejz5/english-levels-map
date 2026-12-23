@@ -471,6 +471,7 @@ window.ELM = window.ELM || {};
         if (ELM.profileData) ELM.profileData.removeProfile(profileId);
         ELM.fiszkiStore.removeProfile(profileId);
         ELM.szlakStore.removeProfile(profileId);
+        ELM.paszportStore.removeProfile(profileId);
         if (data().activeId === profileId) {
           // Po usunięciu ostatniego profilu: brak aktywnego → ekran powitalny
           data().activeId = list.length ? list[Math.min(index, list.length - 1)].id : null;

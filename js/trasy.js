@@ -17,7 +17,7 @@
  * NOWY MODUŁ WIDOKU: dopisz jego plik do GRUPY, trasę do TRASY i PLAN. Moduły w grupach nie mogą przy wczytaniu
  * sięgać do innych modułów z grup (kolejność wczytania nie jest gwarantowana) — tylko do powłoki z index.html.
  *
- * Grupa „profil” ma też magazyny fiszek i Szlaku. Kod, który czyta albo usuwa dane wszystkich profili
+ * Grupa „profil” ma też magazyny fiszek, Szlaku i paszportu. Kod, który czyta albo usuwa dane wszystkich profili
  * (eksport, import, reset, usunięcie profilu), musi najpierw wywołać ELM.pliki.need("profil").
  */
 window.ELM = window.ELM || {};
@@ -38,7 +38,7 @@ window.ELM = window.ELM || {};
     sesja: ["js/sesja.js"],
     profil: ["js/fiszki-harmonogram.js", "js/fiszki-logic.js", "js/fiszki-store.js", "dane/fiszki/fiszki-indeks.js", "js/fiszki.js",
       "js/szlak-logic.js", "js/szlak-store.js", "szlak/szlak-dane.js", "js/szlak.js", "js/reviews.js", "js/powtorki.js", "js/day-logic.js", "js/day.js",
-      "js/final-logic.js", "js/level-final.js"],
+      "js/final-logic.js", "js/level-final.js", "js/paszport-logic.js", "js/paszport-store.js"],
     kroki: ["css/lekcja.css", "js/lekcja-logic.js", "js/lekcja.js"], // lekcja w krokach: #/szlak/<przystanek>
     dziennik: ["js/journal.js"],
     silnik: ["js/exercise-logic.js", "js/exercise-engine.js", "js/journal.js", "js/sesja.js"],

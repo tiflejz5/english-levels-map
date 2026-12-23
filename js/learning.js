@@ -6,7 +6,7 @@
  *   today()            — dzisiejszy LOKALNY dzień "RRRR-MM-DD" (podmienialna w testach)
  *   REVIEW_STEPS       — odstępy powtórek w dniach, np. [1, 3, 7]
  *   powtórki           — newReview, reviewKnown, reviewAgain, isDue
- *   seria nauki        — streak (bieżąca i najdłuższa), lastDays (kropki tygodnia)
+ *   seria nauki        — streak (bieżąca i najdłuższa, dwa dni odpoczynku w tygodniu), week, lastDays
  *   test poziomu       — TEST_LENGTH, START_LEVEL, nextLevelIndex, pickQuestion, resultLevelIndex
  *
  * Daty są zawsze dniami kalendarza użytkownika (bez godzin i stref).
@@ -88,26 +88,48 @@
 
     // ---------- Seria nauki ----------
 
+    REST_DAYS: 2,
+
+    /** Poniedziałek tygodnia, w którym leży dzień. */
+    mondayOf: function (day) { return addDays(day, -((toDate(day).getDay() + 6) % 7)); },
+
     /**
      * days — lista dni aktywności (dowolna kolejność, mogą się powtarzać).
-     * current: seria kończąca się dziś albo wczoraj (dzień bez aktywności
-     * „jeszcze trwa”, więc seria nie znika w ciągu dnia).
+     * Seria to liczba dni nauki. Do dwóch dni przerwy w tygodniu kalendarzowym (pn–nd) jej nie przerywa ani nie
+     * zwiększa; trzeci dzień przerwy w tym samym tygodniu ją kończy, a następna ma od początku swoje dwa dni.
+     * Dzisiejszy dzień bez aktywności jeszcze trwa, więc nie jest przerwą.
      */
     streak: function (days, today) {
       const set = new Set((days || []).filter(isDay));
       const sorted = Array.from(set).filter(function (d) { return d <= today; }).sort();
-      let longest = 0;
-      let run = 0;
-      let prev = null;
-      sorted.forEach(function (d) {
-        run = prev && diffDays(prev, d) === 1 ? run + 1 : 1;
+      let longest = 0, run = 0, rest = {};
+      /** Dni przerwy po `from`, a przed `to`; false, gdy któryś kończy serię. */
+      function rested(from, to) {
+        for (let d = addDays(from, 1); d < to; d = addDays(d, 1)) {
+          const week = learn.mondayOf(d);
+          rest[week] = (rest[week] || 0) + 1;
+          if (rest[week] > learn.REST_DAYS) return false;
+        }
+        return true;
+      }
+      sorted.forEach(function (d, i) {
+        if (i && !rested(sorted[i - 1], d)) { run = 0; rest = {}; }
+        run++;
         if (run > longest) longest = run;
-        prev = d;
       });
-      let current = 0;
-      let cursor = set.has(today) ? today : addDays(today, -1);
-      while (set.has(cursor)) { current++; cursor = addDays(cursor, -1); }
-      return { current: current, longest: longest, activeToday: set.has(today) };
+      if (sorted.length && !rested(sorted[sorted.length - 1], today)) run = 0;
+      return { current: run, longest: longest, activeToday: set.has(today) };
+    },
+
+    /** Tydzień od poniedziałku: [{ day, state }], state: active | rest (minął bez nauki) | before (przed pierwszą nauką) | today | ahead. */
+    week: function (days, today) {
+      const set = new Set(days || []);
+      const first = Array.from(set).sort()[0] || today;
+      const monday = learn.mondayOf(today);
+      return [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+        const d = addDays(monday, i);
+        return { day: d, state: set.has(d) ? "active" : d === today ? "today" : d > today ? "ahead" : d < first ? "before" : "rest" };
+      });
     },
 
     /** Ostatnie n dni (od najstarszego do dziś): [{ day, active }]. */
