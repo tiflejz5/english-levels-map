@@ -228,6 +228,7 @@ window.ELM = window.ELM || {};
       if (res.correct) creditReview(p);
       else if (run.mode !== "exam") toJournal(p, !run.isMix && !run.isWeak); // Egzamin: dopiero po zakończeniu sesji
     }
+    if (run.hooks && run.hooks.checked) run.hooks.checked(p); // lekcja w krokach zapisuje odpowiedź od razu, przed „Dalej”
     if (run.mode === "exam") return next();
     render();
     animate(res.correct);
@@ -1251,7 +1252,8 @@ window.ELM = window.ELM || {};
       class: "card ex-card ex-type-" + p.item.type + (done ? (p.res.correct ? " is-correct" : " is-wrong") : ""), "aria-labelledby": "ex-type", "data-level": p.item.level || null,
       style: /^[ABC][12]$/.test(p.item.level || "") ? "--mark:var(--lvl-" + p.item.level.toLowerCase() + "-glow)" : null
     }, [
-      el("h2", { class: "ex-type", id: "ex-type", text: TYPE_LABEL[p.item.type] || "Zadanie" }),
+      el("h2", { class: "ex-type", id: "ex-type", text: (run.hooks && run.hooks.label) || TYPE_LABEL[p.item.type] || "Zadanie" }),
+      run.hooks && run.hooks.lead ? el("p", { class: "ex-lead", text: run.hooks.lead }) : null,
       el("div", { class: "ex-body" }, body),
       el("div", { class: "ex-status" + (done ? " lt-feedback " + (p.res.correct ? "is-ok" : "is-bad") : ""), role: "status", "aria-live": "polite" }, done ? feedback(p) : null),
       el("div", { class: "tool-actions ex-actions" }, [
@@ -1537,13 +1539,15 @@ window.ELM = window.ELM || {};
   /**
    * Jedno zadanie w sesji „Fiszki i błędy” (js/fiszki.js, paczka v8): zadanie ze słabych punktów w widoku silnika
    * (sprawdzenie, wyjaśnienie, dziennik podejść). cfg: { item, back: { href, label }, progress(), onDone({ correct, skipped }) }.
+   * Lekcja w krokach (js/lekcja.js) podaje też title (źródło wpisu w dzienniku), lesson: true (podejście liczone jak w quizie)
+   * i hooks: label, lead, checked(p), noLog, noActivity.
    * Po „Dalej” silnik oddaje wynik przez onDone i nie rysuje własnego ekranu wyniku.
    */
   function startSingle(cfg) {
     let reported = false;
     newRun({
-      key: "single:", title: cfg.back.label, items: [cfg.item], mode: "learn", isMix: true, isWeak: true, back: cfg.back,
-      hooks: {
+      key: "single:", title: cfg.title || cfg.back.label, items: [cfg.item], mode: "learn", isMix: true, isWeak: !cfg.lesson, back: cfg.back,
+      hooks: Object.assign({
         progress: cfg.progress, nextLabel: "Dalej", noJournal: !!cfg.noJournal,
         finish: function (r, s) { return { correct: s.total > 0 && s.score === s.total, skipped: !!(r.items[0].res && r.items[0].res.skipped) }; },
         renderDone: function (view, r) {
@@ -1551,7 +1555,7 @@ window.ELM = window.ELM || {};
           reported = true;
           cfg.onDone(r.final);
         }
-      }
+      }, cfg.hooks)
     });
     run.phase = "item";
     run.fixedRoute = { kind: "single" };

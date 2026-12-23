@@ -31,12 +31,14 @@ const qdir = path.join(DIR, "quizy");
 const levels = fs.existsSync(qdir) ? fs.readdirSync(qdir).filter(function (d) { return fs.statSync(path.join(qdir, d)).isDirectory(); }) : [];
 levels.forEach(function (lvl) {
   const files = fs.readdirSync(path.join(qdir, lvl)).filter(function (f) { return /\.json$/.test(f); }).sort();
-  let body = "const Q = (ELM.SZLAK_QUIZY = ELM.SZLAK_QUIZY || {});\n";
+  // funkcja, nie globalne const: w jednej sesji ładuje się kilka poziomów
+  let body = "(function (Q) {\n";
   files.forEach(function (f) {
     const q = JSON.parse(fs.readFileSync(path.join(qdir, lvl, f), "utf8"));
     body += "Q[" + JSON.stringify(q.id) + "] = " + JSON.stringify(q) + ";\n";
     quizzes++;
   });
+  body += "})(ELM.SZLAK_QUIZY = ELM.SZLAK_QUIZY || {});";
   write(path.join(DIR, "quizy-" + lvl + ".js"), "Quizy Szlaku " + lvl.toUpperCase(), body.trim());
 });
 console.log("Szlak: poziomy " + szlak.levels.length + ", quizy " + quizzes + " (pliki quizy-" + levels.join(", quizy-") + ")");

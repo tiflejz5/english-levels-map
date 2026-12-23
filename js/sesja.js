@@ -16,8 +16,8 @@ window.ELM = window.ELM || {};
   "use strict";
 
   const root = document.documentElement;
-  const SESSION = ".fc-session .fc-card, .ex-view .ex-card, .mt-task, .lt-options";
-  const DOCK = ".fc-session > .fc-reveal-row, .fc-session > .fc-grades, .ex-card .ex-actions, .mt-task .c1-ex-actions, .lt-card:has(.lt-options) > .tool-actions";
+  const SESSION = ".fc-session .fc-card, .ex-view .ex-card, .mt-task, .lt-options, .lk-card";
+  const DOCK = ".fc-session > .fc-reveal-row, .fc-session > .fc-grades, .ex-card .ex-actions, .mt-task .c1-ex-actions, .lt-card:has(.lt-options) > .tool-actions, .lk-card > .lk-dock";
   const phone = window.matchMedia("(max-width: 767px)");
   let view = null;
 
@@ -82,12 +82,14 @@ window.ELM = window.ELM || {};
 
   /** Wyjście: ten sam przycisk, który ma silnik („Zakończ”, „Przerwij”), a bez niego powrót na Dziś. */
   function leave() {
-    const b = view.querySelector(".fc-session-top > button, .ex-card .ex-actions > a.btn-link, .fc-session-top > .fc-back");
+    const b = view.querySelector(".fc-session-top > button, .ex-card .ex-actions > a.btn-link, .fc-session-top > .fc-back, .lk-exit");
     if (b) b.click(); else location.hash = ELM.app && ELM.app.getActiveProfile() ? "#/dzis" : "#/";
   }
 
-  /** Ile zrobione i z ilu: z kropek zadań (.lt-dot) albo z paska fiszek. */
+  /** Ile zrobione i z ilu: z lekcji w krokach, z kropek zadań (.lt-dot) albo z paska fiszek. */
   function counts() {
+    const own = view.querySelector("[data-ses-total]"); // lekcja w krokach: karty i pytania na jednym pasku
+    if (own) return { done: +own.dataset.sesDone, total: +own.dataset.sesTotal };
     const dots = view.querySelectorAll(".lt-progress .lt-dot");
     if (dots.length) return { done: view.querySelectorAll(".lt-dot.is-ok, .lt-dot.is-bad, .lt-dot.is-done").length, total: dots.length };
     const p = view.querySelector(".fc-progress-bar");

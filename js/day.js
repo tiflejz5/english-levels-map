@@ -5,7 +5,7 @@
  *   ELM.day.card()         karta „Plan na dziś” na stronie Dziś (bez wybranych minut: propozycja celu)
  *   ELM.day.check()        po sesji: odhacza zadania i pokazuje komunikat (js/app.js, js/fiszki.js)
  *   ELM.day.nextStep()     następny krok do „Wróć do nauki” na stronie głównej
- *   ELM.day.startLesson()  od razu zadania z bieżącego przystanku (po pierwszym uruchomieniu i po teście poziomu)
+ *   ELM.day.startLesson()  od razu lekcja bieżącego przystanku (po pierwszym uruchomieniu i po teście poziomu)
  */
 window.ELM = window.ELM || {};
 
@@ -76,6 +76,7 @@ window.ELM = window.ELM || {};
 
   /** Po sesji: komunikat o tym, co właśnie odhaczyło się w planie. */
   function check() {
+    if (ELM.lekcja && ELM.lekcja.running()) return; // w trakcie lekcji bez komunikatów: odhaczenie pokaże ekran wyniku
     const r = status();
     if (!r || !r.fresh.length) return;
     const link = location.hash === "#/dzis" ? null : { label: "Zobacz plan", onClick: function () { location.hash = "#/dzis"; } };
@@ -97,8 +98,8 @@ window.ELM = window.ELM || {};
     };
     const cur = ELM.szlak.current();
     if (kind === "stop" && cur) return {
-      title: "Przystanek: " + cur.node.stop.title, note: ELM.szlak.positionText(cur.node) + (cur.node.stop.quiz ? ". Lekcja i 4 pytania." : ". Zaliczysz go zestawem albo zaznaczając „Umiem”."),
-      href: "#/" + cur.node.stop.page, action: "Otwórz lekcję"
+      title: "Przystanek: " + cur.node.stop.title, note: ELM.szlak.positionText(cur.node) + (cur.node.stop.quiz ? ". Zasada i 4 pytania." : ". Zasada i ćwiczenie."),
+      href: ELM.szlak.HASH + "/" + cur.node.id, action: "Otwórz lekcję"
     };
     return { title: "Quiz: " + DL().QUIZ_ITEMS + " zadań", note: "Krótka mieszanka z Twojego poziomu.", onclick: startQuiz, action: "Zacznij quiz" };
   }
@@ -141,17 +142,10 @@ window.ELM = window.ELM || {};
     return ELM.szlak.ready() && !Object.keys(ELM.szlakStore.data().stops).length && !pd().attempts().items.length;
   }
 
-  /**
-   * Od razu zadania: quiz bieżącego przystanku, a gdzie quizu jeszcze nie ma (js/szlak.js) zestaw przystanku albo krótka
-   * sesja fiszek dobranych do poziomu.
-   */
+  /** Od razu lekcja bieżącego przystanku (js/lekcja.js). */
   function startLesson() {
     const cur = ELM.szlak.current();
-    if (!cur) { location.hash = "#/dzis"; return; }
-    if (cur.node.stop.quiz) ELM.szlak.startQuiz(cur.node);
-    else if (cur.node.stop.set) location.hash = "#/cwiczenia/zestaw/" + cur.node.stop.set;
-    else if (ELM.reviews.breakdown().total) location.hash = "#/powtorki/sesja?max=5";
-    else location.hash = "#/" + cur.node.stop.page;
+    location.hash = cur ? ELM.szlak.HASH + "/" + cur.node.id : "#/dzis";
   }
 
   // =====================================================================

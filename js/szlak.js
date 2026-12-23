@@ -4,7 +4,8 @@
  * i odnogami egzaminów; arkusz przystanku (Przeczytaj → Sprawdź się → Zaliczone / Pomiń); quizy i powtórki w silniku zadań.
  *
  *   #/szlak              widok szlaku (bieżący przystanek przewinięty do widoku)
- *   #/szlak/<idPrzystanku>   jak wyżej, z otwartym arkuszem przystanku (linki z „Dziś”; adres wraca do #/szlak)
+ *   #/szlak/<idPrzystanku>   lekcja w krokach (js/lekcja.js)
+ *   #/szlak/<idPowtórki>     Szlak z otwartym arkuszem powtórki (adres wraca do #/szlak)
  *
  * Czysta logika: js/szlak-logic.js. Stan: js/szlak-store.js (elm.<profil>.szlak). Dane: szlak/szlak-dane.js (ELM.SZLAK,
  * ładowane przy starcie) i szlak/quizy-<poziom>.js (ELM.SZLAK_QUIZY, na żądanie).
@@ -105,7 +106,9 @@ window.ELM = window.ELM || {};
     const lessons = tr.nodes.filter(function (x) { return x.type === "lesson"; });
     const next = lessons.slice(lessons.indexOf(n) + 1).find(function (x) { return x.status !== "done" && x.status !== "skipped"; }) || lessons[lessons.indexOf(n) + 1] || null;
     const actions = [];
-    if (n.stop.quiz) actions.push(el("button", { type: "button", class: "btn btn-primary btn-small", onclick: function () { startQuiz(n); } }, ELM.ui.withIcon("play", "Sprawdź się (4 pytania)")));
+    actions.push(el("button", { type: "button", class: "btn btn-primary btn-small", onclick: function () {
+      ELM.app.withProfile("Wynik lekcji zapisuje się w profilu.", function () { location.hash = HASH + "/" + n.id; });
+    } }, ELM.ui.withIcon("play", "Lekcja w krokach")));
     if (next) actions.push(el("a", { class: "btn btn-secondary btn-small", href: next.stop.page ? pageHref(next.stop) : HASH + "/" + next.id }, ELM.ui.withIcon("arrow-right", "Następny przystanek")));
     if (!guest && n.status !== "done" && n.via !== "skip") actions.push(el("button", { type: "button", class: "btn btn-link btn-small", onclick: function () {
       ST().skipStop(n.id);
@@ -260,11 +263,11 @@ window.ELM = window.ELM || {};
 
   function closeSheet() { if (sheet) { sheet.close(); sheet = null; } }
 
-  /** Przystanek-lekcja: od razu strona tematu (ćwiczenie jest na jej dole). Powtórka: arkusz z przyciskiem startu. */
+  /** Przystanek: lekcja w krokach. Powtórka: arkusz z przyciskiem startu. */
   function goStop(id) {
     if (!loaded()) return;
     const n = nodeById(ready() ? trail() : SL().buildTrail(ELM.SZLAK, SL().emptyState(), { isUmiem: function () { return false; }, setPercent: function () { return null; } }, "A1"), id);
-    if (n && n.type === "lesson" && n.stop.page) { closeSheet(); location.hash = pageHref(n.stop); return; }
+    if (n && n.type === "lesson") { closeSheet(); location.hash = HASH + "/" + n.id; return; }
     openSheet(id);
   }
 
@@ -303,7 +306,7 @@ window.ELM = window.ELM || {};
     parts.push(el("p", { class: "sz-sheet-meta" }, [
       n.type === "lesson" ? positionText(n) : "Powtórka · " + n.unitTitle,
       " · ", el("strong", { class: "sz-state is-" + st, text: STATUS_TEXT[st] }),
-      n.via === "start" ? " (pominięty testem poziomu)" : n.via === "skip" ? " (pominięty przez Ciebie)" : n.via === "quiz" ? " (quizem)" : n.via === "umiem" ? " (całe „Umiem”)" : n.via === "set" ? " (zestawem)" : ""
+      n.via === "start" ? " (pominięty testem poziomu)" : n.via === "skip" ? " (pominięty przez Ciebie)" : n.via === "quiz" ? " (quizem)" : n.via === "umiem" ? " (całe „Umiem”)" : n.via === "set" ? " (zestawem)" : n.via === "self" ? " (samooceną)" : ""
     ]));
 
     const rec = opts.force ? null : recommendFirst(tr, n);
@@ -423,12 +426,9 @@ window.ELM = window.ELM || {};
   // WIDOK
   // =====================================================================
 
-  function parseRoute(hash) {
-    const m = /^#\/szlak(?:\/([a-z0-9-]+))?\/?$/.exec(String(hash || ""));
-    return m ? { kind: "trail", open: m[1] || null } : null;
-  }
+  const parseRoute = ELM.trasy.szlak; // js/trasy.js
 
-  function refreshView() { if (ELM.state.view === "szlak") render({ kind: "trail", open: null }, { keepScroll: true }); }
+  function refreshView() { if (ELM.state.view === "szlak" && ELM.state.toolRoute.kind === "trail") render({ kind: "trail", open: null }, { keepScroll: true }); }
 
   /** Znak szlaku: biały, środkowy pas w kolorze krainy (zaliczony) albo szary, biały. Powtórka: namiot. */
   function mark(st, isReview) {
@@ -767,6 +767,18 @@ window.ELM = window.ELM || {};
     return el("a", { class: "btn btn-link btn-small sz-level-link", href: HASH }, ELM.ui.withIcon("route", "Zobacz " + ACC[level] + " na szlaku"));
   }
 
+  /** Przystanek dla lekcji w krokach (js/lekcja.js): { node, next, trail } albo null. next: następny otwarty przystanek. */
+  function stopInfo(id) {
+    const tr = trail(), n = nodeById(tr, id);
+    return n && n.type === "lesson" ? { node: n, next: nextLesson(tr, n), trail: tr } : null;
+  }
+
+  /** Zadania quizu przystanku (Promise; [] bez quizu). */
+  function stopQuiz(n) {
+    if (!n.stop.quiz) return Promise.resolve([]);
+    return loadQuizzes(n.level).then(function () { const q = quizById(n.stop.quiz); return q ? quizItems(q) : []; });
+  }
+
   /** Kafel „Szlak” w Statystykach: zaliczone przystanki na poziom i średni wynik quizów. */
   function statsTile() {
     if (!ready()) return null;
@@ -791,7 +803,7 @@ window.ELM = window.ELM || {};
   }
 
   ELM.szlak = {
-    levelLink: levelLink, weekRow: weekRow, statsTile: statsTile, LOC: LOC, ACC: ACC,
+    stopInfo: stopInfo, stopQuiz: stopQuiz, levelLink: levelLink, weekRow: weekRow, statsTile: statsTile, LOC: LOC, ACC: ACC,
     HASH: HASH, parseRoute: parseRoute, render: render, loaded: loaded, ready: ready,
     current: current, trailNow: trailNow, levelInfo: levelInfo, startLevel: startLevelId, barFor: barFor, openSheet: openSheet, goStop: goStop, startQuiz: startQuiz, positionText: positionText
   };

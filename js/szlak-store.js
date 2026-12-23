@@ -4,7 +4,7 @@
  *
  *   Klucz per profil: elm.<profileId>.szlak
  *   { version: 1, start: { level, source: "test"|"manual"|"default", at } | null,
- *     stops: { <idPrzystanku>: { done, via: "quiz"|"umiem"|"skip"|"set", best?, at } },
+ *     stops: { <idPrzystanku>: { done, via: "quiz"|"umiem"|"skip"|"set"|"self", best?, at } },
  *     reviews: { <idPowtórki>: { best, of, at } } }
  *
  * Nowy klucz: istniejące klucze (elm_profiles_v1, elm_leveltest_v1, elm.<id>.fiszki…) bez zmian. Eksport / import / reset
@@ -75,7 +75,19 @@ window.ELM = window.ELM || {};
     const prev = d.stops[stopId];
     const prevBest = prev && prev.via === "quiz" && typeof prev.best === "number" ? prev.best : 0;
     const best = Math.max(score, prevBest);
+    if (prev && prev.via === "self" && prev.done && best < L().PASS_QUIZ) return prev; // quiz dodany później nie cofa samooceny
     d.stops[stopId] = { done: best >= L().PASS_QUIZ, via: "quiz", best: best, at: stamp() };
+    save();
+    return d.stops[stopId];
+  }
+
+  /** Samoocena „Wyszło mi” (przystanki bez quizu). Zaliczenia quizem nie zmienia. */
+  function recordSelf(stopId) {
+    if (!activeId()) return null;
+    const d = data();
+    const cur = d.stops[stopId];
+    if (cur && cur.via === "quiz" && cur.best >= L().PASS_QUIZ) return cur;
+    d.stops[stopId] = { done: true, via: "self", at: stamp() };
     save();
     return d.stops[stopId];
   }
@@ -85,6 +97,7 @@ window.ELM = window.ELM || {};
     const d = data();
     const cur = d.stops[stopId];
     if (cur && cur.via === "quiz" && cur.best >= L().PASS_QUIZ) return false; // zaliczony quizem zostaje zaliczony
+    if (cur && cur.via === "self" && cur.done) return false;
     d.stops[stopId] = { done: false, via: "skip", at: stamp() };
     return save();
   }
@@ -156,7 +169,7 @@ window.ELM = window.ELM || {};
 
   ELM.szlakStore = {
     keyOf: keyOf, load: load, data: data, save: save,
-    setStart: setStart, recordQuiz: recordQuiz, skipStop: skipStop, unskipStop: unskipStop, recordReview: recordReview,
+    setStart: setStart, recordQuiz: recordQuiz, recordSelf: recordSelf, skipStop: skipStop, unskipStop: unskipStop, recordReview: recordReview,
     exportData: exportData, parseImport: parseImport, applyImport: applyImport, removeProfile: removeProfile, clearAll: clearAll
   };
 })(window.ELM);

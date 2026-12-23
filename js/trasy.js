@@ -39,6 +39,7 @@ window.ELM = window.ELM || {};
     profil: ["js/fiszki-harmonogram.js", "js/fiszki-logic.js", "js/fiszki-store.js", "dane/fiszki/fiszki-indeks.js", "js/fiszki.js",
       "js/szlak-logic.js", "js/szlak-store.js", "szlak/szlak-dane.js", "js/szlak.js", "js/reviews.js", "js/powtorki.js", "js/day-logic.js", "js/day.js",
       "js/final-logic.js", "js/level-final.js"],
+    kroki: ["css/lekcja.css", "js/lekcja-logic.js", "js/lekcja.js"], // lekcja w krokach: #/szlak/<przystanek>
     dziennik: ["js/journal.js"],
     silnik: ["js/exercise-logic.js", "js/exercise-engine.js", "js/journal.js", "js/sesja.js"],
     centrum: ["js/exercise-hub.js"],
@@ -148,7 +149,9 @@ window.ELM = window.ELM || {};
 
     szlak: function (hash) {
       const m = /^#\/szlak(?:\/([a-z0-9-]+))?\/?$/.exec(hash || "");
-      return m ? { kind: "trail", open: m[1] || null } : null;
+      if (!m) return null;
+      // Przystanek (a1-03) to lekcja w krokach, powtórka odcinka (a1-u1-powtorka) otwiera się na Szlaku
+      return /^[abc][12]-\d+$/.test(m[1] || "") ? { kind: "lesson", id: m[1] } : { kind: "trail", open: m[1] || null };
     },
 
     pisanie: function (hash) {
@@ -248,7 +251,7 @@ window.ELM = window.ELM || {};
     lab: function () { return ["lab", "silnik", "profil", "notatki"]; },
     stats: function () { return ["profil", "silnik", "statystyki"]; },
     notes: function () { return ["notatki"]; },
-    szlak: function () { return ["profil"]; },
+    szlak: function (r) { return r.kind === "lesson" ? ["profil", "silnik", "kroki", "tresc-" + r.id.slice(0, 2)] : ["profil"]; },
     legal: function () { return ["prawne"]; },
     pisanie: function () { return ["pisanie", "profil", "talie", "tresc-c1-certyfikat"]; },
     zadanie: function () { return ["zadania", "silnik", "profil"]; },

@@ -180,7 +180,7 @@ async function main() {
   });
 
   console.log("\nSzlak (spec v7 13) i P2 punkt startu");
-  await test("Szlak: 6 krain, odcinki, 142 węzły w <ol>, bieżący przystanek wyróżniony; Enter na powtórce otwiera arkusz, Esc zamyka i oddaje fokus; Enter na przystanku otwiera temat", async function () {
+  await test("Szlak: 6 krain, odcinki, 142 węzły w <ol>, bieżący przystanek wyróżniony; Enter na powtórce otwiera arkusz, Esc zamyka i oddaje fokus; Enter na przystanku otwiera lekcję", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     ok(await s.page.locator(".sz-level").count() === 6, "krainy: " + await s.page.locator(".sz-level").count());
@@ -198,41 +198,84 @@ async function main() {
     await s.page.waitForTimeout(300);
     ok(await s.page.locator("dialog[open]").count() === 0, "Esc nie zamknął arkusza");
     ok(await s.page.evaluate(function (id) { const n = document.activeElement.closest(".sz-node"); return !!n && n.getAttribute("data-stop") === id; }, reviewId), "fokus nie wrócił na węzeł");
-    // Przystanek z lekcją: od razu strona tematu, bez arkusza
+    // Przystanek z lekcją: od razu lekcja w krokach, bez arkusza
     await s.page.focus(".sz-node.is-current button");
     await s.page.keyboard.press("Enter");
-    await s.page.waitForSelector(".sz-bar");
-    ok(!/^#\/szlak/.test(await s.page.evaluate(function () { return location.hash; })), "Enter nie przeniósł do tematu");
-    ok(await s.page.locator("dialog[open]").count() === 0, "otworzył się arkusz zamiast tematu");
+    await s.page.waitForSelector(".ex-card");
+    ok(await s.page.evaluate(function () { return location.hash; }) === "#/szlak/a1-01", "Enter nie otworzył lekcji");
+    ok(await s.page.locator("dialog[open]").count() === 0, "otworzył się arkusz zamiast lekcji");
     ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
     await s.ctx.close();
   });
-  await test("przystanek → strona tematu → „Sprawdź się (4 pytania)”: quiz ≥ 3/4 zalicza przystanek i proponuje „Umiem”, ale go nie zaznacza", async function () {
-    const s = await session(1280, 900, true);
-    await visit(s.page, "#/szlak", 1800);
-    await s.page.click(".sz-node.is-current button");
-    await s.page.waitForSelector(".sz-bar");
-    ok(!/^#\/szlak/.test(await s.page.evaluate(function () { return location.hash; })), "przystanek nie otworzył strony tematu");
-    await s.page.click(".sz-bar button:has-text('Sprawdź się (4 pytania)')");
-    for (let i = 0; i < 4; i++) {
-      await s.page.waitForSelector(".ex-card .ex-option");
-      const idx = await s.page.evaluate(function () {
+  await test("lekcja w krokach: błąd wraca na końcu, liczy się pierwsza próba, jeden wpis w dzienniku; odświeżenie wraca do kroku; „Umiem” tylko proponowane", async function () {
+    const s = await session(375, 667, true);
+    await visit(s.page, "#/dzis", 1200);
+    await visit(s.page, "#/szlak/a1-01", 1200);
+    const steps = [];
+    let reloaded = false;
+    for (let i = 0; i < 25; i++) {
+      await s.page.waitForSelector(".lk-card, .ex-card");
+      const tall = await s.page.evaluate(function () { return document.documentElement.scrollHeight - innerHeight; });
+      ok(tall <= 0, "krok " + (i + 1) + " nie mieści się na 375 × 667: +" + tall);
+      if (await s.page.locator(".lk-card.is-result").count()) break;
+      if (await s.page.locator(".lk-card").count()) {
+        const title = await s.page.locator(".lk-title").innerText();
+        ok(await s.page.evaluate(function () { return document.activeElement.className === "lk-title"; }), "fokus poza nagłówkiem karty: " + title);
+        if (!reloaded) {
+          reloaded = true;
+          await s.page.reload();
+          await s.page.waitForSelector(".lk-title");
+          ok(await s.page.locator(".lk-title").innerText() === title, "odświeżenie zgubiło krok");
+          await s.page.evaluate(function () { window.rewards = []; ELM.lekcja.nagroda = function (box, info) { window.rewards.push(info); }; });
+        }
+        steps.push("karta");
+        await s.page.keyboard.press("Enter");
+        await s.page.waitForFunction(function (t) { const h = document.querySelector(".lk-title"); return !h || h.textContent !== t; }, title);
+        ok(await s.page.locator(".ex-card.is-wrong, .ex-status:has-text('Najpierw')").count() === 0, "Enter z karty przeszedł na pytanie");
+        continue;
+      }
+      const label = await s.page.locator(".ex-type").innerText();
+      const wrong = /· 1 z 4/.test(label);
+      steps.push(label);
+      const idx = await s.page.evaluate(function (wrong) {
         const it = ELM.exercises.currentItem();
-        const opts = [].slice.call(document.querySelectorAll(".ex-card .ex-option")).map(function (b) { return b.innerText.replace(/\s+/g, " ").trim().replace(/^\d /, ""); });
-        return opts.indexOf(it.options[it.correct].trim());
-      });
-      await s.page.locator(".ex-card .ex-option").nth(idx).click();
+        const right = [].slice.call(document.querySelectorAll(".ex-option-text")).findIndex(function (b) { return b.textContent.trim() === it.options[it.correct].trim(); });
+        return wrong ? (right + 1) % it.options.length : right;
+      }, wrong);
+      await s.page.locator(".ex-option").nth(idx).click();
       await s.page.click(".ex-check");
       await s.page.click(".ex-next");
-      await s.page.waitForTimeout(200);
+      await s.page.waitForFunction(function () { return !document.querySelector(".ex-next"); });
     }
-    await s.page.waitForSelector(".sz-result");
-    ok(/Przystanek zaliczony/.test(await viewText(s.page)), "brak zaliczenia");
+    ok(steps[0] === "Zgadnij" && steps[steps.length - 1] === "Poprawka", "kroki: " + steps.join(", "));
+    ok(/Przystanek zaliczony/.test(await viewText(s.page)) && /3 z 4 za pierwszym razem/.test(await viewText(s.page)), "zły wynik");
+    const slot = await s.page.evaluate(function () { return window.rewards; });
+    ok(slot.length === 1 && slot[0].stop === "a1-01" && slot[0].firstTime === true && slot[0].score === 3, "miejsce na nagrodę: " + JSON.stringify(slot));
     ok(await s.page.locator("button:has-text('Zaznacz „Umiem”')").count() === 1, "brak propozycji „Umiem”");
-    const progress = await s.page.evaluate(function () { return Object.keys(JSON.parse(localStorage.getItem("elm_profiles_v1")).profiles[0].progress).length; });
-    ok(progress === 0, "„Umiem” zaznaczone automatycznie");
-    const st = await s.page.evaluate(function () { return JSON.parse(localStorage.getItem("elm.p_e2e.szlak")); });
-    ok(st.version === 1 && st.stops["a1-01"] && st.stops["a1-01"].best === 4, "zapis w elm.<id>.szlak");
+    const data = await s.page.evaluate(function () {
+      return { progress: Object.keys(JSON.parse(localStorage.getItem("elm_profiles_v1")).profiles[0].progress).length, st: JSON.parse(localStorage.getItem("elm.p_e2e.szlak")).stops["a1-01"], journal: JSON.parse(localStorage.getItem("elm_journal_v1")).profiles.p_e2e.entries.length };
+    });
+    ok(data.progress === 0, "„Umiem” zaznaczone automatycznie");
+    ok(data.st.done && data.st.via === "quiz" && data.st.best === 3, "zapis w elm.<id>.szlak: " + JSON.stringify(data.st));
+    ok(data.journal === 1, "wpisy w dzienniku: " + data.journal);
+    ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
+    await s.ctx.close();
+  });
+  await test("lekcja bez quizu (C1): samoocena „Wyszło mi” zalicza z via „self”; quizy A2 działają po wcześniejszym A1", async function () {
+    const s = await session(1280, 900, true);
+    await visit(s.page, "#/szlak/a1-01", 1200);
+    await s.page.waitForSelector(".ex-card");
+    await visit(s.page, "#/szlak/a2-03", 1200);
+    await s.page.waitForSelector(".ex-card");
+    await visit(s.page, "#/szlak/c1-04", 1200);
+    for (let i = 0; i < 8 && !(await s.page.locator(".lk-card.is-self").count()); i++) { await s.page.click(".lk-dock .btn-primary"); await s.page.waitForTimeout(100); }
+    await s.page.click(".lk-dock .btn-primary");
+    ok(await s.page.locator(".lk-answers").isVisible(), "brak odpowiedzi");
+    await s.page.click("button:has-text('Wyszło mi')");
+    await s.page.waitForSelector(".lk-card.is-result");
+    const st = await s.page.evaluate(function () { return JSON.parse(localStorage.getItem("elm.p_e2e.szlak")).stops["c1-04"]; });
+    ok(st.done && st.via === "self", JSON.stringify(st));
+    ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
     await s.ctx.close();
   });
   await test("P2: po teście poziomu C1 Dziś i Szlak wskazują pierwszy przystanek C1, wcześniejsze krainy są „pominięte”", async function () {
@@ -250,13 +293,21 @@ async function main() {
     ok(await s.page.locator("details.sz-level.is-skipped").count() === 4, "krainy pominięte testem");
     await s.ctx.close();
   });
-  await test("klik w przystanek otwiera stronę tematu; pominięcie (pasek tematu) nie zalicza i nie jest bieżące", async function () {
+  await test("klik w przystanek otwiera lekcję, „Cała lekcja” stronę tematu, a jej pasek wraca do lekcji; pominięcie (pasek tematu) nie zalicza i nie jest bieżące", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     await s.page.click(".sz-node.is-current button");
     await s.page.waitForTimeout(1200);
-    ok(!/^#\/szlak/.test(await s.page.evaluate(function () { return location.hash; })), "klik nie przeniósł do tematu");
-    ok(await s.page.locator("dialog[open]").count() === 0, "otworzył się arkusz zamiast tematu");
+    ok(await s.page.evaluate(function () { return location.hash; }) === "#/szlak/a1-01", "klik nie otworzył lekcji");
+    await s.page.locator(".ex-option").first().click();
+    await s.page.click(".ex-check");
+    await s.page.click(".ex-next");
+    await s.page.click("a:has-text('Cała lekcja')");
+    await s.page.waitForSelector(".sz-bar");
+    await s.page.click(".sz-bar :is(a, button):has-text('Lekcja w krokach')");
+    await s.page.waitForSelector(".lk-card");
+    await s.page.click("a:has-text('Cała lekcja')");
+    await s.page.waitForSelector(".sz-bar");
     await s.page.click(".sz-bar button:has-text('Pomiń ten przystanek')");
     await s.page.waitForTimeout(800);
     await visit(s.page, "#/szlak", 1500);
