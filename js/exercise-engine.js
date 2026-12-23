@@ -1220,6 +1220,7 @@ window.ELM = window.ELM || {};
   function renderItem(view) {
     const p = run.items[run.i];
     const done = !!p.res;
+    view.appendChild(el("h1", { class: "visually-hidden", text: run.title })); // w sesji nagłówek z paskiem jest schowany
     view.appendChild(el("header", { class: "tool-head ex-head" }, [
       el("p", { class: "tool-eyebrow" }, el("a", { href: backLink().href }, run.title)),
       run.hooks && run.hooks.progress ? run.hooks.progress() : progressDots() // powtórki (js/fiszki.js): jeden pasek postępu całej sesji

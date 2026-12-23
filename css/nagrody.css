@@ -34,6 +34,10 @@
 .ng-sum strong { font-size: var(--fs-md-plus); }
 .ng-sum a { color: var(--lvl-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
+/* Plan na dziś odhaczony tą nagrodą */
+.ng-plan { margin: 0 auto var(--space-5); text-align: center; font-size: var(--fs-sm); color: var(--ink-muted); }
+.ng-plan a { color: var(--lvl-text, var(--accent)); font-weight: 600; }
+
 /* Szczegóły quizu pod nagrodą */
 .ng-details { max-width: 560px; margin: 0 auto; }
 .ng-details > :last-child { margin-bottom: 0; }

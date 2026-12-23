@@ -190,7 +190,8 @@ W zakładce C1 `js/app.js` ustawia `data-section="certyfikat"` na `<html>` (poza
 | Pasek postępu | `.progress` > `.progress-fill` (funkcja `progressBar` w `js/render.js`) | Wypełnianie przez `transform: scaleX` (`--dur-slow`). Kolor `--lvl` albo `--brand-gradient` (`.is-brand`). Tor `--lvl-soft`. |
 | Pierścień postępu | `ELM.ui.progressRing(percent, opts)` (`js/ui.js`) | SVG, łuk przez `stroke-dashoffset`, kolor poziomu, liczba w środku (`tabular-nums`). Rola `progressbar` z `aria-valuenow`. |
 | Ikona | `ELM.icon(name, opts)` (`js/ui.js`), w HTML `<span data-icon="nazwa">` | Lucide, obrys 1.75 px, `currentColor`, domyślnie `aria-hidden`. Rysowana przez `createElementNS` (bez innerHTML). |
-| Logo | `ELM.logo()` (w HTML `[data-logo]`), `assets/favicon.svg`, `assets/favicon-180.png` | Znak: kompas w okręgu ze szlakiem kropek, jednolity w `--ink`. Napis w kroju display. |
+| Logo | `ELM.logo()` (w HTML `[data-logo]`) | W aplikacji: kompas w okręgu ze szlakiem kropek, jednolity w `--ink`. Napis w kroju display. |
+| Ikona aplikacji | `assets/favicon.svg` → `node tools/zbuduj-ikony-pwa.js` | Znak szlaku (1.1): biały, zielony, biały na `--lvl-a1-edge`. Z jednego SVG powstają 180, 192, 512, maskable i obrazek podglądu linku. |
 | Focus | `:focus-visible` | Obrys 2 px `--focus-color`, odstęp 2 px, na każdym tle. |
 
 ### 3.1 Lewy panel (etap 2)
@@ -264,7 +265,7 @@ Pliki: `js/nagrody.js` z `css/nagrody.css` (ekrany nagród na końcu lekcji w kr
 - Obok „Dalej” zawsze stoi „Na dziś wystarczy”. Dotknięcie albo klawisz przeskakuje animację, przy `prefers-reduced-motion` od razu jest stan końcowy.
 
 - **Zaliczenie przystanku:** środkowy pas znaku zamalowuje się od lewej do prawej (`sz-paint`, tylko CSS). Przy `prefers-reduced-motion` od razu jest pełny.
-- **Kamienie milowe:** pierwsze „Umiem”; poziom 100%; seria 3 / 7 / 14 / 30 dni; pierwsza sesja powtórek; ukończony test poziomu. Każdy pokazujemy raz na profil (`elm_celebrated_v1`), a profil z wcześniejszym postępem dostaje osiągnięte bez pokazywania. Progi 10 / 25 / 50 / 100 „Umiem” i poziom 25 / 50 / 75% tylko się zapisują, bez karty.
+- **Kamienie milowe:** pierwsze „Umiem”; poziom 100%; seria 3 / 7 / 14 / 30 dni; pierwsza sesja powtórek. Każdy pokazujemy raz na profil (`elm_celebrated_v1`), a profil z wcześniejszym postępem dostaje osiągnięte bez pokazywania. Progi 10 / 25 / 50 / 100 „Umiem”, poziom 25 / 50 / 75% i ukończony test poziomu tylko się zapisują, bez karty. Na ekranie nagrody postęp planu dnia to wiersz pod przyciskami (`.ng-plan`), a nie dymek.
 - **Forma:** karta na dole ekranu z ikoną, tytułem i jednym zdaniem. Znika po 2,8 s, czeka pod kursorem, zamyka się kliknięciem lub Esc. `role="status"`, kolejka po jednej.
 - **Bez konfetti, poświat i cząsteczek.** Nagrodą jest pokolorowany szlak. Stempel odcinka i krainy trafia do paszportu (3.22), zapisany przed animacją.
 - **Teksty:** krótkie i konkretne („Tydzień z rzędu”, „A1 ukończony. Następny przystanek: A2.”).

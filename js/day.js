@@ -79,11 +79,17 @@ window.ELM = window.ELM || {};
     if (ELM.lekcja && ELM.lekcja.running()) return; // w trakcie lekcji bez komunikatów: odhaczenie pokaże ekran wyniku
     const r = status();
     if (!r || !r.fresh.length) return;
+    // Na ekranie nagrody zamiast dymka (zasłaniałby znak albo stempel) jest wiersz pod przyciskami
+    const reward = document.querySelector("#view .ng");
+    const say = function (o) {
+      if (!reward) { ELM.ui.toast(o); return; }
+      reward.after(el("p", { class: "ng-plan", role: "status" }, [o.text + " ", el("a", { href: "#/dzis" }, "Zobacz plan")]));
+    };
     const link = location.hash === "#/dzis" ? null : { label: "Zobacz plan", onClick: function () { location.hash = "#/dzis"; } };
-    if (r.finished) { ELM.ui.toast({ icon: "check", text: "Na dziś wystarczy. Cały plan zrobiony.", action: link, duration: 8000 }); return; }
+    if (r.finished) { say({ icon: "check", text: "Na dziś wystarczy. Cały plan zrobiony.", action: link, duration: 8000 }); return; }
     const left = {};
     r.state.tasks.forEach(function (t) { left[t.kind] = t.left; });
-    ELM.ui.toast({ icon: "check", text: r.fresh.map(function (k) { return TICKED[k]; }).join(" ") + " Zostało: " + DL().describe(left) + ".", action: link });
+    say({ icon: "check", text: r.fresh.map(function (k) { return TICKED[k]; }).join(" ") + " Zostało: " + DL().describe(left) + ".", action: link });
   }
 
   // =====================================================================

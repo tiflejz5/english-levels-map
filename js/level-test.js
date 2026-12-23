@@ -113,7 +113,7 @@ window.ELM = window.ELM || {};
   }
 
   function focusLater(selector) {
-    setTimeout(function () { const b = document.querySelector(selector); if (b) b.focus(); }, 0);
+    setTimeout(function () { const b = document.querySelector(selector); if (b) b.focus({ preventScroll: selector.indexOf(".lt-result") === 0 }); }, 0); // wynik czyta się od góry
   }
 
   // =====================================================================
@@ -227,9 +227,9 @@ window.ELM = window.ELM || {};
   }
 
   function renderResult(view) {
-    view.appendChild(header());
     const saved = run.saved;
     if (!saved) { run = null; return renderIntro(view); }
+    view.appendChild(el("header", { class: "tool-head" }, el("h1", { class: "tool-title", text: "Wynik testu poziomu" })));
     const level = saved.level;
     const levelData = ELM.state.content.levels.find(function (l) { return l.id === level; });
     const desc = levelData && levelData.description ? levelData.description.split("\n")[0] : "";

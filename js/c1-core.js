@@ -365,6 +365,7 @@ window.ELM = window.ELM || {};
       ])
     ]));
     const article = el("article", { class: "md c1-page" }, ELM.markdown.render(doc.blocks, { hiddenSections: HIDDEN_SECTIONS }));
+    if (id === "przeglad") article.querySelectorAll("h1").forEach(function (h) { h.setAttribute("aria-level", "2"); }); // tytułem strony jest okładka egzaminu
     if (id === "przeglad") insertAfterIntro(article, el("div", { class: "exam-overview-top" }, [ELM.examDate.cardFor(examEntry())]));
     wireTasks(article, id);
     if (ELM.callouts) ELM.callouts.apply(article);

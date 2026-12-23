@@ -142,7 +142,7 @@ async function main() {
     await s.page.route("**/dane/lab-dane.js*", async function (route) { await new Promise(function (r) { setTimeout(r, 3000); }); route.continue(); });
     await visit(s.page, "#/dzis");
     await s.page.evaluate(function () { document.querySelector('#tools-nav a[href="#/laboratorium-czasow"]').click(); });
-    await s.page.waitForTimeout(500);
+    await s.page.waitForSelector(".lab-tile.is-skeleton", { timeout: 2500 }).catch(function () {}); // dane przychodzą po 3 s
     ok(await s.page.locator(".lab-tile.is-skeleton").count() >= 12, "brak szkieletu kafelków");
     await s.page.waitForSelector(".lab-tile:not(.is-skeleton)", { timeout: 12000 });
     ok(await s.page.locator(".is-skeleton").count() === 0, "szkielet zostaje po wczytaniu");

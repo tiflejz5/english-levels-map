@@ -208,6 +208,7 @@ window.ELM = window.ELM || {};
       ])
     ]));
     const article = el("article", { class: "md c1-page exam-page" }, ELM.markdown.render(doc.blocks, { hiddenSections: HIDDEN_SECTIONS }));
+    if (id === "przeglad") article.querySelectorAll("h1").forEach(function (h) { h.setAttribute("aria-level", "2"); }); // tytułem strony jest okładka egzaminu
     wikiExam = null; // kontekst linków [[id]] tylko na czas rysowania strony egzaminu
     if (id === "przeglad") {
       // Nota o aktualności (stan na październik 2026 + link do CKE) — chyba że treść strony już ją ma

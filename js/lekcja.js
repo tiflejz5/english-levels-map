@@ -45,7 +45,8 @@ window.ELM = window.ELM || {};
   }
   window.addEventListener("hashchange", leave);
 
-  function running() { return !!cur && location.hash === cur.hash && !L().isDone(cur.state); }
+  /** Lekcja trwa do ekranu wyniku: po ostatnim „Sprawdź” stan jest już skończony, ale pytanie z wyjaśnieniem nadal widać. */
+  function running() { return !!cur && location.hash === cur.hash && !(L().isDone(cur.state) && document.querySelector("#view .lk-card.is-result")); }
 
   // =====================================================================
   // PRZYGOTOWANIE

@@ -32,8 +32,8 @@ window.ELM = window.ELM || {};
   const LEVEL_STEPS = [25, 50, 75, 100];
   const STREAKS = [3, 7, 14, 30];
 
-  // Od v11 te progi nagradza ekran nagrody (js/nagrody.js): zapisujemy je dalej, ale bez karty
-  const QUIET = /^(?:total-\d+|lvl-..-(?:25|50|75))$/;
+  // Od v11 te progi nagradza ekran nagrody (js/nagrody.js), a test poziomu ma własny ekran wyniku: zapis bez karty
+  const QUIET = /^(?:level-test|total-\d+|lvl-..-(?:25|50|75))$/;
 
   const queue = [];
   let showing = null;

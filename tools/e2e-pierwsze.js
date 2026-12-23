@@ -267,7 +267,7 @@ async function main() {
       if (await page.locator(".lk-card").count()) { await page.click(".lk-dock .btn-primary"); await page.waitForTimeout(80); } else await solve(page, 1);
     }
     await page.waitForSelector(".lk-card.is-result");
-    await page.waitForSelector(".toast:has-text('Przystanek odhaczony')");
+    await page.waitForSelector(".ng-plan:has-text('Przystanek odhaczony')");
     await page.goto(server.url + "#/dzis");
     await page.waitForSelector(".day-task.is-done");
     ok(await page.locator(".day-task.is-done").count() === 1, await text(page, ".day-card"));

@@ -57,8 +57,11 @@ window.ELM = window.ELM || {};
     ]);
   }
 
+  /** Kapsułę pisze się na starcie krainy, więc w dalszych krainach jeszcze o niej nie ma mowy. */
   function capsuleLine(level) {
-    const text = { none: "Napisz kapsułę czasu", closed: "Kapsuła czasu czeka na koniec krainy", ready: "Otwórz kapsułę czasu", open: "Kapsuła czasu" }[M().stanKapsuly(level)];
+    const cur = ELM.szlak.current(), state = M().stanKapsuly(level);
+    if (state === "none" && (!cur || cur.level !== level)) return null;
+    const text = { none: "Napisz 3 zdania do kapsuły czasu", closed: "Kapsuła czasu czeka na koniec krainy", ready: "Otwórz kapsułę czasu", open: "Kapsuła czasu" }[state];
     return text ? el("p", { class: "ps-line" }, el("a", { href: capsuleHref(level) }, text)) : null;
   }
 

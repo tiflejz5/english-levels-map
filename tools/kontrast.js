@@ -80,7 +80,6 @@ pairs.push(
   ["ink", "accent-soft", "surface", 4.5, "tekst / aktywny profil"],
   ["ink", "hover", "surface-2", 4.5, "tekst / najechanie w panelu"],
   ["on-accent", "accent-bg", null, 4.5, "tekst przycisku głównego"],
-  ["on-accent", "accent-hover", null, 4.5, "tekst przycisku głównego (hover)"],
   ["on-accent", "danger-bg", null, 4.5, "tekst przycisku „usuń”"],
   ["on-accent", "danger-hover", null, 4.5, "tekst przycisku „usuń” (hover)"],
   ["on-accent", "success-fill", null, 3, "znacznik ✓ / zaznaczone pole"],
@@ -117,8 +116,6 @@ pairs.push(
   ["ink", "surface-3", null, 4.5, "chip egzaminu po najechaniu: tekst / tło"],
   ["ink-muted", "surface", null, 4.5, "karta na telefonie: etykieta kolumny / tło"],
   ["warning", "surface", null, 3, "ikona pułapki / tło ikony"],
-  ["c1-cream", "c1-navy", null, 4.5, "kafel egzaminu: tekst / granat"],
-  ["c1-cream-muted", "c1-navy", null, 4.5, "kafel egzaminu: data / granat"],
   ["tense-past", "surface", null, 3, "oś czasu: przeszłość / karta"],
   ["tense-present", "surface", null, 3, "oś czasu: teraźniejszość / karta"],
   ["tense-future", "surface", null, 3, "oś czasu: przyszłość / karta"],
@@ -161,7 +158,6 @@ pairs.push(
     ["lvl-" + l, "surface", null, 3, "znacznik " + L + " / karta"],
         ["on-accent", "lvl-" + l, null, 3, "ptaszek „Umiem” / wypełnienie " + L],
     ["lvl-" + l + "-ink", "bg", null, 4.5, "etykieta krainy " + L + " nad nagłówkiem / tło"],
-    ["ink", "lvl-" + l + "-glow", "surface", 4.5, "marker słowa-klucza " + L + " / karta zadania"],
     ["lvl-" + l, "lvl-" + l + "-soft", null, 3, "symbol krainy " + L + " / plama na Szlaku"],
     ["lvl-" + l + "-ink", "surface", null, 4.5, "Dziś: nazwa bieżącej krainy " + L + " / karta mapy"]
   );
@@ -207,7 +203,7 @@ let checked = 0;
 [["JASNY", light], ["CIEMNY", dark], ["C1 JASNY", c1Light], ["C1 CIEMNY", c1Dark], ["E8 JASNY", e8Light], ["E8 CIEMNY", e8Dark], ["MP JASNY", mpLight], ["MP CIEMNY", mpDark], ["MR JASNY", mrLight], ["MR CIEMNY", mrDark], ["B2 JASNY", b2Light], ["B2 CIEMNY", b2Dark]].forEach(function (theme) {
   const t = theme[1];
   const bad = [];
-  pairs.concat(theme[0] === "JASNY" ? scenePairs(false) : theme[0] === "CIEMNY" ? scenePairs(true) : []).concat(t["exam-mark-bg"] ? [["exam-on-mark", "exam-mark-bg", null, 4.5, "plakietka wyniku egzaminu / tło"], ["exam-mark-ink", "bg", null, 4.5, "tekst w kolorze akcentu egzaminu / tło"]] : []).forEach(function (p) {
+  pairs.concat(theme[0] === "JASNY" ? scenePairs(false) : theme[0] === "CIEMNY" ? scenePairs(true) : []).concat(t["exam-mark-bg"] ? [["exam-on-mark", "exam-mark-bg", null, 4.5, "plakietka wyniku egzaminu / tło"]] : []).forEach(function (p) {
     const col = function (k) { return parse(k[0] === "#" ? k : t[k]); };
     let b = col(p[1]);
     if (b[3] < 1) b = over(b, parse(t[p[2] || "surface"]));

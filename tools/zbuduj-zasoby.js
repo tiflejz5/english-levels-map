@@ -60,8 +60,8 @@ const ICONS = [
   "flag", "info", "triangle-alert", "user-round", "external-link",
   "pin", "pin-off", "panel-left-open", "panel-left-close",
   "flame", "calendar-days", "map-pin", "list-checks", "sparkles", "notebook-text", "eye",
-  "flask-conical", "dumbbell", "volume-2", "shuffle", "arrow-left-right", "split", "layout-grid", "route",
-  "chart-column", "notebook", "clock", "corner-down-left", "file-text", "graduation-cap", "undo-2", "layers", "star", "tent", "footprints", "stamp", "volume-x"
+  "flask-conical", "dumbbell", "volume-2", "shuffle", "arrow-left-right", "layout-grid", "route",
+  "chart-column", "notebook", "clock", "file-text", "graduation-cap", "undo-2", "layers", "star", "tent", "footprints", "stamp", "volume-x"
 ];
 
 function need(file) {
