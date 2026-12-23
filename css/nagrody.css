@@ -60,10 +60,20 @@ html:has(.ng-land[open]) { overflow: hidden; }
   .ng-scene { height: 180px; margin-bottom: 44px; }
   .ng-stamp { bottom: -28px; width: 152px; height: 152px; margin-left: -76px; }
   .ng-stamp > .kraina-stempel { width: 132px; }
-  /* „Dalej” zawsze widać: przycisk trzyma się dołu ekranu, dopóki nie dojedzie na swoje miejsce */
-  .ng-unit .ng-actions { display: contents; }
-  .ng-unit .ng-next.btn { position: sticky; bottom: calc(var(--bottom-ui, 0px) + 13px); z-index: 1; margin: var(--space-5) 0 var(--space-4); box-shadow: 0 5px 0 var(--btn-edge), 0 20px 0 var(--lvl-tint); }
+  /* „Dalej” i „Na dziś wystarczy” zawsze widać: trzymają się dołu ekranu, dopóki nie dojadą na swoje miejsce */
+  .ng-unit .ng-actions { position: sticky; bottom: var(--bottom-ui, 0px); z-index: 1; gap: var(--space-2); max-width: none; margin-top: var(--space-3); padding: var(--space-2) 0; background: var(--lvl-tint); }
   .ng-land-body { padding-top: var(--space-5); }
+}
+
+/* Niski telefon (375 × 667): scena, podsumowanie i oba przyciski na jednym ekranie */
+@media (max-width: 767px) and (max-height: 780px) {
+  .ng-scene { height: 116px; margin-bottom: 30px; }
+  .ng-stamp { bottom: -22px; width: 112px; height: 112px; margin-left: -56px; }
+  .ng-stamp > .kraina-stempel { width: 98px; }
+  .ng-unit .ng-title { font-size: var(--fs-xl); }
+  .ng-unit .ng-known { margin-top: var(--space-2); font-size: var(--fs-md); }
+  .ng-unit .ng-sum { margin-top: var(--space-3); }
+  .ng-unit .ng-sum li { padding: 6px 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

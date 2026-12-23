@@ -221,7 +221,7 @@ async function main() {
   const sizes = [["375", { width: 375, height: 667 }], ["1280", { width: 1280, height: 860 }]];
   const shots = [];
   sizes.forEach(function (s) { [false, true].forEach(function (dark) { [["przystanek", UNIT.slice(0, 2), "a1-03"], ["odcinek", UNIT.slice(0, -1), UNIT[UNIT.length - 1].id], ["kraina", LAND.slice(0, -1), LAND[LAND.length - 1].id]].forEach(function (c) { shots.push([s, dark, c], [s, dark, c, lesson]); }); }); });
-  await test("bez przewijania w bok; „Dalej” widać na pierwszym ekranie (375 i 1280 px, oba motywy)", async function () {
+  await test("bez przewijania w bok; na pierwszym ekranie widać „Dalej”, a przy odcinku też „Na dziś wystarczy” i całe podsumowanie (375 i 1280 px, oba motywy)", async function () {
     const bad = [];
     await Promise.all([0, 1, 2, 3].map(async function () {
       for (let x = shots.shift(); x; x = shots.shift()) {
@@ -232,9 +232,11 @@ async function main() {
         const m = await page.evaluate(function () {
           const r = (document.querySelector(".ng-land .ng-next") || document.querySelector(".ng-next")).getBoundingClientRect(), tab = document.getElementById("tabbar");
           const floor = document.querySelector(".ng-land") || !tab.offsetHeight ? innerHeight : tab.getBoundingClientRect().top;
-          return { side: document.documentElement.scrollWidth - innerWidth, bottom: Math.round(r.bottom), floor: Math.round(floor) };
+          const sum = document.querySelector(".ng-land") ? null : document.querySelector(".ng-sum"), quit = document.querySelector(".ng-unit .ng-actions .btn-link");
+          return { side: document.documentElement.scrollWidth - innerWidth, bottom: Math.round(sum && innerWidth < 768 ? quit.getBoundingClientRect().bottom : r.bottom), floor: Math.round(floor),
+            covered: sum ? Math.round(sum.getBoundingClientRect().bottom - r.top) : 0 };
         });
-        if (m.side > 0 || m.bottom > m.floor) bad.push(name + " " + JSON.stringify(m));
+        if (m.side > 0 || m.bottom > m.floor || m.covered > 0) bad.push(name + " " + JSON.stringify(m));
         if (dir) await page.screenshot({ path: path.join(dir, name + ".png") });
         await end(page);
       }
