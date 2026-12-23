@@ -1,0 +1,89 @@
+/* © 2026 Adam Bogacz. Wszelkie prawa zastrzeżone. */
+/* nagrody.css — ekrany nagród (js/nagrody.js): przystanek do 1,2 s, odcinek do 1,8 s, kraina do 3 s.
+   Stan końcowy to zwykłe style; ruch dodaje tylko .is-fresh:not(.is-ready). Tokeny z css/style.css. */
+
+.ex-result.ng { max-width: 560px; margin: 0 auto var(--space-6); padding: var(--space-6) 0 0; text-align: center; }
+.ng .kraina-stempel { color: var(--lvl-btn); }
+.ng-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 750; line-height: 1.08; text-wrap: balance; }
+.ng-name { margin: var(--space-2) 0 0; color: var(--ink-muted); }
+.ng-known { margin: var(--space-3) auto 0; max-width: 36ch; font-size: var(--fs-md-plus); text-wrap: balance; }
+.ng-score { margin: var(--space-3) 0 0; }
+.ng-score strong, .ng-sum strong { font-family: var(--font-display); font-weight: 700; color: var(--lvl-text); }
+.ng-score strong { font-size: var(--fs-lg); }
+
+.ng-actions { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-3); margin: var(--space-5) auto 0; max-width: 400px; }
+.ng-next.btn { display: grid; justify-items: center; gap: 0; width: 100%; font-size: var(--fs-lg); line-height: 1.25; text-align: center; white-space: normal; }
+.ng-next small { font-family: var(--font); font-size: var(--fs-sm); font-weight: 400; }
+
+/* Przystanek: znak szlaku, którego środkowy pas się zamalowuje */
+.ng-mark { position: relative; display: grid; place-items: center; width: 112px; height: 112px; margin: 0 auto var(--space-6); border-radius: 24px; overflow: hidden; background: linear-gradient(var(--mark-white) 30%, var(--mark-gray) 30% 70%, var(--mark-white) 70%); box-shadow: 0 7px 0 var(--lvl-edge), 0 0 0 4px var(--lvl-edge); color: #fff; }
+.ng-paint { position: absolute; inset: 30% 0; background: var(--lvl-btn); transform-origin: left center; }
+.ng-mark > svg { position: relative; stroke-width: 3.2; }
+
+/* Odcinek: scena i stempel na jej dolnej krawędzi */
+.ex-result.ng-unit { padding-top: 0; }
+.ng-scene { position: relative; height: 260px; margin-bottom: 58px; border-radius: var(--radius); }
+.ng-scene > .kraina-scena { border-radius: inherit; }
+.ng-stamp { position: absolute; left: 50%; bottom: -34px; display: grid; place-items: center; width: 184px; height: 184px; margin-left: -92px; border-radius: 50%; background: #fffdf3; transform: rotate(-8deg); }
+.ng-stamp > .kraina-stempel { width: 160px; }
+:root[data-theme="dark"] .ng-stamp { background: var(--surface); }
+:root[data-theme="dark"] .ng-stamp > .kraina-stempel { color: var(--lvl-text); }
+.ng-sum { list-style: none; margin: var(--space-5) auto 0; padding: 0 var(--space-4); max-width: 400px; border-radius: var(--radius); background: var(--surface); text-align: left; }
+.ng-sum li { display: grid; grid-template-columns: 6.5em 1fr; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; }
+.ng-sum li + li { border-top: 2px solid var(--lvl-tint); }
+.ng-sum strong { font-size: var(--fs-md-plus); }
+.ng-sum a { color: var(--lvl-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Szczegóły quizu pod nagrodą */
+.ng-details { max-width: 560px; margin: 0 auto; }
+.ng-details > :last-child { margin-bottom: 0; }
+
+/* Kraina: cały ekran */
+.ng-land { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--lvl-tint); color: var(--ink); text-align: center; overflow-y: auto; }
+.ng-land::backdrop { background: var(--bg); }
+.ng-land[open] { display: flex; flex-direction: column; }
+html:has(.ng-land[open]) { overflow: hidden; }
+.ng-land-scene { position: relative; flex: 1 0 34vh; min-height: 200px; overflow: hidden; }
+.ng-land-now, .ng-land-next { position: absolute; inset: 0; }
+.ng-land.has-next .ng-land-now { opacity: 0; }
+.ng-land-body { flex: none; width: 100%; max-width: 560px; margin: 0 auto; padding: var(--space-6) var(--space-4) max(var(--space-5), env(safe-area-inset-bottom)); }
+.ng-land .ng-title { font-size: var(--fs-3xl); }
+.ng-land a:not(.btn) { color: var(--lvl-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ng-card-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-5); }
+.ng-check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.ng-check input { width: 20px; height: 20px; accent-color: var(--lvl-btn); }
+.ng-note { min-height: 1.5em; margin: var(--space-2) 0 0; font-size: var(--fs-sm); }
+
+@media (max-width: 767px) {
+  .ex-result.ng { padding-top: var(--space-5); }
+  .ex-result.ng-unit { padding-top: 0; }
+  .ng-scene { height: 180px; margin-bottom: 44px; }
+  .ng-stamp { bottom: -28px; width: 152px; height: 152px; margin-left: -76px; }
+  .ng-stamp > .kraina-stempel { width: 132px; }
+  /* „Dalej” zawsze widać: przycisk trzyma się dołu ekranu, dopóki nie dojedzie na swoje miejsce */
+  .ng-unit .ng-actions { display: contents; }
+  .ng-unit .ng-next.btn { position: sticky; bottom: calc(var(--bottom-ui, 0px) + 13px); z-index: 1; margin: var(--space-5) 0 var(--space-4); box-shadow: 0 5px 0 var(--btn-edge), 0 20px 0 var(--lvl-tint); }
+  .ng-land-body { padding-top: var(--space-5); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Przystanek: 1,1 s */
+  .ng-stop.is-fresh:not(.is-ready) .ng-paint { animation: ng-paint 700ms 200ms cubic-bezier(0.6, 0, 0.3, 1) both; }
+  .ng-stop.is-fresh:not(.is-ready) .ng-mark > svg { animation: ng-fade 200ms 900ms both; }
+  /* Odcinek: 1,1 s */
+  .ng-unit.is-fresh:not(.is-ready) .ng-stamp { animation: ng-stamp 700ms 400ms both; }
+  /* Kraina: słońce 1,7 s, potem następna kraina, razem 2,9 s */
+  .ng-land.is-fresh:not(.is-ready) .ng-land-now { animation: ng-dusk 1200ms 1700ms ease-in-out both; }
+  .ng-land.has-next.is-fresh:not(.is-ready) .ng-land-now svg > circle:is([fill*="--sc-niebo2"], [fill*="--sc-swiatlo"]) { animation: ng-sunset 1600ms 300ms cubic-bezier(0.5, 0, 0.7, 1) both; }
+  .ng-land:not(.has-next) .ng-land-now { animation: none !important; }
+}
+@keyframes ng-paint { from { transform: scaleX(0); } }
+@keyframes ng-fade { from { opacity: 0; } }
+@keyframes ng-stamp {
+  0% { opacity: 0; transform: translateY(-90px) rotate(-34deg) scale(1.5); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  55% { opacity: 1; transform: rotate(-8deg) scale(0.94); animation-timing-function: ease-out; }
+  78% { transform: translateY(-7px) rotate(-6deg) scale(1.03); animation-timing-function: ease-in; }
+  100% { transform: rotate(-8deg); }
+}
+@keyframes ng-dusk { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ng-sunset { from { transform: none; } to { transform: translateY(300px); } }
