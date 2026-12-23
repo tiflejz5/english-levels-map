@@ -520,6 +520,17 @@ Wszystkie na istniejących tokenach (bez nowych kolorów), z parami sprawdzanymi
 - Wejście: strona zostaje u góry, jeśli widać bieżący przystanek; jeśli nie, przewija się do niego (`placeStart`). „Wróć do mojego przystanku” (`.sz-return`) pojawia się, gdy go nie widać.
 - Zaliczenie: pas zamalowuje się od lewej (CSS), a przy ograniczonym ruchu od razu jest pełny.
 
+### 3.19a Lekcja w krokach (v11)
+
+`#/szlak/<przystanek>` (`js/lekcja.js`, logika i testy: `js/lekcja-logic.js`, styl: `css/lekcja.css`). Pełny ekran i pasek z 3.18, jeden główny przycisk na dole.
+
+- **Kroki:** Zgadnij → zasada (1–3 karty) → pułapka → Sprawdzam się (4 pytania) → Z wcześniejszej drogi → Poprawka → wynik. Zalicza 3 z 4 za pierwszym razem; zgadywanka, pytanie z wcześniejszej drogi i poprawka nie zmieniają wyniku.
+- **Karty** powstają z Markdown (`lessonCards`). Bez sekcji z zasadą pierwsza karta to wstęp strony z przykładami. Na każdej karcie jest link „Cała lekcja”.
+- **Bez quizu:** zadania z `set`, a gdy go nie ma, „Ćwiczenie” ze strony z samooceną. „Wyszło mi” zalicza z `via: "self"`.
+- **Wysokość:** krok mieści się na 375 × 667 px. Na niskim telefonie po „Sprawdź” zostają odpowiedź ucznia i poprawna. Przewijać można tabele i długie ćwiczenia.
+- **Fokus** po zmianie karty trafia na jej nagłówek, Enter klika główny przycisk.
+- **Miejsce na nagrodę:** `ELM.lekcja.nagroda = function (box, info)`, pusty element `.lk-reward` nad wynikiem, tylko po zaliczeniu.
+
 ### 3.20 Zadania od nauczyciela (v10)
 
 Style w `css/zadania.css`, wczytywane z grupą „zadania” (`js/trasy.js`).
