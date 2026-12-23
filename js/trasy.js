@@ -58,6 +58,7 @@ window.ELM = window.ELM || {};
     szukaj: ["js/search.js", "js/search-logic.js"],
     skroty: ["js/shortcuts.js"],
     swieto: ["js/celebrate.js"],
+    nagrody: ["css/nagrody.css", "js/nagrody-logic.js", "js/nagrody.js"], // ekran wyniku quizu przystanku
     // Grafiki krain: wczytuje je js/sceny.js pojedynczo, tu są po to, żeby sw.js zapisał je do pracy bez internetu
     krainy: ["assets/sceny/a1.js", "assets/sceny/a2.js", "assets/sceny/b1.js", "assets/sceny/b2.js", "assets/sceny/c1.js", "assets/sceny/c2.js", "assets/stemple.js"],
     pwa: ["js/pwa.js"],
@@ -244,7 +245,7 @@ window.ELM = window.ELM || {};
     journal: function () { return ["profil", "dziennik"]; },
     fiszki: function () { return ["profil", "talie", "silnik", "powtorkaBledu", "zadaniaC1"]; },
     leveltest: function () { return ["profil", "test"]; },
-    exercises: function (r) { return ["profil", "silnik", "notatki"].concat(r.kind === "hub" ? ["centrum"] : []); },
+    exercises: function (r) { return ["profil", "silnik", "notatki"].concat(r.kind === "hub" ? ["centrum"] : r.kind === "custom" ? ["nagrody"] : []); },
     lab: function () { return ["lab", "silnik", "profil", "notatki"]; },
     stats: function () { return ["profil", "silnik", "statystyki"]; },
     notes: function () { return ["notatki"]; },

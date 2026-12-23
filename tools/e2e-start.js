@@ -226,7 +226,7 @@ async function main() {
       await s.page.click(".ex-next");
       await s.page.waitForTimeout(200);
     }
-    await s.page.waitForSelector(".sz-result");
+    await s.page.waitForSelector(".ng-stop");
     ok(/Przystanek zaliczony/.test(await viewText(s.page)), "brak zaliczenia");
     ok(await s.page.locator("button:has-text('Zaznacz „Umiem”')").count() === 1, "brak propozycji „Umiem”");
     const progress = await s.page.evaluate(function () { return Object.keys(JSON.parse(localStorage.getItem("elm_profiles_v1")).profiles[0].progress).length; });

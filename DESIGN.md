@@ -258,10 +258,13 @@ Pliki: `js/today.js`, `js/day.js`, `weekRow` w `js/szlak.js`, sekcja „v11 KRAI
 
 ### 3.3 Celebracje
 
-Plik: `js/celebrate.js`.
+Pliki: `js/nagrody.js` z `css/nagrody.css` (ekrany nagród po quizie przystanku) i `js/celebrate.js` (karty na dole ekranu).
+
+- **Ekrany nagród** mają trzy wielkości. Przystanek: znak szlaku się zamalowuje, zdanie „Umiesz już”, wynik (do 1,2 s). Odcinek: scena, opadający stempel i podsumowanie (do 1,8 s). Kraina: okno na cały ekran, słońce zachodzi, widać następną krainę, pocztówka PNG (do 3 s).
+- Obok „Dalej” zawsze stoi „Na dziś wystarczy”. Dotknięcie albo klawisz przeskakuje animację, przy `prefers-reduced-motion` od razu jest stan końcowy.
 
 - **Zaliczenie przystanku:** środkowy pas znaku zamalowuje się od lewej do prawej (`sz-paint`, tylko CSS). Przy `prefers-reduced-motion` od razu jest pełny.
-- **Kamienie milowe:** pierwsze „Umiem”, 10 / 25 / 50 / 100 „Umiem”; poziom 25 / 50 / 75 / 100%; seria 3 / 7 / 14 / 30 dni; pierwsza sesja powtórek; ukończony test poziomu. Każdy pokazujemy raz na profil (`elm_celebrated_v1`), a profil z wcześniejszym postępem dostaje osiągnięte bez pokazywania.
+- **Kamienie milowe:** pierwsze „Umiem”; poziom 100%; seria 3 / 7 / 14 / 30 dni; pierwsza sesja powtórek; ukończony test poziomu. Każdy pokazujemy raz na profil (`elm_celebrated_v1`), a profil z wcześniejszym postępem dostaje osiągnięte bez pokazywania. Progi 10 / 25 / 50 / 100 „Umiem” i poziom 25 / 50 / 75% tylko się zapisują, bez karty.
 - **Forma:** karta na dole ekranu z ikoną, tytułem i jednym zdaniem. Znika po 2,8 s, czeka pod kursorem, zamyka się kliknięciem lub Esc. `role="status"`, kolejka po jednej.
 - **Bez konfetti, poświat i cząsteczek.** Nagrodą jest pokolorowany szlak. Stemple krain (`assets/stemple.js`) zaczną działać z Paszportem (paczka v11, etap 3).
 - **Teksty:** krótkie i konkretne („Tydzień z rzędu”, „A1 ukończony. Następny przystanek: A2.”).

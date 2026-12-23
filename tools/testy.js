@@ -24,6 +24,7 @@ require(path.join(__dirname, "..", "js", "final-logic.js"));
 require(path.join(__dirname, "..", "js", "fiszki-logic.js"));
 require(path.join(__dirname, "..", "js", "fiszki-harmonogram.js"));
 require(path.join(__dirname, "..", "js", "szlak-logic.js"));
+require(path.join(__dirname, "..", "js", "nagrody-logic.js"));
 require(path.join(__dirname, "..", "js", "plan-logic.js"));
 require(path.join(__dirname, "..", "js", "day-logic.js"));
 require(path.join(__dirname, "..", "js", "zadania-logic.js"));
@@ -1424,6 +1425,80 @@ test("fiszki-store: istniejący profil dostaje talię certyfikat-c1 raz; wyłąc
   assert.strictEqual(fresh.settings.c1DeckV6, true);
   global.localStorage.removeItem(key);
 });
+
+console.log("\nNagrody: logika (spec v11 17)");
+{
+  const NL = global.ELM.nagrodyLogic, SL = global.ELM.szlakLogic;
+  const lesson = function (id, page) { return { id: id, type: "lesson", title: id, items: [], page: page || "a1/" + id }; };
+  const data = { levels: [
+    { level: "A1", land: "Polana", units: [
+      { id: "a1-u1", title: "Pierwsze zdania", stops: [lesson("a1-01"), lesson("a1-02"), { id: "a1-u1-powtorka", type: "review", title: "P", from: [], size: 6 }] },
+      { id: "a1-u2", title: "Mój świat", stops: [lesson("a1-03", "a1/slownictwo"), lesson("a1-04", "a1/slownictwo")] }
+    ] },
+    { level: "A2", land: "Las", units: [{ id: "a2-u1", title: "Dom", stops: [lesson("a2-01")] }] }
+  ] };
+  const env = { isUmiem: function () { return false; }, setPercent: function () { return null; } };
+  const state = function (best) {
+    const s = SL.emptyState();
+    Object.keys(best).forEach(function (id) { s.stops[id] = best[id] === "skip" ? { done: false, via: "skip", at: "" } : { done: best[id] >= 3, via: "quiz", best: best[id], at: "" }; });
+    return s;
+  };
+  const size = function (before, after, id) { const r = NL.rozpoznaj(SL.buildTrail(data, state(before), env, "A1"), SL.buildTrail(data, state(after), env, "A1"), id); return r && r.size; };
+  test("wielkość nagrody: przystanek, odcinek (powtórka nie jest potrzebna), kraina", function () {
+    assert.strictEqual(size({}, { "a1-01": 4 }, "a1-01"), "stop");
+    assert.strictEqual(size({ "a1-01": 4 }, { "a1-01": 4, "a1-02": 3 }, "a1-02"), "unit");
+    assert.strictEqual(size({ "a1-02": 4 }, { "a1-01": 4, "a1-02": 3 }, "a1-01"), "unit", "kolejność przystanków dowolna");
+    assert.strictEqual(size({ "a1-01": 4, "a1-02": 3, "a1-03": 3 }, { "a1-01": 4, "a1-02": 3, "a1-03": 3, "a1-04": 3 }, "a1-04"), "land");
+  });
+  test("powtórzony quiz i pominięty przystanek nie dają stempla", function () {
+    assert.strictEqual(size({ "a1-01": 4, "a1-02": 3 }, { "a1-01": 4, "a1-02": 4 }, "a1-02"), "stop");
+    assert.strictEqual(size({ "a1-01": "skip" }, { "a1-01": "skip", "a1-02": 4 }, "a1-02"), "stop");
+    assert.strictEqual(size({}, {}, "nie-ma"), null);
+  });
+  test("dobre odpowiedzi odcinka: suma najlepszych podejść", function () {
+    const s = state({ "a1-01": 4, "a1-02": 3, "a1-03": 4 });
+    const tr = SL.buildTrail(data, s, env, "A1");
+    assert.deepStrictEqual(NL.dobreOdpowiedzi(tr, s, "a1-u1", 4), { good: 7, total: 8 });
+    assert.strictEqual(NL.dobreOdpowiedzi(tr, s, "a2-u1", 4), null);
+  });
+  test("zdanie „Umiesz już”: tabela przykładów, dialog, „z życia”, brak", function () {
+    assert.strictEqual(NL.zdanie("# T\r\n\r\n## Przykłady\r\n\r\n| Angielski | Polski |\r\n| --- | --- |\r\n| She **knows** him. | Zna go. |\r\n"), "She knows him.");
+    assert.strictEqual(NL.zdanie("# T\n\n## Przykładowy dialog\n\n> **A:** Hi! I'm Kasia.\n> **B:** Hello.\n"), "Hi! I'm Kasia.");
+    assert.strictEqual(NL.zdanie("# T\n\n## Życie i egzamin\n\n| Z życia | E |\n| --- | --- |\n| *I know **her**.* (Znam ją.) | x |\n"), "I know her.");
+    assert.strictEqual(NL.zdanie("## Przykłady\n\n| A | P |\n| --- | --- |\n| I have a complaint. I bought this jacket last week, but the zip broke the first time. | x |\n"), "I have a complaint.", "długi przykład: pierwsze zdanie");
+    assert.strictEqual(NL.zdanie("# T\n\n## Inne\n"), "");
+    assert.strictEqual(NL.zdanie(undefined), "");
+  });
+  test("zdanie z quizu tylko po angielsku; wspólna podstrona rozpoznana", function () {
+    const q = function (prompt, options) { return { type: "multiple-choice", prompt: prompt, options: options, correct: 1 }; };
+    assert.strictEqual(NL.zdanieZQuizu([q("Pracuje w szpitalu: ___", ["a", "nurse"]), q("My dad is a ___.", ["x", "chef"])]), "My dad is a chef.");
+    assert.strictEqual(NL.zdanieZQuizu([]), "");
+    assert.ok(NL.czyWspolna(data, "a1/slownictwo") && !NL.czyWspolna(data, "a1/a1-01"));
+  });
+  test("prawdziwe dane: każdy przystanek z quizem ma zdanie „Umiesz już”, każda kraina 3 zdania na pocztówkę", function () {
+    const root = path.join(__dirname, "..");
+    const keep = { N: global.ELM.NIEZBEDNIK, S: global.ELM.SZLAK, Q: global.ELM.SZLAK_QUIZY };
+    global.ELM.NIEZBEDNIK = { pages: {}, sciagi: {} };
+    try {
+      SL.LEVELS.forEach(function (l) { require(path.join(root, "niezbednik", "tresci", l.toLowerCase() + ".js")); });
+      ["a1", "a2", "b1"].forEach(function (l) { require(path.join(root, "szlak", "quizy-" + l + ".js")); });
+      require(path.join(root, "szlak", "szlak-dane.js"));
+      const D = global.ELM.SZLAK, pages = global.ELM.NIEZBEDNIK.pages, missing = [];
+      D.levels.forEach(function (lv) {
+        assert.strictEqual(NL.zdaniaKrainy(D, lv.level, pages, 3).length, 3, lv.level);
+        lv.units.forEach(function (u) { u.stops.forEach(function (s) {
+          if (!s.quiz) return;
+          const z = NL.czyWspolna(D, s.page) ? NL.zdanieZQuizu(global.ELM.SZLAK_QUIZY[s.quiz].items) : NL.zdanie(pages[s.page + ".md"]);
+          if (process.env.ZDANIA) console.log("       " + s.id + "  " + z);
+          if (!z || /[*|_\[\]❌✅]/.test(z)) missing.push(s.id + ": " + z);
+        }); });
+      });
+      assert.deepStrictEqual(missing, []);
+    } finally {
+      Object.keys(require.cache).filter(function (f) { return /[\\/](?:tresci|szlak)[\\/][^\\/]+\.js$/.test(f); }).forEach(function (f) { delete require.cache[f]; }); // dalsze testy wczytują te pliki od nowa
+      global.ELM.NIEZBEDNIK = keep.N; global.ELM.SZLAK = keep.S; global.ELM.SZLAK_QUIZY = keep.Q; }
+  });
+}
 
 console.log("\nSzlak: logika (spec v7 13)");
 {

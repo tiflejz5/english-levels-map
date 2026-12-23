@@ -32,6 +32,9 @@ window.ELM = window.ELM || {};
   const LEVEL_STEPS = [25, 50, 75, 100];
   const STREAKS = [3, 7, 14, 30];
 
+  // Od v11 te progi nagradza ekran nagrody (js/nagrody.js): zapisujemy je dalej, ale bez karty
+  const QUIET = /^(?:total-\d+|lvl-..-(?:25|50|75))$/;
+
   const queue = [];
   let showing = null;
   let hideTimer = null;
@@ -120,7 +123,7 @@ window.ELM = window.ELM || {};
     if (!fresh.length) return;
     pd().addCelebrated(fresh);
     // Przy kilku naraz pokazujemy najważniejsze (ostatnie progi) — maks. 2 w kolejce
-    const items = fresh.map(function (id) { return { id: id, c: copy(id, evt) }; }).filter(function (x) { return x.c; });
+    const items = fresh.filter(function (id) { return !QUIET.test(id); }).map(function (id) { return { id: id, c: copy(id, evt) }; }).filter(function (x) { return x.c; });
     pickImportant(items).forEach(function (x) { queue.push(x); });
     next();
   }

@@ -12,7 +12,7 @@
     "egzaminy": "node tools/zbuduj-egzaminy.js",
     "szukaj": "node tools/zbuduj-zwroty.js && node tools/zbuduj-szukaj.js",
     "test": "node tools/testy.js",
-    "e2e": "node tools/e2e-start.js && node tools/e2e-pierwsze.js && node tools/e2e-wejscia.js && node tools/e2e-plany.js && node tools/e2e-zadania.js && node tools/e2e-offline.js",
+    "e2e": "node tools/e2e-start.js && node tools/e2e-pierwsze.js && node tools/e2e-wejscia.js && node tools/e2e-plany.js && node tools/e2e-zadania.js && node tools/e2e-nagrody.js && node tools/e2e-offline.js",
     "wersja": "node tools/wersja.js",
     "wydajnosc": "node tools/wydajnosc.js"
   },

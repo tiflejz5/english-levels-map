@@ -183,8 +183,10 @@ window.ELM = window.ELM || {};
       hooks: {
         finish: function (run, s) {
           if (cfg.kind === "quiz") {
+            const before = trail();
             const rec = ST().recordQuiz(n.id, s.score);
-            return { kind: "quiz", passed: s.score >= SL().PASS_QUIZ, best: rec ? rec.best : s.score };
+            const passed = s.score >= SL().PASS_QUIZ;
+            return { kind: "quiz", passed: passed, best: rec ? rec.best : s.score, reward: passed ? ELM.nagrodyLogic.rozpoznaj(before, trail(), n.id) : null };
           }
           ST().recordReview(n.id, s.score, s.total);
           return { kind: "review", passed: true, best: s.score };
@@ -192,6 +194,22 @@ window.ELM = window.ELM || {};
         afterFinish: function () { if (ELM.app.refreshLearning) ELM.app.refreshLearning(); },
         renderDone: function (view, run, api) { renderResult(view, run, api, cfg); }
       }
+    });
+  }
+
+  /** Zaliczony quiz: nagroda (js/nagrody.js) zamiast nagłówka i karty z wynikiem. */
+  function rewardScreen(fin, run, tr, node, next) {
+    const unit = SL().unitProgress(tr, node.unitId);
+    const review = tr.nodes.find(function (x) { return x.type === "review" && x.unitId === node.unitId && x.status === "open"; });
+    const fresh = !fin.rewardShown; // ponowne rysowanie wyniku (np. „Cofnij wszystkie”) nie powtarza animacji
+    fin.rewardShown = true;
+    return ELM.nagrody.ekran({
+      reward: fin.reward, stop: node.stop, page: node.stop.page, score: run.score, total: run.total, items: run.items.map(function (p) { return p.item; }),
+      unit: { done: unit.done, total: unit.total, answers: ELM.nagrodyLogic.dobreOdpowiedzi(tr, ST().data(), node.unitId, run.total),
+        review: review ? { href: HASH + "/" + review.id, size: review.stop.size || 6 } : null },
+      land: { total: node.levelTotal, next: SL().LEVELS[node.levelIndex + 1] || null, testHref: pd().passedLevels()[node.level] ? null : "#/" + node.level.toLowerCase() + "/test" },
+      next: next ? { href: HASH + "/" + next.id, title: next.stop.title, minutes: ELM.dayLogic.COST.stop } : null,
+      fresh: fresh
     });
   }
 
@@ -204,7 +222,8 @@ window.ELM = window.ELM || {};
     const isQuiz = cfg.kind === "quiz";
     view.className = "view tool-view ex-view sz-result-view lvl-" + n.level;
     document.title = (isQuiz ? "Wynik quizu" : "Wynik powtórki") + " · Szlak · English Levels Map";
-    view.appendChild(el("header", { class: "tool-head" }, [
+    if (fin.reward) view.appendChild(rewardScreen(fin, run, tr, node, next));
+    else view.appendChild(el("header", { class: "tool-head" }, [
       ELM.ui.breadcrumbs([{ label: "Szlak", href: HASH }, { label: cfg.title }]),
       el("h1", { class: "tool-title", text: isQuiz ? "Wynik: " + n.stop.title : cfg.title })
     ]));
@@ -221,6 +240,15 @@ window.ELM = window.ELM || {};
         } }, ELM.ui.withIcon("check", "Zaznacz „Umiem”")))
       ])
     ]) : null;
+    const wrongBox = wrong.length ? el("div", { class: "sz-wrong" }, [
+      el("h2", { class: "lf-h", text: "Do powtórzenia (" + wrong.length + ")" }),
+      el("ul", { class: "lf-topic-list" }, wrong.map(function (p) { return el("li", null, [api.itemSummary(p.item), el("span", { class: "tool-note", text: " → " + api.modelAnswer(p.item) })]); }))
+    ]) : null;
+    if (fin.reward) {
+      const details = [umiemBox, wrongBox, api.journalSummary()].filter(Boolean);
+      if (details.length) view.appendChild(el("section", { class: "card ng-details", "aria-label": "Szczegóły quizu" }, details));
+      return;
+    }
     view.appendChild(el("section", { class: "card ex-result sz-result " + (fin.passed ? "is-passed" : "is-failed"), "aria-live": "polite" }, [
       el("p", { class: "ex-result-score" }, [el("strong", { class: "num", text: run.score + "/" + run.total }), el("span", { class: "ex-result-pct num", text: Math.round(100 * run.score / Math.max(1, run.total)) + "%" })]),
       isQuiz
@@ -231,10 +259,7 @@ window.ELM = window.ELM || {};
         ])
         : el("p", { class: "tool-note", text: "Powtórka zapisana. Wynik nie blokuje dalszej drogi, błędne odpowiedzi trafiły do dziennika." }),
       umiemBox,
-      wrong.length ? el("div", { class: "sz-wrong" }, [
-        el("h2", { class: "lf-h", text: "Do powtórzenia (" + wrong.length + ")" }),
-        el("ul", { class: "lf-topic-list" }, wrong.map(function (p) { return el("li", null, [api.itemSummary(p.item), el("span", { class: "tool-note", text: " → " + api.modelAnswer(p.item) })]); }))
-      ]) : el("p", { class: "tool-note", text: "Bez błędów. Brawo!" }),
+      wrongBox || el("p", { class: "tool-note", text: "Bez błędów. Brawo!" }),
       api.journalSummary(),
       el("div", { class: "tool-actions" }, [
         next && (fin.passed || !isQuiz) ? el("a", { class: "btn btn-primary", href: HASH + "/" + next.id }, ELM.ui.withIcon("arrow-right", "Następny przystanek")) : null,
