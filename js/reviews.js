@@ -249,8 +249,11 @@ window.ELM = window.ELM || {};
     const weak = weakNow();
     const topics = {};
     weak.forEach(function (w) { topics[exKey(w.id)] = w.topic; });
+    // Po przerwie zaległe wracają porcjami: niższy limit dnia, terminy bez zmian (js/paszport-logic.js)
+    const portion = ELM.paszportLogic.porcja(ELM.profileData.activityDays(), ELM.learn.today());
+    const st = f.st(), settings = st.settings;
     return {
-      state: f.st(), decks: f.allDecks(), cardsOf: f.cardsOf, weak: weak,
+      state: portion && settings.reviewsPerDay > portion ? Object.assign({}, st, { settings: Object.assign({}, settings, { reviewsPerDay: portion }) }) : st, decks: f.allDecks(), cardsOf: f.cardsOf, weak: weak,
       topicOfEx: function (id) { return topics[id] || ""; },
       deckOf: function (id) {
         if (/^u-/.test(id)) { const c = f.st().userCards.find(function (x) { return x.id === id; }); return c ? c.deck : null; }

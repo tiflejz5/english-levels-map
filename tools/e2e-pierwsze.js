@@ -218,11 +218,15 @@ async function main() {
     await page.waitForFunction(function () { return location.hash === "#/dzis"; });
     await close(page);
   });
+  /** Po długiej przerwie „Dziś” pokazuje najpierw sam kafel powrotu (spec v11 17, sekcja 7). */
+  async function showPlan(page) { await page.click(".ps-back .today-ready"); await page.waitForSelector(".day-card"); }
+
   test("Dziś: propozycja celu zamiast kreatora, przerwa w serii bez zera; dane starego profilu bez zmian", async function () {
     const page = await open("#/dzis", oldProfile());
+    await showPlan(page);
     await page.waitForSelector(".day-card.is-goal");
     const t = await text(page);
-    ok(/Razem 3 dni nauki/.test(t) && !/Seria · 0/.test(t), "seria po przerwie: " + t.slice(0, 600));
+    ok(/Razem 3 dni na szlaku/.test(t) && !/Seria · 0/.test(t), "seria po przerwie: " + t.slice(0, 600));
     ok(await stored(page, "elm_daily_v1") === null, "zapis bez decyzji ucznia");
     await page.click(".day-minutes .option-btn:has-text('10 min')");
     await page.waitForSelector(".day-tasks");
@@ -236,6 +240,7 @@ async function main() {
   });
   test("stary plik eksportu (bez celu dziennego) wczytuje się i zostawia cel z tej przeglądarki; reset czyści", async function () {
     const page = await open("#/dzis", oldProfile());
+    await showPlan(page);
     await page.click(".day-minutes .option-btn:has-text('10 min')");
     const res = await page.evaluate(function () {
       const file = JSON.parse(JSON.stringify(ELM.profileData.exportData()));
@@ -288,6 +293,7 @@ async function main() {
   });
   test("quiz dnia: 5 zadań odhacza quiz", async function () {
     const page = await open("#/dzis", oldProfile());
+    await showPlan(page);
     await page.click(".day-minutes .option-btn:has-text('10 min')");
     await page.click(".day-task:has-text('1 quiz') .btn");
     await page.waitForFunction(function () { return location.hash === "#/cwiczenia/sesja" && document.querySelector(".ex-card"); });
@@ -305,7 +311,8 @@ async function main() {
     for (const width of [320, 390]) {
       for (const c of [["", null], ["#/start", null], ["", oldProfile()], ["#/dzis", oldProfile()]]) {
         const page = await open(c[0], c[1], { width: width, height: 780 });
-        await page.waitForSelector(".try-card, .start-box, .home-back, .day-card");
+        await page.waitForSelector(".try-card, .start-box, .home-back, .ps-back");
+        if (c[0] === "#/dzis") await showPlan(page);
         await page.waitForTimeout(300);
         for (let step = 0; step < (c[0] === "#/start" ? 4 : 1); step++) {
           const r = await page.evaluate(function () {

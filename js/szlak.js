@@ -154,25 +154,30 @@ window.ELM = window.ELM || {};
     });
   }
 
+  /** Pytania z przystanków `from`: najpierw z quizów, potem z zestawów, na końcu z testu krainy. → Promise<zadania> (może być puste). */
+  function reviewItems(o) {
+    const stops = {};
+    ELM.SZLAK.levels.forEach(function (lv) { lv.units.forEach(function (u) { u.stops.forEach(function (s) { stops[s.id] = s; }); }); });
+    const levels = o.from.map(function (id) { return id.slice(0, 2); }).filter(function (l, i, all) { return all.indexOf(l) === i; });
+    const setIds = o.from.map(function (id) { return stops[id] && stops[id].set; }).filter(Boolean);
+    return Promise.all([Promise.all(levels.map(loadQuizzes)), setIds.length ? ELM.exercises.loadSets(setIds) : Promise.resolve([]), ELM.levelFinal ? ELM.levelFinal.load(o.level) : Promise.resolve(null)]).then(function (res) {
+      const sets = {};
+      res[1].forEach(function (s) { sets[s.id] = s.items || []; });
+      return SL().pickReview(o, {
+        stops: stops,
+        quizItems: function (id) { const s = stops[id]; const q = s && s.quiz ? quizById(s.quiz) : null; return q ? quizItems(q) : []; },
+        setItems: function (setId) { return sets[setId] || []; },
+        finalItems: function () { return res[2] && res[2].items ? res[2].items : []; }
+      }, Math.random).items;
+    });
+  }
+
   function startReview(n) {
     ELM.app.withProfile("Wynik powtórki zapisuje się w profilu.", function () {
-      const level = n.level;
-      const stops = {};
-      ELM.SZLAK.levels.forEach(function (lv) { lv.units.forEach(function (u) { u.stops.forEach(function (s) { stops[s.id] = s; }); }); });
-      const setIds = (n.stop.from || []).map(function (id) { return stops[id] && stops[id].set; }).filter(Boolean);
-      Promise.all([loadQuizzes(level), setIds.length ? ELM.exercises.loadSets(setIds) : Promise.resolve([]), ELM.levelFinal ? ELM.levelFinal.load(level) : Promise.resolve(null)]).then(function (res) {
-        const sets = {};
-        res[1].forEach(function (s) { sets[s.id] = s.items || []; });
-        const src = {
-          stops: stops,
-          quizItems: function (id) { const s = stops[id]; const q = s && s.quiz ? quizById(s.quiz) : null; return q ? quizItems(q) : []; },
-          setItems: function (setId) { return sets[setId] || []; },
-          finalItems: function () { return res[2] && res[2].items ? res[2].items : []; }
-        };
-        const pick = SL().pickReview(Object.assign({ level: level }, n.stop), src, Math.random);
-        if (!pick.source || !pick.items.length) { ELM.ui.toast({ text: "Powtórka dostępna po dodaniu quizów.", icon: "info" }); return; }
+      reviewItems({ level: n.level, from: n.stop.from || [], size: n.stop.size }).then(function (items) {
+        if (!items.length) { ELM.ui.toast({ text: "Powtórka dostępna po dodaniu quizów.", icon: "info" }); return; }
         closeSheet();
-        runSession({ title: n.stop.title, intro: "Powtórka: " + pick.items.length + " pytań z tego odcinka.", items: pick.items, kind: "review", node: n });
+        runSession({ title: n.stop.title, intro: "Powtórka: " + items.length + " pytań z tego odcinka.", items: items, kind: "review", node: n });
       });
     });
   }
@@ -185,13 +190,17 @@ window.ELM = window.ELM || {};
       back: { href: HASH, label: "Wróć na szlak" },
       hooks: {
         finish: function (run, s) {
+          ELM.motywacja.sync(); // stemple sprzed tego wyniku
           if (cfg.kind === "quiz") {
             const before = trail();
             const rec = ST().recordQuiz(n.id, s.score);
+            ELM.motywacja.sync(); // stempel zapisany, zanim ruszy animacja
             const passed = s.score >= SL().PASS_QUIZ;
             return { kind: "quiz", passed: passed, best: rec ? rec.best : s.score, reward: passed ? ELM.nagrodyLogic.rozpoznaj(before, trail(), n.id) : null };
           }
           ST().recordReview(n.id, s.score, s.total);
+          ELM.motywacja.powtorzono(n.unitId, s.score, s.total);
+          ELM.motywacja.policzSesje();
           return { kind: "review", passed: true, best: s.score };
         },
         afterFinish: function () { if (ELM.app.refreshLearning) ELM.app.refreshLearning(); },
@@ -659,40 +668,32 @@ window.ELM = window.ELM || {};
     return el("div", { class: "sz-return-row" }, btn);
   }
 
-  /** Ostatni skończony odcinek (stempel) albo null. */
+  /** Ostatni stempel odcinka z paszportu albo null. */
   function lastStamp(tr) {
-    const saved = ST().data().stops;
-    let best = null;
-    ELM.SZLAK.levels.forEach(function (lv) { lv.units.forEach(function (u) {
-      const p = SL().unitProgress(tr, u.id);
-      if (!p.total || p.done < p.total) return;
-      const at = u.stops.reduce(function (m, s) { return saved[s.id] && saved[s.id].at > m ? saved[s.id].at : m; }, "");
-      if (!best || at >= best.at) best = { level: lv.level, title: u.title, at: at };
-    }); });
-    return best;
+    const stamps = ELM.paszportStore.paszport.data().stamps;
+    return ELM.paszportLogic.units(tr).filter(function (u) { return stamps[u.id]; }).reduce(function (best, u) {
+      return !best || stamps[u.id].at >= best.at ? { level: u.level, title: u.title, at: stamps[u.id].at } : best;
+    }, null);
   }
 
-  /** Dni bieżącego tygodnia od poniedziałku do dziś. */
-  function weekDays() {
-    const today = ELM.learn.today();
-    return ELM.learn.lastDays(pd().activityDays(), today, (new Date(today + "T12:00:00").getDay() + 6) % 7 + 1);
-  }
-
-  /** Siedem dni od poniedziałku: ślad buta w dniu nauki (kolumna obok drogi, Dziś). */
+  /** Siedem dni od poniedziałku: ślad buta w dniu nauki, namiot w dniu odpoczynku (kolumna obok drogi, Dziś). */
   function weekRow() {
-    const week = weekDays(), js = week.length - 1;
-    return el("ol", { class: "week-row", "aria-label": "Ten tydzień" }, [1, 2, 3, 4, 5, 6, 0].map(function (k, i) {
-      const d = week[i];
-      return el("li", { class: "week-cell" + (d && d.active ? " is-active" : "") + (i === js ? " is-today" : "") }, [
-        el("span", { class: "week-mark", "aria-hidden": "true" }, d && d.active ? ELM.icon("footprints", { size: 18 }) : null),
-        el("span", { "aria-hidden": "true", text: ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"][k] }),
-        el("span", { class: "visually-hidden", text: ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"][k] + (d ? (d.active ? ": dzień nauki" : ": bez nauki") : ": jeszcze przed Tobą") })
+    const week = ELM.learn.week(pd().activityDays(), ELM.learn.today());
+    const NAMES = ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"];
+    const TEXT = { active: ": dzień nauki", rest: ": odpoczynek", today: ": dziś", ahead: ": jeszcze przed Tobą", before: "" };
+    return el("ol", { class: "week-row", "aria-label": "Ten tydzień" }, week.map(function (d, i) {
+      const icon = { active: "footprints", rest: "tent" }[d.state];
+      return el("li", { class: "week-cell is-" + d.state + (d.day === ELM.learn.today() ? " is-today" : "") }, [
+        el("span", { class: "week-mark", "aria-hidden": "true" }, icon ? ELM.icon(icon, { size: 18 }) : null),
+        el("span", { "aria-hidden": "true", text: ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"][i] }),
+        d.state === "rest" ? el("span", { class: "week-rest", "aria-hidden": "true", text: "odpo\u00ADczynek" }) : null,
+        el("span", { class: "visually-hidden", text: NAMES[i] + TEXT[d.state] })
       ]);
-      }));
+    }));
   }
 
   function weekBlock() {
-    const n = weekDays().filter(function (d) { return d.active; }).length;
+    const n = ELM.learn.week(pd().activityDays(), ELM.learn.today()).filter(function (d) { return d.state === "active"; }).length;
     return [el("h2", { class: "sz-side-title", text: n ? n + " " + plural(n, "dzień", "dni", "dni") + " nauki w tym tygodniu" : "Ten tydzień dopiero się zaczyna" }), weekRow()];
   }
 
@@ -709,10 +710,11 @@ window.ELM = window.ELM || {};
         el("button", { type: "button", class: "btn btn-primary lvl-" + cur.level, onclick: function () { goStop(cur.id); } }, cur.stop.title)
       ] : [el("h2", { class: "sz-side-title", text: "Cały szlak za Tobą" }), el("p", { text: "Od punktu startu nie został żaden przystanek." })]),
       el("section", { class: "sz-side-card" }, weekBlock()),
+      ELM.motywacja.kafelWyprawy("sz-side-card"),
       el("section", { class: "sz-side-card sz-side-stamp lvl-" + (stamp || cur || { level: "A1" }).level + (stamp ? "" : " is-empty") }, [
         ELM.sceny.stempel((stamp || cur || { level: "A1" }).level),
         el("div", null, stamp
-          ? [el("h2", { class: "sz-side-title", text: "Ostatni stempel" }), el("p", { text: stamp.title })]
+          ? [el("h2", { class: "sz-side-title", text: "Ostatni stempel" }), el("p", { text: stamp.title }), el("a", { href: ELM.motywacja.HASH }, "Zobacz paszport")]
           : [el("h2", { class: "sz-side-title", text: "Pierwszy stempel" }), el("p", { text: "Dostaniesz go na końcu odcinka." })])
       ]),
       el("p", { class: "sz-start-note" }, ["Punkt startu: " + ELM.ui.landLabel(start.level) + " (" + startText + "). ", el("button", { type: "button", class: "btn btn-link", onclick: startDialog }, "Zmień punkt startu")])
@@ -832,7 +834,7 @@ window.ELM = window.ELM || {};
   }
 
   ELM.szlak = {
-    stopInfo: stopInfo, stopQuiz: stopQuiz, rewardScreen: rewardScreen, levelLink: levelLink, weekRow: weekRow, statsTile: statsTile, LOC: LOC, ACC: ACC,
+    stopInfo: stopInfo, stopQuiz: stopQuiz, reviewItems: reviewItems, rewardScreen: rewardScreen, levelLink: levelLink, weekRow: weekRow, statsTile: statsTile, LOC: LOC, ACC: ACC,
     HASH: HASH, parseRoute: parseRoute, render: render, loaded: loaded, ready: ready,
     current: current, trailNow: trailNow, levelInfo: levelInfo, startLevel: startLevelId, barFor: barFor, openSheet: openSheet, goStop: goStop, startQuiz: startQuiz, positionText: positionText
   };

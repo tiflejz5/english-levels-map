@@ -224,7 +224,7 @@ window.ELM = window.ELM || {};
         el("span", { class: "tool-note num", text: st.minutesLeft < st.minutes ? "zostało ok. " + st.minutesLeft + " min" : "ok. " + r.plan.minutes + " min" }),
         change
       ]),
-      el("ol", { class: "day-tasks" }, st.tasks.map(function (t) { return taskRow(t, t === st.next); }))
+      el("ol", { class: "day-tasks" }, st.tasks.map(function (t) { return taskRow(t, t === st.next); }).concat(ELM.motywacja.wierszPlanu() || []))
     ]);
   }
 

@@ -54,7 +54,10 @@ const server = http.createServer(function (req, res) {
 
 let passed = 0;
 const failures = [];
-async function test(name, fn) {
+// Każdy test ma własny kontekst przeglądarki, więc idą równolegle z jednej kolejki
+const queue = [];
+function test(name, fn) { queue.push([name, fn]); }
+async function run(name, fn) {
   try { await fn(); passed++; console.log("  ok  " + name); } catch (e) { failures.push(name); console.log("  BŁĄD " + name + "\n       " + e.message); }
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg); }
@@ -79,8 +82,8 @@ async function main() {
   async function visit(page, hash, wait) { await page.goto(URL + hash); await page.reload(); await page.waitForTimeout(wait || 900); }
   const viewText = function (page) { return page.innerText("#view").then(function (t) { return t.replace(/\s+/g, " ").trim(); }); };
 
-  console.log("\nP1 tryb gościa");
-  await test("treści publiczne bez profilu nie są puste i nie pokazują karty powitalnej", async function () {
+  // P1 tryb gościa
+  test("treści publiczne bez profilu nie są puste i nie pokazują karty powitalnej", async function () {
     const s = await session();
     for (const r of ["#/", "#/a1", "#/a1/czasy-present-simple", "#/laboratorium-czasow", "#/cwiczenia", "#/pisanie", "#/certyfikat-c1", "#/egzamin-osmoklasisty", "#/a1/sciaga", "#/nieznana"]) {
       await visit(s.page, r);
@@ -91,7 +94,7 @@ async function main() {
     ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
     await s.ctx.close();
   });
-  await test("strony osobiste bez profilu: karta z dodaniem profilu, po dodaniu ten sam adres", async function () {
+  test("strony osobiste bez profilu: karta z dodaniem profilu, po dodaniu ten sam adres", async function () {
     const s = await session();
     for (const r of ["#/dzis", "#/powtorki", "#/statystyki", "#/notatki"]) {
       await visit(s.page, r);
@@ -105,7 +108,7 @@ async function main() {
     ok(!/Ta strona potrzebuje profilu/.test(await viewText(s.page)), "karta powitalna po utworzeniu profilu");
     await s.ctx.close();
   });
-  await test("„Umiem” bez profilu: okno, po utworzeniu profilu zaznaczone, ta sama strona; „Nie teraz” nic nie zmienia", async function () {
+  test("„Umiem” bez profilu: okno, po utworzeniu profilu zaznaczone, ta sama strona; „Nie teraz” nic nie zmienia", async function () {
     const s = await session();
     await visit(s.page, "#/a1/czasy-present-simple");
     await s.page.click("label.umiem input", { force: true });
@@ -123,8 +126,8 @@ async function main() {
     await s.ctx.close();
   });
 
-  console.log("\nP3 nowe i do powtórki");
-  await test("świeży profil: plakietka bez liczby „do powtórki”, karta mówi o nowych", async function () {
+  // P3 nowe i do powtórki
+  test("świeży profil: plakietka bez liczby „do powtórki”, karta mówi o nowych", async function () {
     const s = await session(1280, 800, true);
     await visit(s.page, "#/dzis", 1500);
     const label = await s.page.evaluate(function () { const a = document.querySelector('a[href="#/powtorki"]'); return a ? (a.getAttribute("aria-label") || a.innerText) : ""; });
@@ -133,8 +136,8 @@ async function main() {
     await s.ctx.close();
   });
 
-  console.log("\nP4 Laboratorium czasów");
-  await test("szkielet siatki do czasu wczytania danych, potem kafelki; ponowne wejście bez szkieletu", async function () {
+  // P4 Laboratorium czasów
+  test("szkielet siatki do czasu wczytania danych, potem kafelki; ponowne wejście bez szkieletu", async function () {
     const s = await session(1280, 800, true);
     await s.page.route("**/dane/lab-dane.js*", async function (route) { await new Promise(function (r) { setTimeout(r, 3000); }); route.continue(); });
     await visit(s.page, "#/dzis");
@@ -152,8 +155,8 @@ async function main() {
     await s.ctx.close();
   });
 
-  console.log("\nP5 telefon");
-  await test("brak poziomego przewijania 320/360/375 px, przycisk profilu = awatar 44 px z pełną nazwą w aria-label", async function () {
+  // P5 telefon
+  test("brak poziomego przewijania 320/360/375 px, przycisk profilu = awatar 44 px z pełną nazwą w aria-label", async function () {
     const s = await session(375, 812, true);
     const bad = [];
     for (const w of [320, 360, 375]) {
@@ -170,8 +173,8 @@ async function main() {
     await s.ctx.close();
   });
 
-  console.log("\nP6 drobne");
-  await test("strona główna bez przypiętych egzaminów: kafelki E8, MP, MR, B2, C1", async function () {
+  // P6 drobne
+  test("strona główna bez przypiętych egzaminów: kafelki E8, MP, MR, B2, C1", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/");
     const codes = await s.page.locator(".home-exams [data-exam-cover]").evaluateAll(function (n) { return n.map(function (x) { return x.getAttribute("data-exam-cover"); }); });
@@ -179,8 +182,8 @@ async function main() {
     await s.ctx.close();
   });
 
-  console.log("\nSzlak (spec v7 13) i P2 punkt startu");
-  await test("Szlak: 6 krain, odcinki, 142 węzły w <ol>, bieżący przystanek wyróżniony; Enter na powtórce otwiera arkusz, Esc zamyka i oddaje fokus; Enter na przystanku otwiera lekcję", async function () {
+  // Szlak (spec v7 13) i P2 punkt startu
+  test("Szlak: 6 krain, odcinki, 142 węzły w <ol>, bieżący przystanek wyróżniony; Enter na powtórce otwiera arkusz, Esc zamyka i oddaje fokus; Enter na przystanku otwiera lekcję", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     ok(await s.page.locator(".sz-level").count() === 6, "krainy: " + await s.page.locator(".sz-level").count());
@@ -207,7 +210,7 @@ async function main() {
     ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
     await s.ctx.close();
   });
-  await test("lekcja w krokach: błąd wraca na końcu, liczy się pierwsza próba, jeden wpis w dzienniku; odświeżenie wraca do kroku; „Umiem” tylko proponowane", async function () {
+  test("lekcja w krokach: błąd wraca na końcu, liczy się pierwsza próba, jeden wpis w dzienniku; odświeżenie wraca do kroku; „Umiem” tylko proponowane", async function () {
     const s = await session(375, 667, true);
     await visit(s.page, "#/dzis", 1200);
     await visit(s.page, "#/szlak/a1-01", 1200);
@@ -264,7 +267,7 @@ async function main() {
     ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
     await s.ctx.close();
   });
-  await test("lekcja bez quizu (C1): samoocena „Wyszło mi” zalicza z via „self”; quizy A2 działają po wcześniejszym A1", async function () {
+  test("lekcja bez quizu (C1): samoocena „Wyszło mi” zalicza z via „self”; quizy A2 działają po wcześniejszym A1", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak/a1-01", 1200);
     await s.page.waitForSelector(".ex-card");
@@ -282,7 +285,7 @@ async function main() {
     ok(!s.page.errs.length, "błędy JS: " + s.page.errs[0]);
     await s.ctx.close();
   });
-  await test("P2: po teście poziomu C1 Dziś i Szlak wskazują pierwszy przystanek C1, wcześniejsze krainy są „pominięte”", async function () {
+  test("P2: po teście poziomu C1 Dziś i Szlak wskazują pierwszy przystanek C1, wcześniejsze krainy są „pominięte”", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/dzis", 1200);
     await s.page.evaluate(function () { ELM.profileData.saveTest({ date: ELM.learn.today(), level: "C1", answers: [{ id: "x", level: "C1", chosen: 0, correct: true }] }); });
@@ -297,7 +300,7 @@ async function main() {
     ok(await s.page.locator("details.sz-level.is-skipped").count() === 4, "krainy pominięte testem");
     await s.ctx.close();
   });
-  await test("klik w przystanek otwiera lekcję, „Cała lekcja” stronę tematu, a jej pasek wraca do lekcji; pominięcie (pasek tematu) nie zalicza i nie jest bieżące", async function () {
+  test("klik w przystanek otwiera lekcję, „Cała lekcja” stronę tematu, a jej pasek wraca do lekcji; pominięcie (pasek tematu) nie zalicza i nie jest bieżące", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1800);
     await s.page.click(".sz-node.is-current button");
@@ -319,7 +322,7 @@ async function main() {
     ok(await s.page.locator('.sz-node[data-stop="a1-01"]').getAttribute("class").then(function (c) { return /is-skipped/.test(c) && !/is-done/.test(c); }), "pominięty traktowany jak zaliczony");
     await s.ctx.close();
   });
-  await test("Szlak 320 px bez poziomego przewijania; prefers-reduced-motion wyłącza pulsowanie", async function () {
+  test("Szlak 320 px bez poziomego przewijania; prefers-reduced-motion wyłącza pulsowanie", async function () {
     const s = await session(320, 740, true);
     await visit(s.page, "#/szlak", 1500);
     const d = await s.page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; });
@@ -332,7 +335,7 @@ async function main() {
     ok(await page.evaluate(function () { return getComputedStyle(document.querySelector(".sz-node.is-current .sz-circle")).animationName; }) === "none", "animacja przy reduced-motion");
     await ctx.close();
   });
-  await test("stary eksport (bez części „szlak”) importuje się bez błędów i nie kasuje Szlaku; nowy eksport zawiera część „szlak”", async function () {
+  test("stary eksport (bez części „szlak”) importuje się bez błędów i nie kasuje Szlaku; nowy eksport zawiera część „szlak”", async function () {
     const s = await session(1280, 900, true);
     await visit(s.page, "#/szlak", 1500);
     await s.page.evaluate(function () { ELM.szlakStore.recordQuiz("a1-01", 4); });
@@ -344,6 +347,8 @@ async function main() {
     ok(!res.error && res.parsed === null && res.kept, "stary plik: " + JSON.stringify(res));
     await s.ctx.close();
   });
+
+  await Promise.all([0, 1, 2, 3].map(async function () { for (let x = queue.shift(); x; x = queue.shift()) await run(x[0], x[1]); }));
 
   await browser.close();
   server.close();

@@ -157,18 +157,18 @@ window.ELM = window.ELM || {};
   function streakMessage(s) {
     if (s.activeToday) return s.current > 1 ? "Dzisiejszy dzień zaliczony. Seria rośnie." : "Dzisiejszy dzień zaliczony.";
     if (s.current > 0) return "Seria trwa. Jedna krótka aktywność dziś ją przedłuży.";
-    if (s.longest) return "Przerwa niczego nie zabiera: postęp i powtórki czekają, a plan na dziś jest tak samo krótki.";
+    if (s.longest) return "Postęp i powtórki czekają, a plan na dziś jest tak samo krótki.";
     return "Liczy się każdy dzień z jedną aktywnością: „Umiem”, ćwiczenie albo powtórka.";
   }
 
-  /** Seria i tydzień: „Seria · 6 dni” (po przerwie „Razem 23 dni nauki”) i siedem dni od poniedziałku. */
+  /** Seria i tydzień: „Seria · 6 dni” (po przerwie „Razem 23 dni na szlaku”) i siedem dni od poniedziałku. */
   function streakTile() {
     const today = learn().today();
     const days = pd().activityDays();
     const s = learn().streak(days, today);
     const broken = !s.current && days.length > 0; // po przerwie zamiast zera: to, co już zrobione
     return el("section", { class: "card bento-tile streak-card", "aria-labelledby": "streak-title" }, [
-      el("h2", { class: "tile-title", id: "streak-title", text: broken ? "Razem " + days.length + " " + plural(days.length, "dzień", "dni", "dni") + " nauki" : "Seria · " + s.current + " " + plural(s.current, "dzień", "dni", "dni") }),
+      el("h2", { class: "tile-title", id: "streak-title", text: broken ? "Razem " + days.length + " " + plural(days.length, "dzień", "dni", "dni") + " na szlaku" : "Seria · " + s.current + " " + plural(s.current, "dzień", "dni", "dni") }),
       el("p", { class: "tool-note", text: streakMessage(s) }),
       ELM.szlak.weekRow()
     ]);
@@ -208,6 +208,10 @@ window.ELM = window.ELM || {};
 
     view.className = "view tool-view today-view";
     view.dataset.file = HASH;
+    document.title = "Dziś · English Levels Map";
+    const back = ELM.motywacja.powrot(); // po przerwie: jeden kafel zamiast całej strony
+    if (back) { view.replaceChildren(el("div", { class: "today-stack" }, back)); U.setScroll(keepScroll); return; }
+    const trip = ELM.motywacja.kafelWyprawy("card bento-tile"), other = exam || shortcutsTile();
     const reviews = ELM.powtorki.todayCard(); // „Fiszki i błędy”: stan z liczbą albo niska karta zerowa
     const start = reviews && reviews.querySelector(".pw-start");
     if (start) start.className = "btn btn-secondary pw-start"; // jedyny główny przycisk na tej stronie jest na scenie
@@ -215,10 +219,11 @@ window.ELM = window.ELM || {};
       hero(levelStats()),
       ELM.day.card(),
       Object.keys(pd().assignments()).length ? ELM.pliki.slot("zadania", function () { return ELM.zadania.todayCard(); }) : null, // zadania od nauczyciela
-      el("div", { class: "today-row" }, [streakTile(), exam || shortcutsTile()]),
-      reviews
+      el("div", { class: "today-row" }, [streakTile(), trip || other]),
+      ELM.motywacja.kafelKapsuly(),
+      reviews,
+      trip ? el("div", { class: "today-row" }, other) : null
     ]));
-    document.title = "Dziś · English Levels Map";
     U.setScroll(keepScroll);
   }
 

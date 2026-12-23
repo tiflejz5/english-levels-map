@@ -245,6 +245,15 @@ window.ELM = window.ELM || {};
       });
     }
 
+    // Dźwięk (js/dzwiek.js) jest w grupie „profil”: przełącznik pojawia się, gdy jest wczytana
+    if (activeId && ELM.pliki.has("profil")) parts.push(el("button", {
+      type: "button", class: "menu-action menu-switch", role: "switch", "aria-checked": ELM.dzwiek.wlaczony() ? "true" : "false", "data-menu-item": "", "data-switch": "sound",
+      onclick: function () { ELM.dzwiek.ustaw(!ELM.dzwiek.wlaczony()); renderMenu(); focusInMenu('[data-switch="sound"]'); }
+    }, [
+      el("span", { class: "menu-switch-text" }, "Dźwięki w lekcjach i powtórkach"),
+      el("span", { class: "switch-track", "aria-hidden": "true" }, el("span", { class: "switch-thumb" }))
+    ]));
+
     // Sekcja „Moje”: strony wyjęte z lewego paska (adresy bez zmian)
     if (activeId) {
       parts.push(el("div", { class: "menu-sep", role: "separator" }));
@@ -471,6 +480,7 @@ window.ELM = window.ELM || {};
         if (ELM.profileData) ELM.profileData.removeProfile(profileId);
         ELM.fiszkiStore.removeProfile(profileId);
         ELM.szlakStore.removeProfile(profileId);
+        ELM.paszportStore.removeProfile(profileId);
         if (data().activeId === profileId) {
           // Po usunięciu ostatniego profilu: brak aktywnego → ekran powitalny
           data().activeId = list.length ? list[Math.min(index, list.length - 1)].id : null;

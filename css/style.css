@@ -4368,11 +4368,12 @@ a.pw-row-label:hover { text-decoration: underline; }
 .sz-side-stamp.is-empty .kraina-stempel { color: var(--ink-muted); opacity: 0.35; }
 .sz-start-note .btn { min-height: 44px; padding: 0; }
 .sz-start-note { margin: 0; color: var(--ink-muted); font-size: var(--fs-sm); }
-.week-row { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0 0; padding: 0; }
+.week-row { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 12px 0 0; padding: 0; }
 .week-cell { display: grid; justify-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--ink-muted); }
 .week-cell.is-today { color: var(--ink); font-weight: 700; }
 .week-mark { display: grid; place-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--surface-2); }
 .week-cell.is-active .week-mark { background: var(--accent-bg); color: var(--on-accent); }
+.week-rest { font-size: 0.6875rem; line-height: 1.1; font-weight: 400; text-align: center; hyphens: manual; }
 @media (min-width: 1000px) {
   .sz-layout { grid-template-columns: minmax(0, 1fr) 300px; }
   .sz-side { position: sticky; top: calc(var(--sz-top, 64px) + 6px); }
@@ -4809,6 +4810,8 @@ html[data-section] .c1-view > .exam-cover.is-full ~ * h1::after { content: none;
 .land-hero-text { padding: 22px 24px; }
 .land-hero-sub { display: block; margin: 0; font-weight: 650; }
 .land-hero-title { margin: 0; font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3rem); font-weight: 750; line-height: 1.08; color: inherit; text-wrap: balance; }
+/* Jasny napis na nocnym niebie: księżyc przygasa, bo na telefonie tytuł wchodzi na jego tarczę */
+:root[data-theme="dark"] .today-hero .scena circle[fill*="--sc-swiatlo"][r]:not([r^="1."]):not([r^="2."]) { opacity: 0.16; }
 .today-hero { display: flex; flex-direction: column; justify-content: space-between; height: auto; min-height: 380px; }
 .today-go { display: grid; justify-items: start; gap: 10px; padding: 0 24px 22px; }
 .today-go-lead { margin: 0; padding: 3px 12px; border-radius: 8px; background: var(--lvl-edge); color: #fff; font-weight: 650; }

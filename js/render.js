@@ -97,6 +97,7 @@ window.ELM = window.ELM || {};
       { href: "#/dzis", label: "Dziś", icon: "sunrise", active: st.view === "today" },
       { href: "#/powtorki", label: "Fiszki i błędy", short: "Powtórki", icon: "layers", active: st.view === "powtorki" || st.view === "fiszki" || st.view === "journal",
         badge: reviews ? String(reviews) : null, badgeLabel: reviews ? reviews + " do powtórki" : null },
+      { href: "#/paszport", label: "Paszport", icon: "stamp", active: st.view === "paszport" },
       { href: "#/cwiczenia", label: "Ćwiczenia", icon: "dumbbell", active: st.view === "exercises" && !finalTestLevel() },
       { href: "#/laboratorium-czasow", label: "Lab czasów", icon: "flask-conical", active: st.view === "lab" },
       { href: "#/pisanie", label: "Pisanie", icon: "pencil", active: st.view === "pisanie" }
@@ -211,7 +212,7 @@ window.ELM = window.ELM || {};
   // =====================================================================
 
   /** Widoki, które pokazują dane profilu: bez profilu mają kartę powitalną zamiast treści. */
-  const PERSONAL_VIEWS = ["today", "powtorki", "journal", "fiszki", "stats", "notes", "leveltest", "szlak"];
+  const PERSONAL_VIEWS = ["today", "powtorki", "journal", "fiszki", "stats", "notes", "leveltest", "szlak", "paszport"];
 
   function renderMain(opts) {
     opts = opts || {};
@@ -239,6 +240,7 @@ window.ELM = window.ELM || {};
     if (ELM.state.view === "lekcja") return ELM.trybLekcji.render(ELM.state.toolRoute);
     if (ELM.state.view === "legal") return ELM.legal.render(ELM.state.toolRoute);
     if (ELM.state.view === "szlak") return ELM.state.toolRoute.kind === "lesson" ? ELM.lekcja.render(ELM.state.toolRoute) : ELM.szlak.render(ELM.state.toolRoute);
+    if (ELM.state.view === "paszport") return ELM.paszport.render(ELM.state.toolRoute);
     if (ELM.state.route) return ELM.niezbednik.renderPage(ELM.state.route);
     ELM.niezbednik.computeLinks();
     const view = document.getElementById("view");

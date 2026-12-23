@@ -73,7 +73,7 @@ window.ELM = window.ELM || {};
     }
     if (/^streak-/.test(id)) {
       const n = Number(id.slice(7));
-      const t = { 3: ["3 dni z rzędu", "Rytm się zaczyna."], 7: ["Tydzień z rzędu", "Siedem dni nauki bez przerwy."], 14: ["Dwa tygodnie z rzędu", "Nauka weszła w nawyk."], 30: ["30 dni z rzędu", "Miesiąc codziennej nauki."] }[n];
+      const t = { 3: ["3 dni nauki", "Rytm się zaczyna."], 7: ["7 dni nauki", "Odpoczynek też był w planie."], 14: ["14 dni nauki", "Nauka weszła w nawyk."], 30: ["30 dni nauki", "Cały miesiąc na szlaku."] }[n];
       return { title: t[0], text: t[1], icon: "flame" };
     }
     if (id === "first-review") return { title: "Pierwsza sesja powtórek", text: "Błędy, które wracają, zostają w pamięci na dłużej.", icon: "rotate-ccw" };
